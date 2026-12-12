@@ -58,6 +58,11 @@ public abstract partial class SharedGasCanisterSystem : GasMaxPressureSystem<Gas
         if (args.Container.ID != component.ContainerName)
             return;
 
+        // KS14 start: a tank leaving by any route (the UI, a hand, the canister breaking) closes the valve for safety
+        if (args is EntRemovedFromContainerMessage && component.ReleaseValveOpen && !TerminatingOrDeleted(uid))
+            ToggleValve((uid, component), open: false);
+        // KS14 end
+
         DirtyUI(uid, component);
         _appearance.SetData(uid, GasCanisterVisuals.TankInserted, args is EntInsertedIntoContainerMessage);
     }
@@ -73,9 +78,10 @@ public abstract partial class SharedGasCanisterSystem : GasMaxPressureSystem<Gas
             return;
 
         var item = canister.GasTankSlot.Item;
+        var valveWasOpen = canister.ReleaseValveOpen; // KS14: the ejection closes the valve
         _slots.TryEjectToHands(uid, canister.GasTankSlot, args.Actor, excludeUserAudio: true);
 
-        if (canister.ReleaseValveOpen)
+        if (valveWasOpen /* KS14: was canister.ReleaseValveOpen */)
         {
             AdminLogger.Add(LogType.CanisterTankEjected, LogImpact.High, $"Player {ToPrettyString(args.Actor):player} ejected tank {ToPrettyString(item):tank} from {ToPrettyString(uid):canister} while the valve was open, releasing [{GetContainedGasesString((uid, canister))}] to atmosphere");
         }
