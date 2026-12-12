@@ -31,6 +31,10 @@ public sealed partial class GatherableSystem
         }
 
         Gather(args.OtherEntity, gathering, gatherable);
+        // KS14 start: rock gathered by the bolt does not spend it, or it sets off no gibtonite behind
+        if (TryComp<ProjectileComponent>(gathering, out var projectile))
+            projectile.ProjectileSpent = false;
+        // KS14 end
         gathering.Comp.Amount--;
 
         if (gathering.Comp.Amount <= 0)
