@@ -5,6 +5,7 @@ using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Placeable;
 using Content.Shared.Projectiles;
+using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
 using Robust.Shared.ComponentTrees;
 using Robust.Shared.Containers;
@@ -44,6 +45,7 @@ public sealed partial class KsAmbientOcclusionCasterSystem
     [Dependency] private EntityQuery<ProjectileComponent> _projectileQuery = default!;
     [Dependency] private EntityQuery<KsNoAmbientOcclusionComponent> _noAmbientOcclusionQuery = default!;
     [Dependency] private EntityQuery<KsForceAmbientOcclusionComponent> _forceAmbientOcclusionQuery = default!;
+    [Dependency] private EntityQuery<StealthComponent> _stealthQuery = default!;
     [Dependency] private EntityQuery<ItemComponent> _itemQuery = default!;
     [Dependency] private EntityQuery<PlaceableSurfaceComponent> _placeableSurfaceQuery = default!;
 
@@ -63,6 +65,15 @@ public sealed partial class KsAmbientOcclusionCasterSystem
         EntityManager.EntityInitialized -= OnEntityInitialized;
 
         base.Shutdown();
+    }
+
+    /// <summary>
+    ///     Whether the entity is cloaked, so it casts no ambient occlusion on any pass (ordinary, items, surfaces). Read
+    ///         from the stealth component on each use, so toggling stealth at runtime needs no cache update.
+    /// </summary>
+    public bool IsStealthed(EntityUid uid)
+    {
+        return _stealthQuery.TryComp(uid, out var stealthComponent) && stealthComponent.Enabled;
     }
 
     protected override Box2 ExtractAabb(in ComponentTreeEntry<KsAmbientOcclusionCasterComponent> entry, Vector2 pos, Angle rot)

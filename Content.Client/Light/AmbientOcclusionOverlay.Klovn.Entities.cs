@@ -2,7 +2,6 @@ using System.Numerics;
 using Content.Client._KS14.Light;
 using Content.Client.Graphics;
 using Content.Shared.Placeable;
-using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Utility;
@@ -46,7 +45,6 @@ public sealed partial class AmbientOcclusionOverlay
 
     private EntityQuery<SpriteComponent> _spriteQuery;
     private EntityQuery<PlaceableSurfaceComponent> _placeableSurfaceQuery;
-    private EntityQuery<StealthComponent> _stealthQuery;
     private bool _queriesResolved;
 
     /// <summary>
@@ -74,7 +72,6 @@ public sealed partial class AmbientOcclusionOverlay
         {
             _spriteQuery = _entManager.GetEntityQuery<SpriteComponent>();
             _placeableSurfaceQuery = _entManager.GetEntityQuery<PlaceableSurfaceComponent>();
-            _stealthQuery = _entManager.GetEntityQuery<StealthComponent>();
             _queriesResolved = true;
         }
 
@@ -86,6 +83,7 @@ public sealed partial class AmbientOcclusionOverlay
             return;
 
         var spriteSystem = _entManager.System<SpriteSystem>();
+        var casterSystem = _entManager.System<KsAmbientOcclusionCasterSystem>();
         worldHandle.UseShader(_proto.Index(SilhouetteShader).Instance());
 
         foreach (var (uid, casterComponent, transformComponent) in _cachedCasters)
@@ -94,7 +92,7 @@ public sealed partial class AmbientOcclusionOverlay
                 || !spriteComponent.Visible
                 || spriteComponent.DrawDepth >= KsAmbientOcclusionCasterSystem.MinEffectDrawDepth
                 || spriteComponent.Color.A < MinCasterAlpha
-                || (_stealthQuery.TryComp(uid, out var stealthComponent) && stealthComponent.Enabled))
+                || casterSystem.IsStealthed(uid))
                 continue;
 
             var spriteEntity = new Entity<SpriteComponent>(uid, spriteComponent);
