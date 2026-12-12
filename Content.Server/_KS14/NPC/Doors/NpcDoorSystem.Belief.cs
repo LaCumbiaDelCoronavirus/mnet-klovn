@@ -90,7 +90,7 @@ public sealed partial class NpcDoorSystem
     /// <summary>
     ///     The access lists <paramref name="reader"/> was built with, whatever it has been changed to since.
     /// </summary>
-    private static List<HashSet<ProtoId<AccessLevelPrototype>>> GetAdvertisedLists(AccessReaderComponent reader)
+    public static List<HashSet<ProtoId<AccessLevelPrototype>>> GetAdvertisedLists(AccessReaderComponent reader)
     {
         return reader.AccessListsOriginal ?? reader.AccessLists;
     }
