@@ -215,7 +215,7 @@ namespace Content.Server.Voting.Managers
                 Loc.GetString("ui-vote-restart-fail-not-enough-ghost-players", ("ghostPlayerRequirement", ghostPercentageRequirement)));
         }
 
-        private void CreatePresetVote(ICommonSession? initiator)
+        private void CreatePresetVote(ICommonSession? initiator, TimeSpan? durationOverride = null /* KS14: added, round-end vote length */)
         {
             var presets = GetGamePresets();
 
@@ -227,6 +227,9 @@ namespace Content.Server.Voting.Managers
                     ? TimeSpan.FromSeconds(_cfg.GetCVar(CCVars.VoteTimerAlone))
                     : TimeSpan.FromSeconds(_cfg.GetCVar(CCVars.VoteTimerPreset))
             };
+
+            if (durationOverride != null) // KS14: round-end vote length
+                options.Duration = durationOverride.Value;
 
             if (alone)
                 options.InitiatorTimeout = TimeSpan.FromSeconds(10);
