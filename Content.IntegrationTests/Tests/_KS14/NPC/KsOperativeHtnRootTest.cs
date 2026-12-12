@@ -1244,13 +1244,14 @@ public sealed partial class KsOperativeHtnRootTest : GameTest
     ///         Not one out of sight only this instant, as anyone in a fight is all the time: that would spend the cooldown on a
     ///         burst the fight cuts short, and the real duck would find it still running.
     /// </summary>
-    [TestCase(AllOutMob, 100f, 1f, true)]
-    [TestCase(AllOutMob, 0f, 1f, false)]
-    [TestCase(CarryingMob, 100f, 1f, false)]
-    [TestCase(AllOutMob, 100f, 0f, false)]
-    public async Task TestHostileThatJustDuckedIsSuppressed(string mobPrototype, float chance, float secondsGone, bool suppresses)
+    [TestCase(AllOutMob, 100f, 1f, true, true)]
+    [TestCase(AllOutMob, 100f, 1f, false, false)] // a loner has nobody to push, so nobody to use it
+    [TestCase(AllOutMob, 0f, 1f, false, true)]
+    [TestCase(CarryingMob, 100f, 1f, false, true)]
+    [TestCase(AllOutMob, 100f, 0f, false, true)]
+    public async Task TestHostileThatJustDuckedIsSuppressed(string mobPrototype, float chance, float secondsGone, bool suppresses, bool withSquadmate)
     {
-        var plan = await PlanOperative(pendingSensorData: false, recentlyFought: true, mobPrototype: mobPrototype,
+        var plan = await PlanOperative(pendingSensorData: false, recentlyFought: true, mobPrototype: mobPrototype, withSquadmate: withSquadmate,
             stage: (entManager, mobUid, gridUid) =>
             {
                 StageArmed(entManager, mobUid);
@@ -1261,9 +1262,39 @@ public sealed partial class KsOperativeHtnRootTest : GameTest
         Assert.Multiple(() =>
         {
             Assert.That(plan.Tasks.Any(task => task.Operator is SuppressOperator), Is.EqualTo(suppresses), Describe(plan));
-            Assert.That(plan.Tasks.Any(task => task.Operator is CooldownOperator), Is.EqualTo(mobPrototype == AllOutMob && secondsGone > 0f),
+            Assert.That(plan.Tasks.Any(task => task.Operator is CooldownOperator), Is.EqualTo(mobPrototype == AllOutMob && secondsGone > 0f && withSquadmate),
                 Describe(plan));
         });
+    }
+
+    /// <summary>
+    ///     Suppression is for pushing: a squadmate that is dead is nobody to push with.
+    /// </summary>
+    [TestCase(false)] // control: a living squadmate within range
+    [TestCase(true)] // the squadmate is dead
+    public async Task TestSuppressionNeedsALivingSquadmate(bool dead)
+    {
+        var plan = await PlanOperative(pendingSensorData: false, recentlyFought: true, mobPrototype: AllOutMob, withSquadmate: true,
+            stage: (entManager, mobUid, gridUid) =>
+            {
+                StageArmed(entManager, mobUid);
+                StageContact(entManager, mobUid, gridUid, NpcContactState.Lost, age: System.TimeSpan.FromSeconds(1));
+                entManager.GetComponent<HTNComponent>(mobUid).Blackboard.SetValue("SuppressionChance", 100f);
+
+                if (!dead)
+                    return;
+
+                var squadmates = new HashSet<EntityUid>();
+                entManager.System<NpcSquadSystem>().GetSquadmates(mobUid, squadmates);
+                Assert.That(squadmates, Is.Not.Empty, "the test needs the two in a squad");
+
+                foreach (var memberUid in squadmates)
+                {
+                    entManager.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(memberUid, Content.Shared.Mobs.MobState.Dead);
+                }
+            });
+
+        Assert.That(plan.Tasks.Any(task => task.Operator is SuppressOperator), Is.EqualTo(!dead), Describe(plan));
     }
 
     /// <summary>
