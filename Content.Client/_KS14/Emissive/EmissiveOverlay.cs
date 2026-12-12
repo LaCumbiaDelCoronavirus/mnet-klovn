@@ -204,7 +204,7 @@ public sealed partial class EmissiveOverlay : Overlay
                         ent.Comp.LayerParams.TryGetValue(layerId, out var layerParams);
 
                         // In the layer's own frame, centred on it, as the engine draws it.
-                        var bloomBox = Box2.CenteredAround(ent.Comp.Offset, texture.Size / (float)EyeManager.PixelsPerMeter);
+                        var bloomBox = Box2.CenteredAround(Vector2.Zero, texture.Size / (float)EyeManager.PixelsPerMeter);
                         var glowRadius = layerParams?.GlowRadius ?? ent.Comp.GlowRadius;
                         var textureSize = texture.Size / (float)EyeManager.PixelsPerMeter;
                         var lightBox = ent.Comp.LightFollowsEntity
