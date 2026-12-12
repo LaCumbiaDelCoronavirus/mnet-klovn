@@ -6,6 +6,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Camera;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emag.Systems;
+using Content.Shared._KS14.Doors.Components;
 using Content.Shared.Gibbing;
 using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Components;
@@ -79,8 +80,8 @@ public abstract partial class KsSharedLawnmowerBladesSystem : EntitySystem
                 MowTile(entity, Transform(uid));
 
             // A standing target can stop the mower in the same tick that the blades detect contact.
-            var crushed = _emagSystem.CheckFlag(uid, EmagType.Interaction) &&
-                ProcessContacts(entity, riderUid, moverComponent.WishDir.Normalized());
+            // Every mower gibs vermin; only an emagged one hurts anything else.
+            var crushed = ProcessContacts(entity, riderUid, moverComponent.WishDir.Normalized(), verminOnly: !_emagSystem.CheckFlag(uid, EmagType.Interaction));
 
             if (crushed)
             {
@@ -161,12 +162,15 @@ public abstract partial class KsSharedLawnmowerBladesSystem : EntitySystem
         return _vehicleSystem.GetOperatedVehicleOrNull(victimUid) is { } vehicleUid && _lawnmowerQuery.HasComp(vehicleUid);
     }
 
-    private bool ProcessContacts(Entity<KsLawnmowerBladesComponent> mower, EntityUid riderUid, Vector2 direction)
+    private bool ProcessContacts(Entity<KsLawnmowerBladesComponent> mower, EntityUid riderUid, Vector2 direction, bool verminOnly)
     {
         var crushed = false;
         var mowerPosition = _transformSystem.GetWorldPosition(mower.Owner);
         foreach (var victimUid in _touching)
         {
+            if (verminOnly && !HasComp<KsVerminComponent>(victimUid))
+                continue;
+
             if (victimUid == riderUid || TerminatingOrDeleted(victimUid) || EntityManager.IsQueuedForDeletion(victimUid) ||
                 mower.Comp.HitTargets.Contains(GetNetEntity(victimUid)) ||
                 IsRidingMower(victimUid) ||
@@ -186,7 +190,7 @@ public abstract partial class KsSharedLawnmowerBladesSystem : EntitySystem
             var zombie = HasComp<ZombieComponent>(victimUid);
             var prone = _standingSystem.IsDown(victimUid);
 
-            if ((dead && !humanoid) || (zombie && (prone || dead)))
+            if ((dead && !humanoid) || (zombie && (prone || dead)) || HasComp<KsVerminComponent>(victimUid))
             {
                 HitWithBlades(mower, victimUid, riderUid, mower.Comp.GibPopup);
                 // The server tells the victim's client; the rider's has no use for it.

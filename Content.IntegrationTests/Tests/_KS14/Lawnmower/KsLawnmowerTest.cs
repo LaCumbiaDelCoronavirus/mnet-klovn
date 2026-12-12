@@ -139,6 +139,28 @@ public sealed class KsLawnmowerTest : MovementTest
     }
 
     /// <summary>
+    ///     A mower gibs vermin, alive and standing, whether or not it is emagged.
+    /// </summary>
+    [Test]
+    public async Task DrivingGibsLivingVermin()
+    {
+        var origin = SEntMan.GetCoordinates(PlayerCoords);
+        var mowerUid = await SpawnEntity(Mower, origin);
+        var verminUid = await SpawnEntity("MobMouse", origin.Offset(new Vector2(2, 0)));
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.System<MobStateSystem>().IsAlive(verminUid), Is.True);
+            Assert.That(Server.System<SharedBuckleSystem>().TryBuckle(SPlayer, SPlayer, mowerUid), Is.True);
+        });
+        await RunTicks(10);
+
+        await Move(DirectionFlag.East, 1.1f);
+
+        await Server.WaitAssertion(() => Assert.That(SEntMan.EntityExists(verminUid), Is.False, "A mower did not gib a living mouse."));
+    }
+
+    /// <summary>
     ///     The rider is drawn in the seat, ahead of the mower's centre whichever way it faces, not on top of the centre.
     /// </summary>
     [Test]
