@@ -97,7 +97,18 @@ public sealed partial class NpcDoorSystem
 
         return BreachesWhenBlocked(npcUid) &&
             IsMovingInForeground(npcUid) &&
+            !IsBreachRetryPending(npcUid, doorUid) &&
             TryGetBreachTool(npcUid, doorUid, out toolUid, out _);
+    }
+
+    /// <summary>
+    ///     Whether a breach of <paramref name="doorUid"/> by <paramref name="npcUid"/> failed to start lately, so steering
+    ///         leaves it for now: it falls through to reporting the door as one it cannot get through.
+    /// </summary>
+    private bool IsBreachRetryPending(EntityUid npcUid, EntityUid doorUid)
+    {
+        return _doorUserQuery.TryComp(npcUid, out var doorUserComponent) &&
+            NpcExpiringMap.IsLive(doorUserComponent.BreachRetryAfter, doorUid, _gameTiming.CurTime);
     }
 
     private bool BreachesWhenBlocked(EntityUid npcUid)
@@ -151,6 +162,15 @@ public sealed partial class NpcDoorSystem
         if (!tookOut || !UseTool((npcUid, breachingComponent)))
         {
             StopBreach(npcUid);
+
+            // Steering asks again next tick, and each try takes the tool out and puts it back. Not for a breach it was sent
+            //      to make: the order's own task decides what to do about that.
+            if (fromSteering)
+            {
+                var doorUserComponent = EnsureComp<NpcDoorUserComponent>(npcUid);
+                Remember(doorUserComponent.BreachRetryAfter, doorUid, _gameTiming.CurTime, doorUserComponent.BreachRetryDelay);
+            }
+
             return false;
         }
 
@@ -165,6 +185,11 @@ public sealed partial class NpcDoorSystem
     {
         if (!_breachingQuery.TryComp(npcUid, out var breachingComponent))
             return;
+
+        // The pry it started is still on the clock otherwise: the next one on the same door would be refused as a
+        //      duplicate, and swapping hands cancels it a tick late anyway.
+        if (breachingComponent.Method == NpcBreachMethod.Pry && breachingComponent.DoAfterId != null)
+            _doAfterSystem.Cancel(breachingComponent.DoAfterId);
 
         if (breachingComponent.TakenOut is { } takenOut)
             _npcHandsSystem.PutBack(npcUid, takenOut);
@@ -236,7 +261,10 @@ public sealed partial class NpcDoorSystem
         SwitchToPrying(breaching, toolUid);
         var started = _pryingSystem.TryPry(doorUid, breaching, out var doAfterId, toolUid);
         breaching.Comp.DoAfterId = doAfterId;
-        return started;
+
+        // TryPry says true for an attempt it dealt with, a refused one or one that could not start a do-after: only a
+        //      do-after on the clock is a pry under way.
+        return started && doAfterId != null;
     }
 
     /// <summary>

@@ -65,6 +65,19 @@ public sealed partial class NpcDoorUserComponent : Component
     public float DetourBaseDistance;
 
     /// <summary>
+    ///     How long it leaves a door alone after a breach of it would not start, rather than try again at once, every
+    ///         tick, with whatever the failed try did to its hands. See <see cref="BreachRetryAfter"/>.
+    /// </summary>
+    [DataField]
+    public TimeSpan BreachRetryDelay = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    ///     Doors it started no breach of, and when steering may try forcing them again.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<EntityUid, TimeSpan> BreachRetryAfter = new();
+
+    /// <summary>
     ///     Each no-go door, and when it stops being one.
     /// </summary>
     [ViewVariables]
