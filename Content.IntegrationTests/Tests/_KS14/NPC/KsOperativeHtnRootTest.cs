@@ -1268,6 +1268,29 @@ public sealed partial class KsOperativeHtnRootTest : GameTest
     }
 
     /// <summary>
+    ///     No gun in hand, a loaded one in a pocket and another on the floor at its feet: it draws the one it carries, and
+    ///         does not walk to the floor.
+    /// </summary>
+    [Test]
+    public async Task TestDrawsACarriedGunBeforeWalkingToOneOnTheFloor()
+    {
+        var plan = await PlanOperative(pendingSensorData: false, recentlyFought: true, mobPrototype: CarryingMob,
+            stage: (entManager, mobUid, gridUid) =>
+            {
+                StageArmed(entManager, mobUid);
+                var handsSystem = entManager.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
+                handsSystem.TryDrop(mobUid, "right", checkActionBlocker: false); // the floor gun, at its feet
+                StageCarried(entManager, mobUid, "WeaponPistolMk58");
+            });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(plan.Tasks.Any(task => task.Operator is TakeOutGunOperator), Describe(plan));
+            Assert.That(plan.Tasks.Any(task => task.Operator is MoveToOperator), Is.False, Describe(plan));
+        });
+    }
+
+    /// <summary>
     ///     Suppression is for pushing: a squadmate that is dead is nobody to push with.
     /// </summary>
     [TestCase(false)] // control: a living squadmate within range
