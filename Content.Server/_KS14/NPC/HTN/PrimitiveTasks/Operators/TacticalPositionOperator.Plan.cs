@@ -45,8 +45,10 @@ public sealed partial class TacticalPositionOperator
         var maxRange = GetKeyedValue(blackboard, MaxRangeKey, MaxRange);
         var maxCandidates = (int) GetKeyedValue(blackboard, MaxCandidatesKey, MaxCandidates);
 
+        var byWalk = ReferenceCoordinatesKey == OwnerReferenceKey && (MaxDetourFactor is not null || DistanceByWalk);
+        var walks = byWalk ? new List<float>() : null;
         var candidates = await _pathfindingSystem.GetTacticalCandidates(
-            owner, reference, maxRange, maxCandidates, cancelToken, _pathfindingSystem.GetFlags(blackboard));
+            owner, reference, maxRange, maxCandidates, cancelToken, _pathfindingSystem.GetFlags(blackboard), walks);
 
         if (candidates.Count == 0)
             return NoSpot();
@@ -82,9 +84,10 @@ public sealed partial class TacticalPositionOperator
         //      even unexposed - or this tick's budget runs out, when the best so far stands. Usually only the top few
         //      candidates are weighed at all.
         _plan.ScoredCandidates.Clear();
-        foreach (var candidate in candidates)
+        for (var candidateIndex = 0; candidateIndex < candidates.Count; candidateIndex++)
         {
-            var score = ScoreCandidate(blackboard, owner, candidate, reference, considerationCount);
+            var candidate = candidates[candidateIndex];
+            var score = ScoreCandidate(blackboard, owner, candidate, reference, considerationCount, walks?[candidateIndex]);
             if (score > 0f)
                 _plan.ScoredCandidates.Add((candidate, score));
             else

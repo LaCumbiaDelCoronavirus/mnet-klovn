@@ -83,12 +83,21 @@ public sealed partial class TacticalPositionOperator
     ///         Considerations are applied cheapest first, and scoring stops at the first that leaves nothing: the order
     ///         matters, as the random jitter only draws from the RNG if it is reached.
     /// </summary>
-    private float ScoreCandidate(NPCBlackboard blackboard, EntityUid owner, PathPoly candidate, EntityCoordinates reference, int considerationCount)
+    private float ScoreCandidate(NPCBlackboard blackboard, EntityUid owner, PathPoly candidate, EntityCoordinates reference, int considerationCount, float? walk = null)
     {
         var score = 1f;
 
         if (!candidate.Coordinates.TryDistance(_entityManager, _transformSystem, reference, out var distance))
             return 0f;
+
+        if (walk is { } walked)
+        {
+            if (MaxDetourFactor is { } detourFactor && walked > distance * detourFactor + DetourSlack)
+                return 0f;
+
+            if (DistanceByWalk)
+                distance = walked;
+        }
 
         var distanceRaw = Math.Clamp(distance / MathF.Max(_plan.VisionRadius, 0.01f), 0f, 1f);
         if (!TryApplyCurve(ref score, DistanceCurve, distanceRaw, considerationCount))

@@ -73,6 +73,27 @@ public sealed partial class TacticalPositionOperator : HTNOperator, IHtnConditio
     [DataField] public float MaxRange = 15f;
 
     /// <summary>
+    ///     Drops a spot it would take more than this times the straight line to it, plus <see cref="DetourSlack"/>, to
+    ///         walk to: cover just over a wall is no cover to someone who must go round it. Unset, the walk is not looked
+    ///         at. Only when the reference is the owner's own spot (<see cref="OwnerReferenceKey"/>), the one the walk is
+    ///         measured from.
+    /// </summary>
+    [DataField] public float? MaxDetourFactor;
+
+    /// <summary>
+    ///     Tiles of walk over <see cref="MaxDetourFactor"/> times the straight line a spot may take.
+    /// </summary>
+    [DataField] public float DetourSlack = 3f;
+
+    /// <summary>
+    ///     Scores <see cref="DistanceCurve"/> on how far it is to walk to a spot, not the straight line. Only when the
+    ///         reference is the owner's own spot, as for <see cref="MaxDetourFactor"/>.
+    /// </summary>
+    [DataField] public bool DistanceByWalk;
+
+    public const string OwnerReferenceKey = "OwnerCoordinates";
+
+    /// <summary>
     ///     A blackboard float that overrides <see cref="MaxRange"/> if the owner has it, for reach that goes by the mob
     ///         rather than the task.
     /// </summary>
