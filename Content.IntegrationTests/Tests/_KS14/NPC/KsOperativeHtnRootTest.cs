@@ -567,7 +567,8 @@ public sealed partial class KsOperativeHtnRootTest : GameTest
 
     /// <summary>
     ///     An operative a door has just refused says so: above orders, so a hunt does not swallow the line, but below a
-    ///         fight, which it never interrupts.
+    ///         fight, which it never interrupts, and not over going in after a hostile (Stage, Breach, Enter), which only
+    ///         suppression and a grenade push interrupt.
     /// </summary>
     [Test]
     public async Task TestRefusedDoorIsCalledOut()
@@ -583,10 +584,16 @@ public sealed partial class KsOperativeHtnRootTest : GameTest
             stage: (entManager, mobUid, gridUid) =>
             {
                 Refuse(entManager, mobUid, gridUid);
+                StageOrder(entManager, mobUid, gridUid, NpcOrderKind.Watch);
+            });
+        var refusedGoingIn = await PlanOperative(pendingSensorData: false, recentlyFought: true,
+            stage: (entManager, mobUid, gridUid) =>
+            {
+                Refuse(entManager, mobUid, gridUid);
                 StageOrder(entManager, mobUid, gridUid, NpcOrderKind.Stage);
             });
         var order = await PlanOperative(pendingSensorData: false, recentlyFought: true,
-            stage: (entManager, mobUid, gridUid) => StageOrder(entManager, mobUid, gridUid, NpcOrderKind.Stage));
+            stage: (entManager, mobUid, gridUid) => StageOrder(entManager, mobUid, gridUid, NpcOrderKind.Watch));
         var search = await PlanOperative(pendingSensorData: false, recentlyFought: true, mobPrototype: HandsMob,
             stage: (entManager, mobUid, gridUid) => StageHidden(entManager, mobUid, gridUid, welded: false));
 
@@ -596,9 +603,34 @@ public sealed partial class KsOperativeHtnRootTest : GameTest
                 $"expected the refusal to be called out, got: {Describe(refused)}");
             Assert.That(refusedWithOrder.Tasks.Any(task => task.Operator is Content.Server._KS14.NPC.HTN.PrimitiveTasks.Operators.Doors.AcknowledgeDoorRefusedOperator),
                 $"with an order too, the callout should come first, got: {Describe(refusedWithOrder)}");
+            Assert.That(refusedGoingIn.Tasks.Any(task => task.Operator is Content.Server._KS14.NPC.HTN.PrimitiveTasks.Operators.Doors.AcknowledgeDoorRefusedOperator),
+                Is.False, $"but not over stacking up on a room, got: {Describe(refusedGoingIn)}");
             Assert.That(Replaces(refused, order), "a refusal should interrupt an order, to be said at the time");
             Assert.That(Replaces(refused, search), Is.False, "but not a search, let alone a fight");
         });
+    }
+
+    /// <summary>
+    ///     A squadmate calling out a hostile this operative cannot see does not pull it off going in after one (Stage,
+    ///         Breach, Enter): backing the squadmate up would end the order, a breacher's pry with it, and leave the squad
+    ///         waiting at the door. Over holding still (Watch) it still goes to back them up.
+    /// </summary>
+    [TestCase(NpcOrderKind.Stage, false)]
+    [TestCase(NpcOrderKind.Breach, false)]
+    [TestCase(NpcOrderKind.Enter, false)]
+    [TestCase(NpcOrderKind.Watch, true)]
+    public async Task TestCalloutDoesNotPullAMemberOffGoingIn(NpcOrderKind kind, bool backsUp)
+    {
+        var plan = await PlanOperative(pendingSensorData: false, recentlyFought: true, mobPrototype: HandsMob,
+            stage: (entManager, mobUid, gridUid) =>
+            {
+                StageArmed(entManager, mobUid);
+                StageCalledOutRoundTheCorner(entManager, mobUid, gridUid);
+                StageOrder(entManager, mobUid, gridUid, kind);
+            });
+
+        Assert.That(plan.Tasks.Any(task => task.Operator is GetOrderOperator), Is.EqualTo(!backsUp),
+            $"{kind}: expected {(backsUp ? "the squadmate backed up" : "the order carried on")}, got: {Describe(plan)}");
     }
 
     /// <summary>

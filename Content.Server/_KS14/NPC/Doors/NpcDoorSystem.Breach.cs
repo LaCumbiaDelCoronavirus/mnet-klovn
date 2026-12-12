@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Server._KS14.NPC.Hands;
+using Content.Server._KS14.NPC.Perception;
 using Content.Server._KS14.NPC.Squad;
 using Content.Server._KS14.NPC.Systems;
 using Content.Server.NPC.Components;
@@ -11,6 +12,7 @@ using Content.Shared.Access;
 using Content.Shared.Access.Systems;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
+using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.Emag.Components;
@@ -34,6 +36,8 @@ namespace Content.Server._KS14.NPC.Doors;
 
 public sealed partial class NpcDoorSystem
 {
+    [Dependency] private NpcPerceptionSystem _npcPerceptionSystem = default!;
+
     /// <summary>
     ///     Whether <paramref name="npcUid"/> is forcing a door right now.
     /// </summary>
@@ -102,10 +106,11 @@ public sealed partial class NpcDoorSystem
     }
 
     /// <summary>
-    ///     Whether a breach of <paramref name="doorUid"/> by <paramref name="npcUid"/> failed to start lately, so steering
-    ///         leaves it for now: it falls through to reporting the door as one it cannot get through.
+    ///     Whether a breach of <paramref name="doorUid"/> by <paramref name="npcUid"/> failed to start lately, or was cut
+    ///         short with the door still shut, so it is left alone for now: steering falls through to reporting the door as
+    ///         one it cannot get through, and an order to force it waits (see <c>BreachDoorOperator</c>).
     /// </summary>
-    private bool IsBreachRetryPending(EntityUid npcUid, EntityUid doorUid)
+    public bool IsBreachRetryPending(EntityUid npcUid, EntityUid doorUid)
     {
         return _doorUserQuery.TryComp(npcUid, out var doorUserComponent) &&
             NpcExpiringMap.IsLive(doorUserComponent.BreachRetryAfter, doorUid, _gameTiming.CurTime);
@@ -140,6 +145,10 @@ public sealed partial class NpcDoorSystem
     {
         if (_breachingQuery.TryComp(npcUid, out var existingComponent))
             return existingComponent.DoorUid == doorUid;
+
+        // Cut short a moment ago: starting again at once would hand its hands straight back to whatever cut it short.
+        if (IsBreachRetryPending(npcUid, doorUid))
+            return false;
 
         var method = GetBreachMethod(npcUid, doorUid, toolUid);
 
@@ -195,6 +204,61 @@ public sealed partial class NpcDoorSystem
             _npcHandsSystem.PutBack(npcUid, takenOut);
 
         RemComp<NpcBreachingComponent>(npcUid);
+    }
+
+    /// <summary>
+    ///     Cuts <paramref name="npcUid"/>'s breach short, if it has one (see <see cref="StopBreach"/>). With the door still
+    ///         shut, that door is then left alone for <see cref="NpcDoorUserComponent.BreachRestartDelay"/>: whatever cut it
+    ///         short - a fight, a new plan - gets its hands for that long, rather than the two taking turns every tick.
+    /// </summary>
+    public void InterruptBreach(EntityUid npcUid)
+    {
+        if (!_breachingQuery.TryComp(npcUid, out var breachingComponent))
+            return;
+
+        if (_doorQuery.TryComp(breachingComponent.DoorUid, out var doorComponent) &&
+            doorComponent.State is not (DoorState.Open or DoorState.Opening))
+        {
+            var doorUserComponent = EnsureComp<NpcDoorUserComponent>(npcUid);
+            Remember(doorUserComponent.BreachRetryAfter, breachingComponent.DoorUid, _gameTiming.CurTime, doorUserComponent.BreachRestartDelay);
+        }
+
+        StopBreach(npcUid);
+    }
+
+    /// <summary>
+    ///     Whether <paramref name="npcUid"/> is forcing a door and a fight should cut that short: it was hurt within
+    ///         <see cref="NpcDoorUserComponent.BreachInterruptDamageWindow"/>, or sees a hostile within
+    ///         <see cref="NpcDoorUserComponent.BreachInterruptRange"/>. Otherwise a pry under way holds through the fight:
+    ///         one cut short is thrown away, and the squad waits at the door. False when not forcing anything.
+    /// </summary>
+    public bool IsBreachUnderThreat(EntityUid npcUid)
+    {
+        if (!_breachingQuery.TryComp(npcUid, out var breachingComponent))
+            return false;
+
+        var damageWindow = NpcDoorUserComponent.DefaultBreachInterruptDamageWindow;
+        var range = NpcDoorUserComponent.DefaultBreachInterruptRange;
+        if (_doorUserQuery.TryComp(npcUid, out var doorUserComponent))
+        {
+            damageWindow = doorUserComponent.BreachInterruptDamageWindow;
+            range = doorUserComponent.BreachInterruptRange;
+        }
+
+        if (breachingComponent.LastDamagedAt is { } damagedAt && _gameTiming.CurTime - damagedAt <= damageWindow)
+            return true;
+
+        return _npcPerceptionSystem.HasVisibleHostileWithin(npcUid, range);
+    }
+
+    [SubscribeLocalEvent]
+    // A by-value event: there is no Entity<T> form of handler for one.
+    private void OnBreachingDamaged(EntityUid uid, NpcBreachingComponent component, DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased || args.DamageDelta is not { } delta || delta.GetTotal() <= 0)
+            return;
+
+        component.LastDamagedAt = _gameTiming.CurTime;
     }
 
     /// <summary>
