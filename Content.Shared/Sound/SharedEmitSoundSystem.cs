@@ -1,5 +1,7 @@
 using Content.Shared.Audio;
 using Content.Shared.Hands;
+using Content.Shared.Hands.EntitySystems; // KS14
+using Robust.Shared.Containers; // KS14
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Maps;
@@ -38,6 +40,7 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedHandsSystem _handsSystem = default!; // KS14
 
     public override void Initialize()
     {
@@ -47,7 +50,7 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
         SubscribeLocalEvent<EmitSoundOnUseComponent, UseInHandEvent>(OnEmitSoundOnUseInHand);
         SubscribeLocalEvent<EmitSoundOnThrowComponent, ThrownEvent>(OnEmitSoundOnThrown);
         SubscribeLocalEvent<EmitSoundOnActivateComponent, ActivateInWorldEvent>(OnEmitSoundOnActivateInWorld);
-        SubscribeLocalEvent<EmitSoundOnPickupComponent, GotEquippedHandEvent>(OnEmitSoundOnPickup);
+        SubscribeLocalEvent<EntInsertedIntoContainerMessage>(OnEmitSoundOnPickup); // KS14: GotEquippedHandEvent -> broadcast insert, it says where the item came from, which GotEquippedHandEvent does not
         SubscribeLocalEvent<EmitSoundOnDropComponent, DroppedEvent>(OnEmitSoundOnDrop);
         SubscribeLocalEvent<EmitSoundOnInteractUsingComponent, InteractUsingEvent>(OnEmitSoundOnInteractUsing);
         SubscribeLocalEvent<EmitSoundOnUIOpenComponent, AfterActivatableUIOpenEvent>(HandleEmitSoundOnUIOpen);
@@ -123,10 +126,22 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
             args.Handled = true;
     }
 
-    private void OnEmitSoundOnPickup(EntityUid uid, EmitSoundOnPickupComponent component, GotEquippedHandEvent args)
+    // KS14 start: only from the floor, not out of a bag or pocket, from the other hand, or into the hand by code
+    private void OnEmitSoundOnPickup(EntInsertedIntoContainerMessage args)
     {
-        TryEmitSound(uid, component, args.User);
+        if (!TryComp<EmitSoundOnPickupComponent>(args.Entity, out var component))
+            return;
+
+        var user = args.Container.Owner;
+        if (!_handsSystem.TryGetHand(user, args.Container.ID, out _))
+            return;
+
+        if (!HasComp<MapGridComponent>(args.OldParent) && !HasComp<MapComponent>(args.OldParent))
+            return;
+
+        TryEmitSound(args.Entity, component, user);
     }
+    // KS14 end
 
     private void OnEmitSoundOnDrop(EntityUid uid, EmitSoundOnDropComponent component, DroppedEvent args)
     {
