@@ -1,0 +1,1112 @@
+# Curated SS13 (/tg/station) to Klovnstation 14 mapping rules.
+#
+# Every entry is one prefix rule; the longest matching prefix wins, so
+# /obj/machinery/light/small is chosen for /obj/machinery/light/small/directional/south
+# even though /obj/machinery/light also matches.  Lists are scanned in file order
+# only when two prefixes are equally long.
+#
+# Object entries:
+#   match:   SS13 type path prefix (required)
+#   proto:   SS14 entity prototype id
+#   tile:    SS14 tile prototype id to put under the object (floor overrides)
+#   drop:    true when the object has no SS14 equivalent worth keeping
+#   rot:     false for full-tile prototypes whose transform rotation must stay 0
+#   variants: overrides selected by substring (contains) or exact path (equals),
+#             checked top to bottom, if a variant matches, its fields win.
+#
+# Tile entries:
+#   match:   SS13 turf type path prefix (required)
+#   tile:    SS14 tile prototype id (required)
+#   entity:  optional SS14 entity placed on the tile (walls)
+#
+# Anything not covered here is either answered by the learned cache or sent to
+# the local LLM with a candidate shortlist.
+
+tiles:
+  # ---- space, open space and the odd liquid turfs ------------------------
+  - match: /turf/open/space
+    tile: Space
+  - match: /turf/open/openspace
+    tile: Space
+  - match: /turf/open/chasm
+    tile: Space
+  - match: /turf/open/transparent/openspace
+    tile: Space
+  - match: /turf/open/lava
+    tile: FloorBasalt
+  - match: /turf/open/water
+    tile: FloorGrassJungle
+    note: no water turfs in SS14; wet ground instead
+  - match: /turf/open/indestructible
+    tile: Plating
+  - match: /turf/open/space/transit
+    tile: Space
+  - match: /turf/open/floor/plating/foam
+    tile: FloorMetalFoam
+  - match: /turf/open/floor/plating/reinforced
+    tile: FloorReinforced
+  - match: /turf/open/floor/plating
+    tile: Plating
+  - match: /turf/open/floor/catwalk_floor
+    tile: Lattice
+    entity: Catwalk
+  - match: /turf/open/floor/light
+    tile: FloorSteel
+
+  # ---- reinforced / hull floors -----------------------------------------
+  - match: /turf/open/floor/engine/vacuum
+    tile: FloorHullReinforced
+  - match: /turf/open/floor/engine/xenobio
+    tile: FloorHullReinforced
+  - match: /turf/open/floor/engine
+    tile: FloorHullReinforced
+  - match: /turf/open/floor/circuit/red
+    tile: FloorRedCircuit
+  - match: /turf/open/floor/circuit/green
+    tile: FloorGreenCircuit
+  - match: /turf/open/floor/circuit/telecomms
+    tile: FloorBlueCircuit
+  - match: /turf/open/floor/circuit
+    tile: FloorGreenCircuit
+  - match: /turf/open/floor/greenscreen
+    tile: FloorGreenCircuit
+  - match: /turf/open/floor/glass/reinforced
+    tile: FloorRGlass
+  - match: /turf/open/floor/glass
+    tile: FloorGlass
+
+  # ---- iron / steel family (longest prefix wins) ------------------------
+  - match: /turf/open/floor/iron/kitchen_coldroom
+    tile: FloorFreezer
+  - match: /turf/open/floor/iron/freezer
+    tile: FloorFreezer
+  - match: /turf/open/floor/iron/kitchen
+    tile: FloorKitchen
+  - match: /turf/open/floor/iron/cafeteria
+    tile: FloorKitchen
+  - match: /turf/open/floor/iron/grimy
+    tile: FloorSteelDirty
+  - match: /turf/open/floor/iron/checker
+    tile: FloorSteelCheckerDark
+  - match: /turf/open/floor/iron/showroomfloor
+    tile: FloorShowroom
+  - match: /turf/open/floor/iron/solarpanel
+    tile: FloorSteel
+  - match: /turf/open/floor/iron/telecomms
+    tile: FloorTechMaint3
+  - match: /turf/open/floor/iron/white
+    tile: FloorWhite
+  - match: /turf/open/floor/iron/dark
+    tile: FloorDark
+  - match: /turf/open/floor/iron
+    tile: FloorSteel
+  - match: /turf/open/floor/plasteel
+    tile: FloorSteel
+
+  # ---- wood, carpet, grass and snow -------------------------------------
+  - match: /turf/open/floor/wood/parquet
+    tile: FloorWoodTile
+  - match: /turf/open/floor/wood/large
+    tile: FloorWoodLarge
+  - match: /turf/open/floor/wood
+    tile: FloorWood
+  - match: /turf/open/floor/carpet
+    tile: FloorCarpetOffice
+  - match: /turf/open/floor/fake_snow
+    tile: FloorSnow
+  - match: /turf/open/floor/grass/jungle
+    tile: FloorGrassJungle
+  - match: /turf/open/floor/grass/light
+    tile: FloorGrassLight
+  - match: /turf/open/floor/grass/dark
+    tile: FloorGrassDark
+  - match: /turf/open/floor/grass
+    tile: FloorGrass
+  - match: /turf/open/floor/snow
+    tile: FloorSnow
+  - match: /turf/open/floor/ice
+    tile: FloorIce
+  - match: /turf/open/floor/asteroid
+    tile: FloorAsteroidSand
+  - match: /turf/open/floor/basalt
+    tile: FloorBasalt
+  - match: /turf/open/floor/dirt
+    tile: FloorDirt
+  - match: /turf/open/floor/cult
+    tile: FloorDark
+  - match: /turf/open/floor/concrete
+    tile: FloorConcrete
+  - match: /turf/open/floor/plastic
+    tile: FloorPlastic
+  - match: /turf/open/floor/white
+    tile: FloorWhite
+  - match: /turf/open/floor/dark
+    tile: FloorDark
+  - match: /turf/open/floor/red
+    tile: FloorDark
+  - match: /turf/open/floor/blue
+    tile: FloorBlue
+  - match: /turf/open/floor/steel
+    tile: FloorSteel
+
+  # ---- misc open ground ------------------------------------------------
+  - match: /turf/open/misc/asteroid/basalt
+    tile: FloorBasalt
+  - match: /turf/open/misc/asteroid/snow
+    tile: FloorSnow
+  - match: /turf/open/misc/asteroid
+    tile: FloorAsteroidSand
+  - match: /turf/open/misc/grass
+    tile: FloorGrass
+  - match: /turf/open/misc/snow
+    tile: FloorSnow
+  - match: /turf/open/misc/ice
+    tile: FloorIce
+  - match: /turf/open/misc/dirt
+    tile: FloorDirt
+  - match: /turf/open/misc/sand
+    tile: FloorDesert
+  - match: /turf/open/misc/water
+    tile: FloorGrassJungle
+  - match: /turf/open/misc
+    tile: FloorAsteroidSand
+
+  # ---- walls -----------------------------------------------------------
+  - match: /turf/closed/indestructible/riveted
+    tile: Plating
+    entity: WallRiveted
+  - match: /turf/closed/indestructible/plastitanium
+    tile: Plating
+    entity: WallPlastitaniumIndestructible
+  - match: /turf/closed/indestructible
+    tile: Plating
+    entity: WallRiveted
+  - match: /turf/closed/wall/r_wall/rust
+    tile: Plating
+    entity: WallReinforcedRust
+  - match: /turf/closed/wall/r_wall
+    tile: Plating
+    entity: WallReinforced
+  - match: /turf/closed/wall/rust
+    tile: Plating
+    entity: WallSolidRust
+  - match: /turf/closed/wall/mineral/plastitanium
+    tile: Plating
+    entity: WallPlastitanium
+  - match: /turf/closed/wall/mineral/titanium
+    tile: Plating
+    entity: WallShuttle
+  - match: /turf/closed/wall/mineral/wood
+    tile: Plating
+    entity: WallWood
+  - match: /turf/closed/wall/mineral/bananium
+    tile: Plating
+    entity: WallClown
+  - match: /turf/closed/wall/mineral/brick
+    tile: Plating
+    entity: WallBrick
+  - match: /turf/closed/wall/mineral/clock
+    tile: Plating
+    entity: WallClock
+  - match: /turf/closed/wall/mineral/clockwork
+    tile: Plating
+    entity: WallClock
+  - match: /turf/closed/wall/mineral/cult
+    tile: Plating
+    entity: WallCult
+  - match: /turf/closed/wall/mineral/plasma
+    tile: Plating
+    entity: WallPlasma
+  - match: /turf/closed/wall/mineral/uranium
+    tile: Plating
+    entity: WallUranium
+  - match: /turf/closed/wall/mineral/gold
+    tile: Plating
+    entity: WallGold
+  - match: /turf/closed/wall/mineral/silver
+    tile: Plating
+    entity: WallSilver
+  - match: /turf/closed/wall/mineral/diamond
+    tile: Plating
+    entity: WallDiamond
+  - match: /turf/closed/wall/mineral/snow
+    tile: FloorSnow
+    entity: WallRockSnow
+  - match: /turf/closed/wall/mineral/ice
+    tile: FloorIce
+    entity: WallIce
+  - match: /turf/closed/wall/mineral/sandstone
+    tile: Plating
+    entity: WallSandstone
+  - match: /turf/closed/wall/mineral/abductor
+    tile: Plating
+    entity: WallPlastitanium
+  - match: /turf/closed/wall/mineral
+    tile: Plating
+    entity: WallSolid
+  - match: /turf/closed/wall/vault
+    tile: Plating
+    entity: WallVaultRock
+  - match: /turf/closed/wall
+    tile: Plating
+    entity: WallSolid
+  - match: /turf/closed/mineral/volcanic
+    tile: FloorBasalt
+    entity: WallRockBasalt
+  - match: /turf/closed/mineral/basalt
+    tile: FloorBasalt
+    entity: WallRockBasalt
+  - match: /turf/closed/mineral/snow
+    tile: FloorSnow
+    entity: WallRockSnow
+  - match: /turf/closed/mineral/ice
+    tile: FloorIce
+    entity: WallIce
+  - match: /turf/closed/mineral/asteroid
+    tile: FloorAsteroidSand
+    entity: WallRockSand
+  - match: /turf/closed/mineral
+    tile: FloorAsteroidSand
+    entity: WallRock
+
+objects:
+  # ---- mapping helpers and effects that must not survive conversion ------
+  - match: /obj/effect/turf_decal
+    drop: true
+  - match: /obj/effect/decal
+    drop: true
+  - match: /obj/effect/mapping_helpers
+    drop: true
+  - match: /obj/effect/spawner/random/structure/grille
+    proto: Grille
+  - match: /obj/effect/spawner/structure/window/reinforced/plasma
+    proto: ReinforcedPlasmaWindow
+  - match: /obj/effect/spawner/structure/window/plasma
+    proto: PlasmaWindow
+  - match: /obj/effect/spawner/structure/window/reinforced/tinted
+    proto: TintedWindow
+  - match: /obj/effect/spawner/structure/window/reinforced
+    proto: ReinforcedWindow
+  - match: /obj/effect/spawner/structure/window
+    proto: Window
+  - match: /obj/effect/spawner
+    drop: true
+  - match: /obj/effect/landmark/start
+    proto: SpawnPointLatejoin
+    variants:
+      - contains: [depsec]
+        proto: SpawnPointSecurityOfficer
+      - equals: /obj/effect/landmark/start/hangover
+        proto: SpawnPointLatejoin
+      - equals: /obj/effect/landmark/start/assistant
+        proto: SpawnPointPassenger
+      - equals: /obj/effect/landmark/start/captain
+        proto: SpawnPointCaptain
+      - equals: /obj/effect/landmark/start/head_of_personnel
+        proto: SpawnPointHeadOfPersonnel
+      - equals: /obj/effect/landmark/start/head_of_security
+        proto: SpawnPointHeadOfSecurity
+      - equals: /obj/effect/landmark/start/warden
+        proto: SpawnPointWarden
+      - equals: /obj/effect/landmark/start/security_officer
+        proto: SpawnPointSecurityOfficer
+      - equals: /obj/effect/landmark/start/security_cadet
+        proto: SpawnPointSecurityCadet
+      - equals: /obj/effect/landmark/start/detective
+        proto: SpawnPointDetective
+      - equals: /obj/effect/landmark/start/lawyer
+        proto: SpawnPointLawyer
+      - equals: /obj/effect/landmark/start/chief_engineer
+        proto: SpawnPointChiefEngineer
+      - equals: /obj/effect/landmark/start/station_engineer
+        proto: SpawnPointStationEngineer
+      - equals: /obj/effect/landmark/start/atmospheric_technician
+        proto: SpawnPointAtmos
+      - equals: /obj/effect/landmark/start/technical_assistant
+        proto: SpawnPointTechnicalAssistant
+      - equals: /obj/effect/landmark/start/chief_medical_officer
+        proto: SpawnPointChiefMedicalOfficer
+      - equals: /obj/effect/landmark/start/medical_doctor
+        proto: SpawnPointMedicalDoctor
+      - equals: /obj/effect/landmark/start/medical_intern
+        proto: SpawnPointMedicalIntern
+      - equals: /obj/effect/landmark/start/paramedic
+        proto: SpawnPointParamedic
+      - equals: /obj/effect/landmark/start/chemist
+        proto: SpawnPointChemist
+      - equals: /obj/effect/landmark/start/psychologist
+        proto: SpawnPointPsychologist
+      - equals: /obj/effect/landmark/start/coroner
+        proto: SpawnPointMedicalDoctor
+      - equals: /obj/effect/landmark/start/research_director
+        proto: SpawnPointResearchDirector
+      - equals: /obj/effect/landmark/start/scientist
+        proto: SpawnPointScientist
+      - equals: /obj/effect/landmark/start/roboticist
+        proto: SpawnPointScientist
+      - equals: /obj/effect/landmark/start/geneticist
+        proto: SpawnPointScientist
+      - equals: /obj/effect/landmark/start/research_assistant
+        proto: SpawnPointResearchAssistant
+      - equals: /obj/effect/landmark/start/quartermaster
+        proto: SpawnPointQuartermaster
+      - equals: /obj/effect/landmark/start/cargo_technician
+        proto: SpawnPointCargoTechnician
+      - equals: /obj/effect/landmark/start/shaft_miner
+        proto: SpawnPointSalvageSpecialist
+      - equals: /obj/effect/landmark/start/clown
+        proto: SpawnPointClown
+      - equals: /obj/effect/landmark/start/mime
+        proto: SpawnPointMime
+      - equals: /obj/effect/landmark/start/janitor
+        proto: SpawnPointJanitor
+      - equals: /obj/effect/landmark/start/cook
+        proto: SpawnPointChef
+      - equals: /obj/effect/landmark/start/chef
+        proto: SpawnPointChef
+      - equals: /obj/effect/landmark/start/bartender
+        proto: SpawnPointBartender
+      - equals: /obj/effect/landmark/start/botanist
+        proto: SpawnPointBotanist
+      - equals: /obj/effect/landmark/start/chaplain
+        proto: SpawnPointChaplain
+      - equals: /obj/effect/landmark/start/librarian
+        proto: SpawnPointLibrarian
+      - equals: /obj/effect/landmark/start/curator
+        proto: SpawnPointLibrarian
+      - equals: /obj/effect/landmark/start/musician
+        proto: SpawnPointMusician
+      - equals: /obj/effect/landmark/start/cyborg
+        proto: SpawnPointBorg
+      - equals: /obj/effect/landmark/start/prisoner
+        proto: SpawnPointLatejoin
+      - equals: /obj/effect/landmark/start/ai
+        drop: true
+      - equals: /obj/effect/landmark/start/ai/secondary
+        drop: true
+  - match: /obj/effect/landmark/observer_start
+    proto: SpawnPointObserver
+  - match: /obj/effect/landmark
+    drop: true
+  - match: /obj/effect
+    drop: true
+
+  # ---- atmos pipes and devices -----------------------------------------
+  - match: /obj/machinery/atmospherics/pipe/layer_manifold
+    proto: KsPipeShapeSpawnerDistroWaste
+  - match: /obj/machinery/atmospherics/pipe
+    proto: KsPipeShapeSpawnerWaste
+    variants:
+      - contains: [supply, cyan]
+        proto: KsPipeShapeSpawnerDistro
+  - match: /obj/machinery/atmospherics/components/unary/vent_scrubber
+    proto: KsPipeShapeSpawnerScrubber
+  - match: /obj/machinery/atmospherics/components/unary/vent_pump
+    proto: KsPipeShapeSpawnerVent
+  - match: /obj/machinery/atmospherics/components/unary/portables_connector
+    proto: GasPort
+  - match: /obj/machinery/atmospherics/components/unary/outlet_injector
+    proto: GasOutletInjector
+  - match: /obj/machinery/atmospherics/components/unary/thermomachine/freezer
+    proto: GasThermoMachineFreezer
+  - match: /obj/machinery/atmospherics/components/unary/thermomachine/heater
+    proto: GasThermoMachineHeater
+  - match: /obj/machinery/atmospherics/components/binary/volume_pump
+    proto: GasVolumePump
+  - match: /obj/machinery/atmospherics/components/binary/passive_gate
+    proto: GasPassiveGate
+  - match: /obj/machinery/atmospherics/components/binary/pump
+    proto: GasPressurePump
+  - match: /obj/machinery/atmospherics/components/trinary/filter
+    proto: GasFilter
+  - match: /obj/machinery/atmospherics/components/trinary/mixer
+    proto: GasMixer
+  - match: /obj/machinery/atmospherics/components
+    drop: true
+  - match: /obj/machinery/atmospherics/pipe
+    proto: KsPipeShapeSpawnerWaste
+  - match: /obj/machinery/meter
+    proto: GasPipeSensor
+  - match: /obj/machinery/air_sensor
+    proto: AirSensor
+  - match: /obj/machinery/duct
+    proto: PlumbingDuctStraight
+  - match: /obj/machinery/portable_atmospherics/canister/oxygen
+    proto: OxygenCanister
+  - match: /obj/machinery/portable_atmospherics/canister/nitrogen
+    proto: NitrogenCanister
+  - match: /obj/machinery/portable_atmospherics/canister/air
+    proto: AirCanister
+  - match: /obj/machinery/portable_atmospherics/canister/co2
+    proto: CarbonDioxideCanister
+  - match: /obj/machinery/portable_atmospherics/canister/n2o
+    proto: NitrousOxideCanister
+  - match: /obj/machinery/portable_atmospherics/canister/plasma
+    proto: PlasmaCanister
+  - match: /obj/machinery/portable_atmospherics/canister
+    proto: AirCanister
+  - match: /obj/machinery/portable_atmospherics/scrubber
+    proto: PortableScrubber
+  - match: /obj/machinery/portable_atmospherics/pump
+    proto: PortableScrubber
+
+  # ---- power ------------------------------------------------------------
+  - match: /obj/structure/cable/layer1
+    proto: CableHV
+  - match: /obj/structure/cable/layer3
+    proto: CableApcExtension
+  - match: /obj/structure/cable
+    proto: CableMV
+  - match: /obj/machinery/power/smes
+    proto: SMESBasic
+  - match: /obj/machinery/power/terminal
+    proto: CableTerminal
+  - match: /obj/machinery/power/solar_control
+    proto: ComputerSolarControl
+  - match: /obj/machinery/power/solar
+    proto: SolarPanel
+  - match: /obj/machinery/power/tracker
+    proto: SolarTracker
+  - match: /obj/machinery/power/rtg
+    proto: GeneratorRTG
+  - match: /obj/machinery/power/port_gen/pacman
+    proto: PortableGeneratorPacman
+  - match: /obj/machinery/power/emitter
+    proto: Emitter
+  - match: /obj/machinery/power/apc
+    proto: APCBasic
+
+  # ---- lighting ---------------------------------------------------------
+  - match: /obj/machinery/light
+    proto: Poweredlight
+    variants:
+      - contains: [emergency]
+        proto: EmergencyLight
+      - contains: [small/red, small/emergency]
+        proto: EmergencyLight
+      - contains: ['/light/floor']
+        proto: PoweredSmallLight
+      - contains: [broken]
+        proto: PoweredlightEmpty
+      - contains: [small]
+        proto: PoweredSmallLight
+  - match: /obj/machinery/light_switch
+    proto: ApcNetSwitchDirectional
+
+  # ---- alarms, buttons and wall consoles -------------------------------
+  - match: /obj/machinery/airalarm
+    proto: AirAlarm
+  - match: /obj/machinery/firealarm
+    proto: FireAlarm
+  - match: /obj/machinery/alarm
+    proto: AirAlarm
+  - match: /obj/machinery/button
+    proto: SignalButtonDirectional
+    variants:
+      - contains: [floor]
+        proto: SignalButtonDirectional
+  - match: /obj/machinery/computer/security
+    proto: ComputerSurveillanceCameraMonitor
+  - match: /obj/machinery/computer/secure_data
+    proto: ComputerCriminalRecords
+  - match: /obj/machinery/computer/prisoner
+    proto: ComputerCriminalRecords
+  - match: /obj/machinery/computer/med_data
+    proto: ComputerMedicalRecords
+  - match: /obj/machinery/computer/medical
+    proto: ComputerMedicalRecords
+  - match: /obj/machinery/computer/crew
+    proto: ComputerCrewMonitoring
+  - match: /obj/machinery/computer/communications
+    proto: ComputerComms
+  - match: /obj/machinery/computer/station_alert
+    proto: ComputerAlert
+  - match: /obj/machinery/computer/atmos_alert
+    proto: ComputerAlert
+  - match: /obj/machinery/computer/atmos_control
+    proto: ComputerAtmosMonitoring
+  - match: /obj/machinery/computer/power_monitor
+    proto: ComputerPowerMonitoring
+  - match: /obj/machinery/computer/monitor
+    proto: ComputerPowerMonitoring
+  - match: /obj/machinery/computer/emergency_shuttle
+    proto: ComputerEmergencyShuttle
+  - match: /obj/machinery/computer/shuttle
+    proto: ComputerShuttle
+  - match: /obj/machinery/computer/cargo/request
+    proto: ComputerCargoOrders
+  - match: /obj/machinery/computer/cargo
+    proto: ComputerCargoOrders
+  - match: /obj/machinery/computer/bounty
+    proto: ComputerCargoBounty
+  - match: /obj/machinery/computer/rdconsole
+    proto: ComputerResearchAndDevelopment
+  - match: /obj/machinery/computer/robotics
+    proto: ComputerRoboticsControl
+  - match: /obj/machinery/computer/cloning
+    proto: ComputerCloningConsole
+  - match: /obj/machinery/computer/id
+    proto: ComputerId
+  - match: /obj/machinery/computer/med_data
+    proto: ComputerMedicalRecords
+  - match: /obj/machinery/computer/security/wooden_tv
+    proto: WallmountTelescreen
+  - match: /obj/machinery/computer/aiupload
+    proto: StationAiUploadComputer
+  - match: /obj/machinery/computer/aifixer
+    proto: StationAiFixerComputer
+  - match: /obj/machinery/computer
+    proto: ComputerFrame
+  - match: /obj/machinery/camera
+    proto: SurveillanceCameraGeneral
+  - match: /obj/item/radio/intercom
+    proto: Intercom
+  - match: /obj/structure/extinguisher_cabinet
+    proto: ExtinguisherCabinetFilled
+  - match: /obj/structure/fireaxecabinet
+    proto: FireAxeCabinetFilled
+  - match: /obj/machinery/holopad
+    proto: Holopad
+  - match: /obj/machinery/navbeacon
+    proto: DefaultStationBeacon
+  - match: /obj/machinery/netpod
+    drop: true
+  - match: /obj/machinery/byteforge
+    drop: true
+  - match: /obj/machinery/quantum_server
+    drop: true
+  - match: /obj/machinery/gulag_teleporter
+    drop: true
+  - match: /obj/machinery/gulag_item_reclaimer
+    drop: true
+  - match: /obj/machinery/telecomms
+    proto: TelecomServerFilled
+  - match: /obj/machinery/conveyor_switch
+    drop: true
+  - match: /obj/machinery/disposal/bin
+    proto: DisposalUnit
+  - match: /obj/structure/disposalpipe/trunk
+    proto: DisposalTrunk
+  - match: /obj/structure/disposalpipe/sorting
+    proto: DisposalTagger
+  - match: /obj/structure/disposalpipe/junction
+    proto: DisposalJunction
+  - match: /obj/structure/disposalpipe
+    proto: DisposalPipe
+  - match: /obj/machinery/newscaster
+    drop: true
+  - match: /obj/machinery/status_display
+    drop: true
+  - match: /obj/machinery/requests_console
+    drop: true
+  - match: /obj/machinery/keycard_auth
+    drop: true
+
+  # ---- doors ------------------------------------------------------------
+  - match: /obj/machinery/door/airlock/external/glass
+    proto: AirlockExternalGlass
+  - match: /obj/machinery/door/airlock/external
+    proto: AirlockExternal
+  - match: /obj/machinery/door/airlock/shuttle/glass
+    proto: AirlockGlassShuttle
+  - match: /obj/machinery/door/airlock/shuttle
+    proto: AirlockShuttle
+  - match: /obj/machinery/door/airlock/maintenance_hatch
+    proto: AirlockHatchMaintenance
+  - match: /obj/machinery/door/airlock/maintenance/glass
+    proto: AirlockMaintGlass
+  - match: /obj/machinery/door/airlock/maintenance
+    proto: AirlockMaint
+  - match: /obj/machinery/door/airlock/hatch
+    proto: AirlockHatch
+  - match: /obj/machinery/door/airlock/engineering/glass
+    proto: AirlockEngineeringGlass
+  - match: /obj/machinery/door/airlock/engineering
+    proto: AirlockEngineering
+  - match: /obj/machinery/door/airlock/atmos/glass
+    proto: AirlockAtmosphericsGlass
+  - match: /obj/machinery/door/airlock/atmos
+    proto: AirlockAtmospherics
+  - match: /obj/machinery/door/airlock/security/glass
+    proto: AirlockSecurityGlass
+  - match: /obj/machinery/door/airlock/security
+    proto: AirlockSecurity
+  - match: /obj/machinery/door/airlock/command/glass
+    proto: AirlockCommandGlass
+  - match: /obj/machinery/door/airlock/command
+    proto: AirlockCommand
+  - match: /obj/machinery/door/airlock/medical/glass
+    proto: AirlockMedicalGlass
+  - match: /obj/machinery/door/airlock/medical
+    proto: AirlockMedical
+  - match: /obj/machinery/door/airlock/virology/glass
+    proto: AirlockVirologyGlass
+  - match: /obj/machinery/door/airlock/virology
+    proto: AirlockVirology
+  - match: /obj/machinery/door/airlock/chemistry/glass
+    proto: AirlockChemistryGlass
+  - match: /obj/machinery/door/airlock/chemistry
+    proto: AirlockChemistry
+  - match: /obj/machinery/door/airlock/research/glass
+    proto: AirlockScienceGlass
+  - match: /obj/machinery/door/airlock/research
+    proto: AirlockScience
+  - match: /obj/machinery/door/airlock/mining/glass
+    proto: AirlockMiningGlass
+  - match: /obj/machinery/door/airlock/mining
+    proto: AirlockMining
+  - match: /obj/machinery/door/airlock/cargo/glass
+    proto: AirlockCargoGlass
+  - match: /obj/machinery/door/airlock/cargo
+    proto: AirlockCargo
+  - match: /obj/machinery/door/airlock/hydroponics/glass
+    proto: AirlockHydroponicsGlass
+  - match: /obj/machinery/door/airlock/hydroponics
+    proto: AirlockHydroponics
+  - match: /obj/machinery/door/airlock/freezer
+    proto: AirlockFreezer
+  - match: /obj/machinery/door/airlock/public/glass
+    proto: AirlockGlass
+  - match: /obj/machinery/door/airlock/glass
+    proto: AirlockGlass
+  - match: /obj/machinery/door/airlock
+    proto: Airlock
+  - match: /obj/machinery/door/firedoor
+    proto: Firelock
+  - match: /obj/machinery/door/poddoor/shutters/radiation
+    proto: ShuttersRadiation
+  - match: /obj/machinery/door/poddoor/shutters/preopen
+    proto: ShuttersNormalOpen
+  - match: /obj/machinery/door/poddoor/shutters/window
+    proto: ShuttersWindow
+  - match: /obj/machinery/door/poddoor/shutters
+    proto: ShuttersNormal
+  - match: /obj/machinery/door/poddoor/preopen
+    proto: BlastDoorOpen
+  - match: /obj/machinery/door/poddoor
+    proto: BlastDoor
+  - match: /obj/machinery/door/window/brigdoor
+    proto: WindoorSecure
+  - match: /obj/machinery/door/window/plasma
+    proto: WindoorPlasma
+  - match: /obj/machinery/door/window
+    proto: Windoor
+
+  # ---- windows ----------------------------------------------------------
+  - match: /obj/structure/window/reinforced/plasma/spawner
+    proto: ReinforcedPlasmaWindow
+    rot: false
+  - match: /obj/structure/window/reinforced/tinted/spawner
+    proto: TintedWindow
+    rot: false
+  - match: /obj/structure/window/reinforced/spawner/directional
+    proto: WindowReinforcedDirectional
+  - match: /obj/structure/window/reinforced/spawner
+    proto: ReinforcedWindow
+    rot: false
+  - match: /obj/structure/window/plasma/spawner/directional
+    proto: PlasmaWindowDirectional
+  - match: /obj/structure/window/plasma/spawner
+    proto: PlasmaWindow
+    rot: false
+  - match: /obj/structure/window/spawner/directional
+    proto: WindowDirectional
+  - match: /obj/structure/window/spawner
+    proto: Window
+    rot: false
+  - match: /obj/structure/window/reinforced
+    proto: ReinforcedWindow
+    rot: false
+  - match: /obj/structure/window
+    proto: Window
+    rot: false
+  - match: /obj/structure/grille
+    proto: Grille
+
+  # ---- structures ------------------------------------------------------
+  - match: /obj/structure/lattice/catwalk
+    proto: Catwalk
+    tile: Lattice
+  - match: /obj/structure/lattice
+    tile: Lattice
+  - match: /obj/structure/catwalk
+    proto: Catwalk
+  - match: /obj/structure/table/reinforced/glass
+    proto: TableReinforcedGlass
+  - match: /obj/structure/table/glass
+    proto: TableGlass
+  - match: /obj/structure/table/reinforced
+    proto: TableReinforced
+  - match: /obj/structure/table/wood
+    proto: TableWood
+  - match: /obj/structure/table/plasma
+    proto: TablePlasmaGlass
+  - match: /obj/structure/table/brass
+    proto: TableBrass
+  - match: /obj/structure/table/stone
+    proto: TableStone
+  - match: /obj/structure/table/counter
+    proto: TableCounterMetal
+  - match: /obj/structure/table
+    proto: Table
+  - match: /obj/structure/chair/office/light
+    proto: ChairOfficeLight
+  - match: /obj/structure/chair/office
+    proto: ChairOfficeDark
+  - match: /obj/structure/chair/comfy
+    proto: ComfyChair
+  - match: /obj/structure/chair/wood
+    proto: ChairWood
+  - match: /obj/structure/chair/brass
+    proto: ChairBrass
+  - match: /obj/structure/chair/pilot
+    proto: ChairPilotSeat
+  - match: /obj/structure/chair/folding
+    proto: ChairFolding
+  - match: /obj/structure/chair/stool
+    proto: Stool
+    variants:
+      - contains: [bar]
+        proto: StoolBar
+  - match: /obj/structure/chair
+    proto: Chair
+  - match: /obj/structure/bed/medical
+    proto: MedicalBed
+  - match: /obj/structure/bed/roller
+    proto: RollerBed
+  - match: /obj/structure/bed
+    proto: Bed
+  - match: /obj/structure/rack
+    proto: Rack
+  - match: /obj/structure/bookshelf
+    proto: BookshelfFilled
+  - match: /obj/structure/noticeboard
+    proto: NoticeBoard
+  - match: /obj/structure/plasticflaps/airtight
+    proto: PlasticFlapsAirtightClear
+  - match: /obj/structure/plasticflaps/opaque
+    proto: PlasticFlapsOpaque
+  - match: /obj/structure/plasticflaps
+    proto: PlasticFlapsClear
+  - match: /obj/structure/railing
+    proto: Railing
+  - match: /obj/structure/fans/tiny
+    proto: AtmosDeviceFanTiny
+  - match: /obj/structure/fans
+    proto: AtmosDeviceFanDirectional
+  - match: /obj/structure/reagent_dispensers/watertank
+    proto: WaterTankFull
+  - match: /obj/structure/reagent_dispensers/fueltank
+    proto: WeldingFuelTankFull
+  - match: /obj/structure/sign
+    drop: true
+  - match: /obj/structure/transit_tube
+    drop: true
+  - match: /obj/structure/flora
+    drop: true
+  - match: /obj/structure/statue
+    proto: StatueVenusRed
+  - match: /obj/structure/showcase
+    drop: true
+  - match: /obj/structure/toilet
+    proto: ToiletEmpty
+  - match: /obj/structure/sink
+    proto: SinkEmpty
+  - match: /obj/structure/mirror
+    proto: Mirror
+  - match: /obj/structure/displaycase
+    drop: true
+  - match: /obj/structure/frame/computer
+    proto: ComputerFrame
+  - match: /obj/structure/frame/machine
+    proto: MachineFrame
+  - match: /obj/machinery/constructable_frame/machine_frame
+    proto: MachineFrame
+  - match: /obj/machinery/constructable_frame
+    proto: MachineFrame
+  - match: /obj/structure/ore_box
+    proto: OreBox
+  - match: /obj/structure/disposalconstruct
+    drop: true
+
+  # ---- closets and crates ----------------------------------------------
+  - match: /obj/structure/closet/secure_closet/engineering_electrical
+    proto: LockerElectricalSuppliesFilled
+  - match: /obj/structure/closet/secure_closet/engineering_welding
+    proto: LockerWeldingSuppliesFilled
+  - match: /obj/structure/closet/secure_closet/engineering
+    proto: LockerEngineerFilled
+  - match: /obj/structure/closet/secure_closet/atmos_personal
+    proto: LockerAtmosphericsFilled
+  - match: /obj/structure/closet/secure_closet/atmospherics
+    proto: LockerAtmosphericsFilled
+  - match: /obj/structure/closet/secure_closet/paramedic
+    proto: LockerParamedicFilled
+  - match: /obj/structure/closet/secure_closet/brigmedic
+    proto: LockerBrigmedicFilled
+  - match: /obj/structure/closet/secure_closet/medical3
+    proto: LockerMedicineFilled
+  - match: /obj/structure/closet/secure_closet/medical
+    proto: LockerMedicalFilled
+  - match: /obj/structure/closet/secure_closet/chemistry
+    proto: LockerChemistryFilled
+  - match: /obj/structure/closet/secure_closet/cmo
+    proto: LockerChiefMedicalOfficerFilled
+  - match: /obj/structure/closet/secure_closet/ce
+    proto: LockerChiefEngineerFilled
+  - match: /obj/structure/closet/secure_closet/hop
+    proto: LockerHeadOfPersonnelFilled
+  - match: /obj/structure/closet/secure_closet/hos
+    proto: LockerHeadOfSecurityFilled
+  - match: /obj/structure/closet/secure_closet/warden
+    proto: LockerWardenFilled
+  - match: /obj/structure/closet/secure_closet/security
+    proto: LockerSecurityFilled
+  - match: /obj/structure/closet/secure_closet/detective
+    proto: LockerDetectiveFilled
+  - match: /obj/structure/closet/secure_closet/captain
+    proto: LockerCaptainFilled
+  - match: /obj/structure/closet/secure_closet/rd
+    proto: LockerResearchDirectorFilled
+  - match: /obj/structure/closet/secure_closet/scientist
+    proto: LockerScienceFilled
+  - match: /obj/structure/closet/secure_closet/qm
+    proto: LockerQuarterMasterFilled
+  - match: /obj/structure/closet/secure_closet/mining
+    proto: LockerSalvageSpecialistFilled
+  - match: /obj/structure/closet/secure_closet/hydroponics
+    proto: LockerBotanistFilled
+  - match: /obj/structure/closet/secure_closet/freezer
+    proto: LockerFreezer
+  - match: /obj/structure/closet/secure_closet/personal
+    proto: LockerSteel
+  - match: /obj/structure/closet/secure_closet
+    proto: LockerSteel
+  - match: /obj/structure/closet/emcloset
+    proto: ClosetEmergencyFilledRandom
+  - match: /obj/structure/closet/firecloset
+    proto: ClosetFireFilled
+  - match: /obj/structure/closet/toolcloset
+    proto: ClosetToolFilled
+  - match: /obj/structure/closet/jcloset
+    proto: ClosetJanitorFilled
+  - match: /obj/structure/closet/l3closet
+    proto: ClosetL3Filled
+  - match: /obj/structure/closet/bombcloset
+    proto: ClosetBombFilled
+  - match: /obj/structure/closet/radiation
+    proto: ClosetRadiationSuitFilled
+  - match: /obj/structure/closet/wardrobe
+    proto: ClosetWallMixed
+  - match: /obj/structure/closet/crate/freezer
+    proto: CrateFreezer
+  - match: /obj/structure/closet/crate/medical
+    proto: CrateMedical
+  - match: /obj/structure/closet/crate/engineering
+    proto: CrateEngineering
+  - match: /obj/structure/closet/crate/secure
+    proto: CrateBaseSecure
+  - match: /obj/structure/closet/crate
+    proto: CrateGenericSteel
+  - match: /obj/structure/closet
+    proto: ClosetSteelBase
+
+  # ---- machinery -------------------------------------------------------
+  - match: /obj/machinery/vending/boozeomat
+    proto: VendingMachineBooze
+  - match: /obj/machinery/vending/coffee
+    proto: VendingMachineCoffee
+  - match: /obj/machinery/vending/snack
+    proto: VendingMachineSnack
+  - match: /obj/machinery/vending/cola
+    proto: VendingMachineCola
+  - match: /obj/machinery/vending/cigarette
+    proto: VendingMachineCigs
+  - match: /obj/machinery/vending/clothing
+    proto: VendingMachineClothing
+  - match: /obj/machinery/vending/medical
+    proto: VendingMachineMedical
+  - match: /obj/machinery/vending/engivend
+    proto: VendingMachineEngivend
+  - match: /obj/machinery/vending/engineering
+    proto: VendingMachineEngivend
+  - match: /obj/machinery/vending/robotics
+    proto: VendingMachineRobotics
+  - match: /obj/machinery/vending/robodrobe
+    proto: VendingMachineRoboDrobe
+  - match: /obj/machinery/vending/chefvend
+    proto: VendingMachineChefvend
+  - match: /obj/machinery/vending/dinnerware
+    proto: VendingMachineDinnerware
+  - match: /obj/machinery/vending/condiments
+    proto: VendingMachineCondiments
+  - match: /obj/machinery/vending/hydronutrients
+    proto: VendingMachineNutri
+  - match: /obj/machinery/vending/hydrobe
+    proto: VendingMachineHydrobe
+  - match: /obj/machinery/vending/seeds
+    proto: VendingMachineSeeds
+  - match: /obj/machinery/vending/security
+    proto: VendingMachineSec
+  - match: /obj/machinery/vending/secdrobe
+    proto: VendingMachineSecDrobe
+  - match: /obj/machinery/vending/atmosdrobe
+    proto: VendingMachineAtmosDrobe
+  - match: /obj/machinery/vending/cargodrobe
+    proto: VendingMachineCargoDrobe
+  - match: /obj/machinery/vending/medidrobe
+    proto: VendingMachineMediDrobe
+  - match: /obj/machinery/vending/chemdrobe
+    proto: VendingMachineChemDrobe
+  - match: /obj/machinery/vending/scidrobe
+    proto: VendingMachineSciDrobe
+  - match: /obj/machinery/vending/janidrobe
+    proto: VendingMachineJaniDrobe
+  - match: /obj/machinery/vending/lawdrobe
+    proto: VendingMachineLawDrobe
+  - match: /obj/machinery/vending/detdrobe
+    proto: VendingMachineDetDrobe
+  - match: /obj/machinery/vending/magivend
+    proto: VendingMachineMagivend
+  - match: /obj/machinery/vending/games
+    proto: VendingMachineGames
+  - match: /obj/machinery/vending/donut
+    proto: VendingMachineDonut
+  - match: /obj/machinery/vending/cart
+    proto: VendingMachineCart
+  - match: /obj/machinery/vending/ammo
+    proto: VendingMachineAmmo
+  - match: /obj/machinery/vending/cura_drobe
+    proto: VendingMachineCuraDrobe
+  - match: /obj/machinery/vending
+    proto: VendingMachineVendomat
+  - match: /obj/machinery/chem_dispenser
+    proto: ChemDispenser
+  - match: /obj/machinery/chem_master
+    proto: ChemMaster
+  - match: /obj/machinery/microwave
+    proto: KitchenMicrowave
+  - match: /obj/machinery/reagentgrinder
+    proto: KitchenReagentGrinder
+  - match: /obj/machinery/griddle
+    proto: KitchenElectricGrill
+  - match: /obj/machinery/gibber
+    proto: KitchenSpike
+  - match: /obj/machinery/hydroponics
+    proto: HydroponicsTrayEmpty
+  - match: /obj/machinery/smartfridge
+    proto: SmartFridge
+  - match: /obj/machinery/mecha_part_fabricator
+    proto: ExosuitFabricator
+  - match: /obj/structure/tank_dispenser
+    proto: VendingMachineTankDispenserEVA
+  - match: /obj/machinery/seed_extractor
+    proto: SeedExtractor
+  - match: /obj/machinery/biogenerator
+    proto: BiomassReclaimer
+  - match: /obj/machinery/recharger
+    proto: PowerCellRecharger
+  - match: /obj/machinery/cell_charger
+    proto: PowerCellRecharger
+  - match: /obj/machinery/conveyor
+    proto: ConveyorBelt
+  - match: /obj/machinery/autolathe
+    proto: Autolathe
+  - match: /obj/machinery/rnd/production/circuit_imprinter
+    proto: CircuitImprinter
+  - match: /obj/machinery/rnd/production/protolathe
+    proto: Protolathe
+  - match: /obj/machinery/rnd/production/techfab
+    proto: Autolathe
+  - match: /obj/machinery/rnd/server
+    proto: ResearchAndDevelopmentServer
+  - match: /obj/machinery/rnd
+    drop: true
+  - match: /obj/machinery/destructive_analyzer
+    proto: MachineArtifactAnalyzer
+  - match: /obj/machinery/artifact_analyzer
+    proto: MachineArtifactAnalyzer
+  - match: /obj/machinery/artifact_scanpad
+    proto: MachineAnomalyVessel
+  - match: /obj/machinery/computer/scan_consolenew
+    proto: ComputerResearchAndDevelopment
+  - match: /obj/machinery/suit_storage_unit
+    proto: SuitStorageBase
+  - match: /obj/machinery/space_heater
+    proto: SpaceHeater
+  - match: /obj/machinery/igniter
+    proto: Igniter
+  - match: /obj/machinery/portable_atmospherics
+    drop: true
+
+  # ---- loose items ------------------------------------------------------
+  - match: /obj/item/extinguisher
+    proto: FireExtinguisher
+  - match: /obj/item/tank/internals/oxygen
+    proto: OxygenTank
+  - match: /obj/item/tank/internals/air
+    proto: AirTank
+  - match: /obj/item/tank/internals/plasma
+    proto: PlasmaTank
+  - match: /obj/item/tank/internals
+    proto: AirTank
+  - match: /obj/item/storage/toolbox/emergency
+    proto: ToolboxEmergencyFilled
+  - match: /obj/item/storage/toolbox/electrical
+    proto: ToolboxElectricalFilled
+  - match: /obj/item/storage/toolbox/mechanical
+    proto: ToolboxMechanicalFilled
+  - match: /obj/item/storage/toolbox
+    proto: ToolboxMechanicalFilled
+  - match: /obj/item/storage/firstaid/brute
+    proto: MedkitBruteFilled
+  - match: /obj/item/storage/firstaid/burn
+    proto: MedkitBurnFilled
+  - match: /obj/item/storage/firstaid/toxin
+    proto: MedkitToxinFilled
+  - match: /obj/item/storage/firstaid/oxygen
+    proto: MedkitOxygenFilled
+  - match: /obj/item/storage/firstaid/advanced
+    proto: MedkitAdvancedFilled
+  - match: /obj/item/storage/firstaid
+    proto: MedkitFilled
+  - match: /obj/item/crowbar
+    proto: Crowbar
+  - match: /obj/item/wrench
+    proto: Wrench
+  - match: /obj/item/screwdriver
+    proto: Screwdriver
+  - match: /obj/item/wirecutters
+    proto: Wirecutter
+  - match: /obj/item/multitool
+    proto: Multitool
+  - match: /obj/item/stack/sheet/steel
+    proto: SheetSteel
+  - match: /obj/item/stack/sheet/plasteel
+    proto: SheetPlasteel
+  - match: /obj/item/stack/sheet/glass
+    proto: SheetGlass
+  - match: /obj/item/stack/cable_coil
+    proto: CableApcStack
+  - match: /obj/item/flashlight
+    proto: FlashlightLantern
+  - match: /obj/item/radio
+    proto: RadioHandheld
+  - match: /obj/item/analyzer
+    proto: GasAnalyzer
+  - match: /obj/item/healthanalyzer
+    proto: HandheldHealthAnalyzer
+  - match: /obj/item/paper
+    proto: Paper
+  - match: /obj/item/book
+    proto: BookRandom
+  - match: /obj/item
+    drop: true
+
+  # ---- docking, shuttles and map-only helpers --------------------------
+  - match: /obj/docking_port
+    drop: true
+  - match: /obj/effect
+    drop: true
+  - match: /mob
+    drop: true

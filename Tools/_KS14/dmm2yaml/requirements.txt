@@ -1,0 +1,3 @@
+# Runtime dependency. The LLM client and the DMM/DM parsers use the
+# standard library only.
+PyYAML>=6.0
