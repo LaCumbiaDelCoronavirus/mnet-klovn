@@ -86,7 +86,7 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
         [KsExplosionTier.Tiny] = 1,
         [KsExplosionTier.Small] = 4,
         [KsExplosionTier.Normal] = 6,
-        [KsExplosionTier.Large] = 12,
+        [KsExplosionTier.Large] = 10,
     };
 
     /// <summary>

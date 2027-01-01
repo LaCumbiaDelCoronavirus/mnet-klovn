@@ -1,119 +1,115 @@
 # How explosions look, by type: an explosion prototype names one in ksVisuals, and gets KsExplosionFire if it names none.
 # A stage's amount is relative to its particles' own numbers, which are the Normal tier's.
-#
-# PLACEHOLDERS: every KsPlaceholderExplosion... id stands for the KsExplosion... one, and fireSprite for
-#     _KS14/Effects/Explosion/fireball.rsi, state fireball. Once those exist, drop "Placeholder" from the ids here and
-#     delete placeholder_particles.yml.
 
 - type: ksExplosionVisuals
   id: KsExplosionFire
   fireSprite:
-    sprite: /Textures/Effects/explosion.rsi
-    state: explosionfast
+    sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
+    state: fireball
   flashColor: "#FFF1C9"
   emberColor: "#C4400F"
   tiers:
     Tiny:
-    - particles: KsPlaceholderExplosionFlash
+    - particles: KsExplosionFlash
       scalePerRadius: 0.5
       flash: true
-    - particles: KsPlaceholderExplosionSparks
+    - particles: KsExplosionSparks
       amount: 0.29
       speedPerRadius: 1
       maxCrowd: null
-    - particles: KsPlaceholderExplosionShrapnel
+    - particles: KsExplosionShrapnel
       amount: 0.38
-    - particles: KsPlaceholderExplosionSmokeWave
+    - particles: KsExplosionSmokeWave
       amount: 0.25
       speedPerRadius: 1
-    - particles: KsPlaceholderExplosionSmoke
+    - particles: KsExplosionSmoke
       amount: 0.27
       delay: 0.25
     Small:
-    - particles: KsPlaceholderExplosionFlash
+    - particles: KsExplosionFlash
       scalePerRadius: 0.5
       flash: true
-    - particles: KsPlaceholderExplosionSparks
+    - particles: KsExplosionSparks
       amount: 0.57
       speedPerRadius: 1
       maxCrowd: null
-    - particles: KsPlaceholderExplosionShrapnel
+    - particles: KsExplosionShrapnel
       amount: 0.75
-    - particles: KsPlaceholderExplosionSmokeWave
+    - particles: KsExplosionSmokeWave
       amount: 0.56
       speedPerRadius: 1
-    - particles: KsPlaceholderExplosionSmoke
+    - particles: KsExplosionSmoke
       amount: 0.55
       delay: 0.25
-    - particles: KsPlaceholderExplosionDebris
+    - particles: KsExplosionDebris
       amount: 0.45
       delay: 0.05
       floorTint: true
-    - particles: KsPlaceholderExplosionPlume
+    - particles: KsExplosionPlume
       amount: 0.5
       delay: 0.05
       onGroundOnly: true
       floorTint: true
       maxCrowd: 3
-    - particles: KsPlaceholderExplosionEmbers
+    - particles: KsExplosionEmbers
       amount: 0.44
       delay: 0.1
     Normal:
-    - particles: KsPlaceholderExplosionFlash
+    - particles: KsExplosionFlash
       scalePerRadius: 0.5
       flash: true
-    - particles: KsPlaceholderExplosionSparks
+    - particles: KsExplosionSparks
       speedPerRadius: 1
       maxCrowd: null
-    - particles: KsPlaceholderExplosionShrapnel
-    - particles: KsPlaceholderExplosionSmokeWave
+    - particles: KsExplosionShrapnel
+    - particles: KsExplosionSmokeWave
       speedPerRadius: 1
-    - particles: KsPlaceholderExplosionSmoke
+    - particles: KsExplosionSmoke
       delay: 0.25
-    - particles: KsPlaceholderExplosionDebris
+    - particles: KsExplosionDebris
       delay: 0.05
       floorTint: true
-    - particles: KsPlaceholderExplosionPlume
+    - particles: KsExplosionPlume
       delay: 0.05
       onGroundOnly: true
       floorTint: true
       maxCrowd: 3
-    - particles: KsPlaceholderExplosionEmbers
+    - particles: KsExplosionEmbers
       delay: 0.1
-    - particles: KsPlaceholderExplosionSmoulder
+    - particles: KsExplosionSmoulder
       delay: 0.4
       onGroundOnly: true
       maxCrowd: 3
     Large:
-    - particles: KsPlaceholderExplosionFlash
+    - particles: KsExplosionFlash
       scalePerRadius: 0.5
       flash: true
-    - particles: KsPlaceholderExplosionSparks
+    - particles: KsExplosionSparks
       amount: 1.43
       speedPerRadius: 1
       maxCrowd: null
-    - particles: KsPlaceholderExplosionShrapnel
+    - particles: KsExplosionShrapnel
       amount: 1.25
-    - particles: KsPlaceholderExplosionSmokeWave
+    - particles: KsExplosionSmokeWave
       amount: 1.41
       speedPerRadius: 1
-    - particles: KsPlaceholderExplosionSmoke
+    - particles: KsExplosionSmoke
       amount: 1.45
       delay: 0.25
-    - particles: KsPlaceholderExplosionDebris
+    - particles: KsExplosionDebris
       amount: 1.59
       delay: 0.05
       floorTint: true
-    - particles: KsPlaceholderExplosionPlume
+    - particles: KsExplosionPlume
       amount: 1.75
       delay: 0.05
       onGroundOnly: true
       floorTint: true
       maxCrowd: 3
-    - particles: KsPlaceholderExplosionEmbers
+    - particles: KsExplosionEmbers
       amount: 1.67
       delay: 0.1
-    - particles: KsPlaceholderExplosionSmoulderLarge
+    - particles: KsExplosionSmoulderLarge
       delay: 0.4
       onGroundOnly: true
       maxCrowd: 3
