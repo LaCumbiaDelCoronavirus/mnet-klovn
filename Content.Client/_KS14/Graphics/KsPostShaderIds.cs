@@ -14,6 +14,7 @@ public static class KsPostShaderIds
     public const string Dissolve = "ks-dissolve";
     public const string DistressBeaconOutline = "ks-distress-beacon-outline";
     public const string DownFlash = "ks-down-flash";
+    public const string HitFlash = "ks-hit-flash";
     public const string BluespaceTear = "ks-bluespace-tear";
     public const string MysteryBoxPrizeOutline = "ks-mystery-box-prize-outline";
 
@@ -49,6 +50,7 @@ public static class KsPostShaderIds
         WaveDistortion,
         Dissolve,
         DownFlash,
+        HitFlash,
         BluespaceTear,
     ];
 }

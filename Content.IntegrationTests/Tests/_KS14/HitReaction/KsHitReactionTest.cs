@@ -1,0 +1,315 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Content.Client._KS14.HitReaction;
+using Content.IntegrationTests.Tests.Interaction;
+using Content.Shared._KS14.CCVar;
+using Content.Shared.Camera;
+using Content.Shared.CCVar;
+using Content.Shared.CombatMode;
+using Content.Shared.Stealth.Components;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Events;
+using Robust.Client.GameObjects;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests._KS14.HitReaction;
+
+/// <summary>
+///     Whoever is hit jolts and flashes on clients, and a melee hit is also felt by both sides' cameras and seen where
+///         it lands, each once: the attacker from their own prediction, everyone else from the server.
+/// </summary>
+[TestOf(typeof(KsHitReactionSystem))]
+public sealed class KsHitReactionTest : InteractionTest
+{
+    protected override string PlayerPrototype => "MobHuman";
+
+    private const string Mob = "MobHuman";
+    private const string BluntWeapon = "KsTestHitBluntWeapon";
+    private const string SlashWeapon = "KsTestHitSlashWeapon";
+
+    // The client-only effects the weapons above should leave behind, and the arc their light swing draws.
+    private const string BurstEffect = "KsMeleeImpactBurst";
+    private const string StreakEffect = "KsMeleeImpactStreak";
+    private const string SwingArc = "WeaponArcThrust";
+
+    // The animation keys of MeleeWeaponSystem.
+    private const string ThrustKey = "melee-thrust";
+    private const string FadeKey = "melee-fade";
+
+    [TestPrototypes]
+    private const string Prototypes = @$"
+- type: entity
+  id: {BluntWeapon}
+  components:
+  - type: Item
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 5
+
+- type: entity
+  id: {SlashWeapon}
+  components:
+  - type: Item
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 5
+";
+
+    [Test]
+    public async Task HitJoltsAwayFromTheBlowFurtherTheMoreItDid()
+    {
+        await SpawnTarget(Mob);
+        var direction = new Vector2(0f, 1f);
+
+        var weak = await JoltPeak(direction, 1f);
+        var strong = await JoltPeak(direction, 15f);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Vector2.Dot(weak.Normalized(), direction), Is.EqualTo(1f).Within(0.01f), "the jolt should go the way the blow did");
+            Assert.That(strong.Length(), Is.GreaterThan(weak.Length()), "more damage should knock further");
+        });
+
+        await Client.WaitPost(() => Client.CfgMan.SetCVar(CCVars.ReducedMotion, true));
+        Assert.That(await JoltPeak(direction, 15f), Is.EqualTo(Vector2.Zero), "reduced motion should stop the jolt");
+    }
+
+    [Test]
+    public async Task FlashIsLimitedInRateAndCanBeTurnedOff()
+    {
+        await SpawnTarget(Mob);
+        var targetUid = CTarget!.Value;
+
+        await Client.WaitPost(() => Client.CfgMan.SetCVar(KsCCVars.HitFlash, false));
+        await PlayClientHit(targetUid);
+        Assert.That(CEntMan.HasComponent<KsHitFlashComponent>(targetUid), Is.False, "no flash with the cvar off");
+
+        await Client.WaitPost(() => Client.CfgMan.SetCVar(KsCCVars.HitFlash, true));
+        await RunSeconds(1f);
+        await PlayClientHit(targetUid);
+        Assert.That(CEntMan.TryGetComponent<KsHitFlashComponent>(targetUid, out var flashComponent), Is.True, "a hit should flash");
+        Assert.That(flashComponent!.Shader, Is.Not.Null);
+
+        for (var tick = 0; tick < 60 && flashComponent.Shader != null; tick++)
+        {
+            await RunTicks(1);
+        }
+
+        Assert.That(flashComponent.Shader, Is.Null, "the flash should end");
+        await RunTicks(2); // a component the flash is done with is gone by now
+        await PlayClientHit(targetUid);
+        Assert.That(CEntMan.GetComponent<KsHitFlashComponent>(targetUid).Shader, Is.Null,
+            "a hit right after a flash should not flash again");
+
+        await RunSeconds(1f);
+        await PlayClientHit(targetUid);
+        Assert.That(CEntMan.TryGetComponent(targetUid, out flashComponent) && flashComponent.Shader != null, Is.True,
+            "a later hit should flash again");
+
+        await RunSeconds(1f);
+        await Client.WaitPost(() => CEntMan.EnsureComponent<StealthComponent>(targetUid));
+        await PlayClientHit(targetUid);
+        Assert.That(CEntMan.HasComponent<KsHitFlashComponent>(targetUid), Is.False, "a hidden target should not flash");
+    }
+
+    [Test]
+    public async Task ServerSentHitJoltsItsTarget()
+    {
+        await SpawnTarget(Mob);
+        var jolted = false;
+
+        await Server.WaitPost(() => SEntMan.System<Content.Server._KS14.HitReaction.KsHitReactionSystem>()
+            .SendHit(STarget!.Value, Vector2.UnitY, 10f));
+        await RunClientTicks(10, () => jolted |= CEntMan.HasComponent<KsHitJoltComponent>(CTarget!.Value));
+
+        Assert.That(jolted, Is.True);
+    }
+
+    [TestCase(BluntWeapon, BurstEffect)]
+    [TestCase(SlashWeapon, StreakEffect)]
+    public async Task AttackerSeesTheirHitOnce(string weaponId, string effectId)
+    {
+        await SpawnTarget(Mob);
+        var weaponNetEntity = await PlaceInHands(weaponId);
+        await SetCombatMode(true);
+        await RunSeconds(2f); // any attack cooldown
+
+        var impacts = new HashSet<EntityUid>();
+        var arcs = new HashSet<EntityUid>();
+        var thrust = false;
+        var faded = false;
+        var jolts = 0;
+        TimeSpan? lastElapsed = null;
+        var kick = Vector2.Zero;
+
+        await Attack(Target, weaponNetEntity);
+        await RunClientTicks(30, () =>
+        {
+            Collect(effectId, impacts);
+            Collect(SwingArc, arcs);
+
+            thrust |= IsAnimating(arcs, ThrustKey);
+            faded |= IsAnimating(arcs, FadeKey);
+
+            // A jolt starting, or starting over.
+            TimeSpan? elapsed = CEntMan.TryGetComponent<KsHitJoltComponent>(CTarget!.Value, out var joltComponent)
+                ? joltComponent.Elapsed
+                : null;
+            if (elapsed != null && (lastElapsed == null || elapsed < lastElapsed))
+                jolts++;
+            lastElapsed = elapsed;
+
+            kick = Longer(kick, CEntMan.GetComponent<CameraRecoilComponent>(CPlayer).CurrentKick);
+        });
+
+        var towardsTarget = WorldPosition(STarget!.Value) - WorldPosition(SPlayer);
+        Assert.Multiple(() =>
+        {
+            Assert.That(jolts, Is.EqualTo(1), "the hit should be shown once: predicted, with no echo from the server");
+            Assert.That(impacts, Has.Count.EqualTo(1), "one impact on the one target");
+            // A swing that stops in what it hit fades within its own animation, not with the fade of a miss.
+            Assert.That(thrust, Is.True, "the swing should be drawn");
+            Assert.That(faded, Is.False, "the swing should stop in what it hit");
+            Assert.That(Vector2.Dot(kick, towardsTarget), Is.GreaterThan(0f), "the attacker's camera should kick into the blow");
+        });
+    }
+
+    [Test]
+    public async Task MissHasNoImpact()
+    {
+        var weaponNetEntity = await PlaceInHands(BluntWeapon);
+        await SetCombatMode(true);
+        await RunSeconds(2f);
+
+        var impacts = new HashSet<EntityUid>();
+        var arcs = new HashSet<EntityUid>();
+        var faded = false;
+        var kick = Vector2.Zero;
+
+        await Attack(null, weaponNetEntity);
+        await RunClientTicks(30, () =>
+        {
+            Collect(BurstEffect, impacts);
+            Collect(SwingArc, arcs);
+            faded |= IsAnimating(arcs, FadeKey);
+            kick = Longer(kick, CEntMan.GetComponent<CameraRecoilComponent>(CPlayer).CurrentKick);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(arcs, Is.Not.Empty, "the miss should still draw its swing");
+            Assert.That(faded, Is.True, "a miss should fade out");
+            Assert.That(impacts, Is.Empty);
+            Assert.That(kick, Is.EqualTo(Vector2.Zero));
+        });
+    }
+
+    [TestCase(1f)]
+    [TestCase(0f)]
+    public async Task VictimIsShownTheHitTheServerSends(float shakeIntensity)
+    {
+        await Client.WaitPost(() => Client.CfgMan.SetCVar(CCVars.ScreenShakeIntensity, shakeIntensity));
+        await SpawnTarget(Mob);
+        await RunSeconds(2f);
+
+        var jolted = false;
+        var kick = Vector2.Zero;
+
+        await Server.WaitPost(() =>
+        {
+            var attackerUid = STarget!.Value;
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(attackerUid, true);
+            var weaponComponent = SEntMan.GetComponent<MeleeWeaponComponent>(attackerUid);
+            Assert.That(SEntMan.System<SharedMeleeWeaponSystem>().AttemptLightAttack(attackerUid, attackerUid, weaponComponent, SPlayer), Is.True);
+        });
+        await RunClientTicks(30, () =>
+        {
+            jolted |= CEntMan.HasComponent<KsHitJoltComponent>(CPlayer);
+            kick = Longer(kick, CEntMan.GetComponent<CameraRecoilComponent>(CPlayer).CurrentKick);
+        });
+
+        var awayFromAttacker = WorldPosition(SPlayer) - WorldPosition(STarget!.Value);
+        Assert.Multiple(() =>
+        {
+            Assert.That(jolted, Is.True, "the victim should jolt");
+            if (shakeIntensity > 0f)
+                Assert.That(Vector2.Dot(kick, awayFromAttacker), Is.GreaterThan(0f), "the victim's camera should kick away");
+            else
+                Assert.That(kick, Is.EqualTo(Vector2.Zero), "no kick with screen shake off");
+        });
+    }
+
+    private async Task Attack(NetEntity? target, NetEntity weapon)
+    {
+        await Client.WaitPost(() => CEntMan.RaisePredictiveEvent(new LightAttackEvent(target, weapon, TargetCoords)));
+    }
+
+    private async Task PlayClientHit(EntityUid targetUid)
+    {
+        await Client.WaitPost(() => CEntMan.System<KsHitReactionSystem>().PlayHit(targetUid, Vector2.UnitY, 5f));
+    }
+
+    /// <summary>
+    ///     How far a fresh hit knocks the target, or zero if it does not jolt.
+    /// </summary>
+    private async Task<Vector2> JoltPeak(Vector2 direction, float damage)
+    {
+        await RunSeconds(1f); // any jolt before this one is over
+
+        var peak = Vector2.Zero;
+        await Client.WaitPost(() =>
+        {
+            CEntMan.System<KsHitReactionSystem>().PlayHit(CTarget!.Value, direction, damage);
+            if (CEntMan.TryGetComponent<KsHitJoltComponent>(CTarget!.Value, out var joltComponent))
+                peak = joltComponent.Peak;
+        });
+
+        return peak;
+    }
+
+    private async Task RunClientTicks(int ticks, Action sample)
+    {
+        for (var tick = 0; tick < ticks; tick++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(sample);
+        }
+    }
+
+    private void Collect(string prototypeId, HashSet<EntityUid> found)
+    {
+        var query = CEntMan.AllEntityQueryEnumerator<MetaDataComponent>();
+        while (query.MoveNext(out var uid, out var metaDataComponent))
+        {
+            if (metaDataComponent.EntityPrototype?.ID == prototypeId)
+                found.Add(uid);
+        }
+    }
+
+    private bool IsAnimating(HashSet<EntityUid> uids, string key)
+    {
+        var animationSystem = CEntMan.System<AnimationPlayerSystem>();
+        foreach (var uid in uids)
+        {
+            if (CEntMan.EntityExists(uid) && animationSystem.HasRunningAnimation(uid, key))
+                return true;
+        }
+
+        return false;
+    }
+
+    private Vector2 WorldPosition(EntityUid serverUid)
+    {
+        return SEntMan.System<SharedTransformSystem>().GetWorldPosition(serverUid);
+    }
+
+    private static Vector2 Longer(Vector2 first, Vector2 second)
+    {
+        return second.LengthSquared() > first.LengthSquared() ? second : first;
+    }
+}

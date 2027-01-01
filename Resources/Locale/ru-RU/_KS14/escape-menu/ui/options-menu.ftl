@@ -3,6 +3,7 @@
 ks-ui-options-action-folders = Включить папки с файлами действий
 ks-ui-options-gun-auto-switch = Менять оружие, когда в подствольном кончились патроны
 ks-ui-options-gun-auto-switch-tooltip = Если отпустить спуск, когда оно пусто, выбирается следующее заряженное или основное оружие.
+ks-ui-options-hit-flash = Белая вспышка на тех, по кому попали
 ks-ui-options-combat-hud-buttons = Показывать кнопки броска и сопротивления
 ks-ui-options-action-layout-persistence = Запомните расположение панели действий и папок
 ks-ui-options-ambient-occlusion = Включить фоновое затенение

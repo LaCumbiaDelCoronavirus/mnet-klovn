@@ -1,0 +1,7 @@
+# A mob flashing white as it is hit (strength). Per entity: take InstanceUnique().
+- type: shader
+  id: KsHitFlash
+  kind: source
+  path: "/Textures/_KS14/Shaders/hit_flash.swsl"
+  params:
+    strength: 0.0
