@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-4.0",
+  "copyright": "Taken from TerraGov-Marine-Corps at https://github.com/tgstation/TerraGov-Marine-Corps/blob/9926a8d6cb256ed227b3230a928b871bb36d0068/icons/effects/96x157.dmi",
+  "size": {
+    "x": 96,
+    "y": 157
+  },
+  "states": [
+    {
+      "name": "smoke"
+    },
+    {
+      "name": "smoke2"
+    }
+  ]
+}

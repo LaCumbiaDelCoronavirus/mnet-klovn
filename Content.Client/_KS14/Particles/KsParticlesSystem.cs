@@ -728,6 +728,7 @@ public sealed partial class KsParticlesSystem : KsSharedParticlesSystem
         var min = new Vector2(float.MaxValue);
         var max = new Vector2(float.MinValue);
         var maxScale = 0f;
+        var maxSpeedSquared = 0f;
         var particles = emitterComponent.Particles;
         for (var i = 0; i < emitterComponent.Alive; i++)
         {
@@ -736,9 +737,13 @@ public sealed partial class KsParticlesSystem : KsSharedParticlesSystem
             min = Vector2.Min(min, position);
             max = Vector2.Max(max, position);
             maxScale = MathF.Max(maxScale, MathF.Max(particle.Scale.X, particle.Scale.Y));
+            maxSpeedSquared = MathF.Max(maxSpeedSquared, new Vector2(particle.Velocity.X, particle.Velocity.Y).LengthSquared());
         }
 
         var extent = maxScale * (emitterComponent.Sprites?.MaxExtent ?? 0.5f / EyeManager.PixelsPerMeter);
+        // A stretched particle reaches half its added length further each way.
+        extent += MathF.Sqrt(maxSpeedSquared) * MathF.Max(prototype.Stretch, 0f) * 0.5f;
+
         var particleBox = new Box2(min, max);
         if (prototype.Space == KsParticleSpace.Local)
         {

@@ -1,0 +1,38 @@
+# What an explosion type names for its sounds; attributions beside the files. The distances and variation go on the
+#   SoundSpecifier that names a collection.
+
+- type: soundCollection
+  id: KsExplosionNormal
+  files:
+  - /Audio/Effects/explosion1.ogg
+  - /Audio/Effects/explosion2.ogg
+  - /Audio/Effects/explosion3.ogg
+  - /Audio/Effects/explosion4.ogg
+  - /Audio/Effects/explosion5.ogg
+  - /Audio/Effects/explosion6.ogg
+  - /Audio/_KS14/Effects/Explosion/normal1.ogg
+  - /Audio/_KS14/Effects/Explosion/normal2.ogg
+
+- type: soundCollection
+  id: KsExplosionLarge
+  files:
+  - /Audio/_KS14/Effects/Explosion/large1.ogg
+  - /Audio/_KS14/Effects/Explosion/large2.ogg
+
+# Normal and Large, heard from beyond the near sound.
+- type: soundCollection
+  id: KsExplosionFar
+  files:
+  - /Audio/_KS14/Effects/Explosion/far1.ogg
+  - /Audio/_KS14/Effects/Explosion/far2.ogg
+
+- type: soundCollection
+  id: KsExplosionDebrisPatter
+  files:
+  - /Audio/_KS14/Effects/Explosion/debris_patter.ogg
+
+- type: soundCollection
+  id: KsExplosionCreak
+  files:
+  - /Audio/_KS14/Effects/Explosion/creak1.ogg
+  - /Audio/_KS14/Effects/Explosion/creak2.ogg

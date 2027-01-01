@@ -20,6 +20,18 @@ public enum KsParticleLayer : byte
 }
 
 /// <summary>
+///     How an emitter's particles are blended with what is behind them.
+/// </summary>
+public enum KsParticleBlend : byte
+{
+    /// <summary>Drawn over it, by alpha.</summary>
+    Mix,
+
+    /// <summary>Added to it, weighted by alpha, and never lit: fire, flashes and sparks.</summary>
+    Additive,
+}
+
+/// <summary>
 ///     The frame an emitter's particles live in.
 /// </summary>
 public enum KsParticleSpace : byte

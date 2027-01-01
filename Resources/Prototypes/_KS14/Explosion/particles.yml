@@ -1,0 +1,235 @@
+# An explosion's particle layers; the client's explosion effect spawns them in stages. Values after TerraGov-Marine-Corps
+#   (https://github.com/tgstation/TerraGov-Marine-Corps at 9926a8d6cb256ed227b3230a928b871bb36d0068), with fewer,
+#   longer-lived particles.
+# `burst`, `spawning` and `count` are the Normal tier's: a stage scales them with its `amount`. Velocities marked
+#   "per metre" are for the component's `speed` set to the blast's radius in metres.
+# Smoke above mobs is thin and short on purpose: a blast must not become cover.
+
+- type: ksParticles
+  id: KsExplosionFlash
+  size: 8, 8
+  count: 1
+  burst: 1
+  spawning: 0
+  oneShot: true
+  lifespan: 0.12
+  fade: 0.1
+  layer: Top
+  blend: Additive
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/flare.rsi
+      state: flare
+  scale: 1.2
+  grow: 14
+
+- type: ksParticles
+  id: KsExplosionSparks
+  size: 12, 12
+  count: 35
+  burst: 35
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.5, b: 1.1 }
+  fade: 0.4
+  blend: Additive
+  stretch: 0.04
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/flare.rsi
+      state: flare
+  gradient:
+    colors: [ "#FFFFFF", "#FFC45A", "#FF5A1E" ]
+  color: 0
+  colorChange: 1.2
+  # Per metre.
+  velocity: { kind: circle, a: 2.5, b: 4 }
+  friction: 0.65
+  scale: { kind: num, a: 0.08, b: 0.14 }
+  collision:
+    onHit: Bounce
+    bounce: 0.4
+    friction: 0.2
+    radius: 0.04
+
+- type: ksParticles
+  id: KsExplosionShrapnel
+  size: 14, 14
+  count: 16
+  burst: 16
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.25, b: 0.45 }
+  fade: 0.15
+  blend: Additive
+  stretch: 0.05
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
+      state: spark
+  color: "#FFD9A0"
+  velocity: { kind: circle, a: 14, b: 20 }
+  scale: { kind: num, a: 0.5, b: 0.8 }
+  collision:
+    onHit: Die
+    radius: 0.04
+
+- type: ksParticles
+  id: KsExplosionSmokeWave
+  size: 12, 12
+  count: 32
+  burst: 32
+  spawning: 0
+  oneShot: true
+  lifespan: 1.4
+  fade: 1.2
+  layer: BelowMobs
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  gradient:
+    colors: [ "#A79F9280", "#80808080" ]
+  color: 0
+  colorChange: 0.7
+  # Per metre.
+  velocity: { kind: circle, a: 1.6, b: 1.6 }
+  friction: 0.85
+  scale: 0.18
+  grow: 0.45
+  rotation: { kind: num, a: -45, b: 45 }
+  collision:
+    onHit: Stick
+    radius: 0.15
+
+- type: ksParticles
+  id: KsExplosionSmoke
+  size: 8, 10
+  count: 22
+  burst: 22
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 2.2, b: 3 }
+  fade: 2
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  # 0.45 alpha at most, and thinned by the gradient as well as the fade, to be under 0.15 by two seconds.
+  gradient:
+    colors: [ "#C3630C73", "#4A454166", "#80808040" ]
+  color: 0
+  colorChange: 0.6
+  velocity: { kind: circle, a: 0.5, b: 3 }
+  friction: 0.8
+  gravity: 0.3, 1.1
+  scale: 0.25
+  grow: 0.3
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -60, b: 60 }
+  collision:
+    onHit: Bounce
+    bounce: 0.35
+    friction: 0.3
+    radius: 0.15
+
+# Chips of the floor thrown up and falling back: the arc is a fake height, so nothing collides. Tinted by the component
+#   with the colour of the floor.
+- type: ksParticles
+  id: KsExplosionDebris
+  size: 10, 10
+  count: 22
+  burst: 22
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.9, b: 1.4 }
+  fade: 0.3
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
+      state: rock
+  velocity: { kind: box, a: [ -3, 5 ], b: [ 3, 9 ] }
+  gravity: 0, -14
+  scale: { kind: num, a: 0.7, b: 1.5 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -360, b: 360 }
+
+# Dirt thrown straight up, on a floor only. Tinted by the component with the colour of the floor.
+- type: ksParticles
+  id: KsExplosionPlume
+  size: 6, 10
+  count: 4
+  burst: 4
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 1.1, b: 1.6 }
+  fade: 0.8
+  fadeIn: 0.08
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/dust_plume.rsi
+      state: smoke
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/dust_plume.rsi
+      state: smoke2
+  color: "#FFFFFF80"
+  position: { kind: circle, a: 0, b: 1 }
+  velocity: { kind: box, a: [ 0, 3 ], b: [ 0, 5 ] }
+  gravity: 0, -3.5
+  scale: { kind: vector, a: 0.5, b: 0.9 }
+  grow: [ 0, 0.3 ]
+
+- type: ksParticles
+  id: KsExplosionEmbers
+  size: 8, 8
+  count: 18
+  burst: 18
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 1.5, b: 3 }
+  fade: 1
+  blend: Additive
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Particles/generic.rsi
+      state: dot
+  gradient:
+    colors: [ "#FBAF4D", "#FCE6B6", "#FD481C" ]
+  color: 0
+  colorChange: 0.5
+  velocity: { kind: circle, a: 0.5, b: 2 }
+  friction: 0.6
+  gravity: 0, 0.6
+  drift: { kind: vector, a: [ -0.03125, 0 ], b: [ 0.03125, 0.0078125 ] }
+  scale: { kind: num, a: 0.5, b: 1.2 }
+
+# The epicentre smoking on after a blast.
+- type: ksParticles
+  id: KsExplosionSmoulder
+  size: 5, 7
+  count: 12
+  spawning: 5
+  emitDuration: 3
+  oneShot: true
+  lifespan: 2
+  fade: 1.5
+  fadeIn: 0.3
+  layer: BelowMobs
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  color: "#80808066"
+  position: { kind: circle, a: 0, b: 0.6 }
+  gravity: 0.2, 0.9
+  scale: 0.12
+  grow: 0.15
+  rotation: { kind: num, a: 0, b: 360 }
+
+# The Large tier smoulders longer as well as thicker, which `amount` alone cannot do. Taken at amount 1.
+- type: ksParticles
+  parent: KsExplosionSmoulder
+  id: KsExplosionSmoulderLarge
+  count: 18
+  spawning: 8
+  emitDuration: 4.5

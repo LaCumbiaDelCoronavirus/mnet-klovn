@@ -132,6 +132,8 @@ Emitter-wide, no generators (BYOND's "affect entire set" group):
 | `followRotation` | false | Whether the emitter turns with its entity. Off, it is square to the grid the entity stands on (screen-up on a station), as sprites are; off a grid, square to the map. |
 | `layer` | `Effects` | `Floor`, `BelowMobs`, `Effects`, `Top`: where it sits among sprites. |
 | `unshaded` | false | Ignore lighting (sparks, embers). |
+| `blend` | `Mix` | `Additive`: added to what is behind, weighted by alpha, never lit (fire, flashes, sparks). Drawn after the layer's other particles. |
+| `stretch` | 0 | Seconds of motion a particle is drawn over: its sprite's +x axis turns along the velocity, in place of `rotation`, and gets speed × this longer. Streaks for sparks and shrapnel. |
 | `animated` | true | Play an animated sprite from the particle's birth. |
 | `interpolate` | true | Draw between steps. Off, particles move in steps, as BYOND's do. |
 | `pixelSnap` | false | Nudge the emitter onto a whole screen pixel, as grids are. |
@@ -248,7 +250,7 @@ component on the atom itself; its `shared_particle_holder` has no equivalent yet
 - **Rotation follows the engine.** `rotation` and `spin` are still clockwise-positive degrees as written, and
   converted on the way in.
 - **Interpolated by default.** Set `interpolate: false` for BYOND's stepped look.
-- **Additions:** `burst`, `emitDuration`, `oneShot`, `space: World`, `followRotation`, `layer`, `unshaded`, `animated`,
+- **Additions:** `blend`, `stretch`, `burst`, `emitDuration`, `oneShot`, `space: World`, `followRotation`, `layer`, `unshaded`, `animated`,
   `pixelSnap`, `collision`, prototype inheritance, and the component's `color`, `offset`, `scale`.
 
 ### Bullet impacts and gun smoke
@@ -313,7 +315,7 @@ frame, and only for emitters with a prototype that are not hidden copies; drawin
 Each frame the client system sorts live emitters into one list per layer; each overlay walks only its list,
 culls each emitter against the pass's view with a box the simulation keeps up to date, and draws its particles
 with `DrawTextureRect`, which Clyde batches while the atlas and shader stay the same. The shader changes at
-most once per layer per pass. Z-sorting happens only for prototypes that can produce a z. Sprite states and
+most twice per layer per pass. Z-sorting happens only for prototypes that can produce a z. Sprite states and
 frame timings are resolved once per prototype and shared.
 
 ## Testing

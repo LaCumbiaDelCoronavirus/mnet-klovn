@@ -1,0 +1,5 @@
+# Used by KsParticlesOverlay for emitters with `blend: Additive`. The blend mode is in the .swsl header.
+- type: shader
+  id: KsParticleAdditive
+  kind: source
+  path: "/Textures/_KS14/Shaders/particle_additive.swsl"

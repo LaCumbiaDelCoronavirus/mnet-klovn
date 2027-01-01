@@ -1,0 +1,14 @@
+- files: ["normal1.ogg", "normal2.ogg", "large1.ogg", "large2.ogg"]
+  copyright: "Taken from cmss13 (bigboom2, bigboom4, bigboom1, bigboom3). Downmixed to mono and made louder by Klovnstation 14."
+  license: CC-BY-SA-3.0
+  source: https://github.com/cmss13-devs/cmss13/tree/6b3a788861f38ed221f13f9e7ffbc8578228d4d5/sound/effects
+
+- files: ["creak1.ogg", "creak2.ogg", "debris_patter.ogg"]
+  copyright: "Taken from cmss13 (creak1, creak2, metal_crash). Downmixed to mono and levelled by Klovnstation 14."
+  license: CC-BY-SA-3.0
+  source: https://github.com/cmss13-devs/cmss13/tree/6b3a788861f38ed221f13f9e7ffbc8578228d4d5/sound/effects
+
+- files: ["far1.ogg", "far2.ogg"]
+  copyright: "Taken from tgstation (explosion_distant, explosionfar). Levelled by Klovnstation 14."
+  license: CC-BY-SA-3.0
+  source: https://github.com/tgstation/tgstation/tree/2b218df055a20999a6a7ad4e1d35ef93a741d1cb/sound/effects/explosion

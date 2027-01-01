@@ -183,6 +183,21 @@ public sealed partial class KsParticlesPrototype : IPrototype, IInheritingProtot
     public bool Unshaded;
 
     /// <summary>
+    ///     How the particles are blended with what is behind them. <see cref="KsParticleBlend.Additive"/> ignores
+    ///         <see cref="Unshaded"/>: added light is never darkened.
+    /// </summary>
+    [DataField]
+    public KsParticleBlend Blend = KsParticleBlend.Mix;
+
+    /// <summary>
+    ///     Seconds of its own motion a particle is drawn stretched over: above zero, the sprite's +x axis is turned
+    ///         along the velocity, in place of the particle's rotation, and lengthened by speed times this. For sparks
+    ///         and shrapnel read as streaks. A particle that is not moving is drawn as it is.
+    /// </summary>
+    [DataField]
+    public float Stretch;
+
+    /// <summary>
     ///     Whether an animated sprite plays, from the particle's birth, rather than showing its first frame.
     /// </summary>
     [DataField]

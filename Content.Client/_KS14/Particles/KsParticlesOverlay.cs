@@ -19,6 +19,8 @@ public abstract partial class KsParticlesOverlay : Overlay
     [Dependency] private KsParticlesSystem _particlesSystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
+    private static readonly ProtoId<ShaderPrototype> AdditiveShader = "KsParticleAdditive";
+
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
 
     private readonly KsParticleLayer _layer;
@@ -26,10 +28,12 @@ public abstract partial class KsParticlesOverlay : Overlay
     // Scratch, filled by BeforeDraw for the Draw that follows it.
     private readonly List<KsParticleDrawEntry> _lit = new();
     private readonly List<KsParticleDrawEntry> _unshaded = new();
+    private readonly List<KsParticleDrawEntry> _additive = new();
     private float[] _sortKeys = new float[64];
     private int[] _sortIndices = new int[64];
 
     private ShaderInstance? _unshadedShader;
+    private ShaderInstance? _additiveShader;
 
     protected KsParticlesOverlay(KsParticleLayer layer, int zIndex)
     {
@@ -41,6 +45,7 @@ public abstract partial class KsParticlesOverlay : Overlay
     {
         _lit.Clear();
         _unshaded.Clear();
+        _additive.Clear();
 
         // One layer is enough to know every view and pass drawn; the floor runs first.
         if (_layer == KsParticleLayer.Floor)
@@ -55,10 +60,14 @@ public abstract partial class KsParticlesOverlay : Overlay
             if (emitter.MapId != args.MapId || !args.WorldAABB.Intersects(emitter.WorldBounds))
                 continue;
 
-            (emitter.Prototype!.Unshaded ? _unshaded : _lit).Add(entry);
+            var prototype = emitter.Prototype!;
+            if (prototype.Blend == KsParticleBlend.Additive)
+                _additive.Add(entry);
+            else
+                (prototype.Unshaded ? _unshaded : _lit).Add(entry);
         }
 
-        return _lit.Count > 0 || _unshaded.Count > 0;
+        return _lit.Count > 0 || _unshaded.Count > 0 || _additive.Count > 0;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -81,6 +90,15 @@ public abstract partial class KsParticlesOverlay : Overlay
             _unshadedShader ??= _prototypeManager.Index(SpriteSystem.UnshadedId).Instance();
             worldHandle.UseShader(_unshadedShader);
             foreach (var entry in _unshaded)
+                DrawEmitter(worldHandle, entry, eye.Rotation, viewPosition, viewScale, viewportSize);
+        }
+
+        // Last, so the glow is not covered by the smoke of its own layer.
+        if (_additive.Count > 0)
+        {
+            _additiveShader ??= _prototypeManager.Index(AdditiveShader).Instance();
+            worldHandle.UseShader(_additiveShader);
+            foreach (var entry in _additive)
                 DrawEmitter(worldHandle, entry, eye.Rotation, viewPosition, viewScale, viewportSize);
         }
 
@@ -145,7 +163,11 @@ public abstract partial class KsParticlesOverlay : Overlay
             var rotation = float.Lerp(particle.PrevRotation, particle.Rotation, fraction);
 
             var texture = sprites?.GetTexture(particle.Sprite, age, prototype.Animated) ?? Texture.White;
-            var box = Box2.CenteredAround(position, (Vector2)texture.Size / EyeManager.PixelsPerMeter * scale);
+            var size = (Vector2)texture.Size / EyeManager.PixelsPerMeter * scale;
+            if (prototype.Stretch > 0f)
+                KsParticleStretch.Apply(new Vector2(particle.Velocity.X, particle.Velocity.Y), prototype.Stretch, ref size, ref rotation);
+
+            var box = Box2.CenteredAround(position, size);
 
             if (rotation == 0f)
                 worldHandle.DrawTextureRect(texture, box, color);
