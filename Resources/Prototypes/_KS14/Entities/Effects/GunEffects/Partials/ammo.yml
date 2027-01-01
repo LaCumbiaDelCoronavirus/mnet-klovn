@@ -1,0 +1,161 @@
+# Which muzzle flash each ammo makes. The fork's own ammo names its flash itself.
+
+# Cartridges
+
+- type: !PartialOnly entity
+  id: BaseCartridgeRifle
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashRifle
+
+- type: !PartialOnly entity
+  id: BaseCartridgeLightRifle
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashRifle
+
+- type: !PartialOnly entity
+  id: BaseCartridgeCaselessRifle
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashRifle
+
+- type: !PartialOnly entity
+  id: BaseCartridgeHeavyRifle
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashRifle
+
+- type: !PartialOnly entity
+  id: BaseCartridgeMagnum
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashMagnum
+
+- type: !PartialOnly entity
+  id: BaseShellShotgun
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashShotgun
+
+- type: !PartialOnly entity
+  id: CartridgeAntiMateriel
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashCannon
+
+- type: !PartialOnly entity
+  id: BaseGrenade
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashLauncher
+
+- type: !PartialOnly entity
+  id: CartridgeRocket
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashLauncher
+
+- type: !PartialOnly entity
+  id: CartridgeRocketSlow
+  components:
+  - type: CartridgeAmmo
+    muzzleFlash: KsMuzzleFlashLauncher
+
+# Fired straight from a battery or a magazine, without a cartridge
+
+- type: !PartialOnly entity
+  id: BulletRifle
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashRifle
+
+- type: !PartialOnly entity
+  id: BulletGrenadeFrag
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashLauncher
+
+- type: !PartialOnly entity
+  id: BulletWeakRocket
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashLauncher
+
+- type: !PartialOnly entity
+  id: BulletLaser
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectHeavyLaser
+
+- type: !PartialOnly entity
+  id: BulletLaserBig
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectHeavyLaser
+
+- type: !PartialOnly entity
+  id: BulletLaserSmallPractice
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectHeavyLaser
+
+- type: !PartialOnly entity
+  id: AntiParticlesProjectile
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectHeavyLaser
+
+- type: !PartialOnly entity
+  id: BulletDisabler
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectOmnilaser
+
+- type: !PartialOnly entity
+  id: BulletDisablerPractice
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectOmnilaser
+
+- type: !PartialOnly entity
+  id: BulletDisablerSmg
+  components:
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectOmnilaser
+
+- type: !PartialOnly entity
+  id: BulletTaser
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashStun
+
+- type: !PartialOnly entity
+  id: TeslaGunBullet
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashPulse
+
+- type: !PartialOnly entity
+  id: BulletKinetic
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashKinetic
+
+- type: !PartialOnly entity
+  id: BulletCharge
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashKinetic
+
+- type: !PartialOnly entity
+  id: BulletKineticShuttle
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashLightKinetic
+
+- type: !PartialOnly entity
+  id: BulletPlasmaCutter
+  components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashPlasma

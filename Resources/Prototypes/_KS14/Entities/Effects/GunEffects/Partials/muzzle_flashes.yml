@@ -1,0 +1,33 @@
+# Lights for upstream's muzzle flashes, and a shorter life: they spike and are gone.
+# Pistols, and whatever has no flash of its own
+- type: !PartialOnly entity
+  id: MuzzleFlashEffect
+  components:
+  - type: TimedDespawn
+    lifetime: 0.15
+  - type: KsMuzzleFlash
+    light:
+      color: "#ffc27a"
+      radius: 3
+      energy: 5
+      duration: 0.12
+
+- type: !PartialOnly entity
+  id: MuzzleFlashEffectOmnilaser
+  components:
+  - type: KsMuzzleFlash
+    light:
+      color: "#4fd8ff"
+      radius: 3
+      energy: 5
+      duration: 0.15
+
+- type: !PartialOnly entity
+  id: MuzzleFlashEffectHeavyLaser
+  components:
+  - type: KsMuzzleFlash
+    light:
+      color: "#ff5238"
+      radius: 3
+      energy: 5
+      duration: 0.15

@@ -18,3 +18,19 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_beam_heavy
+  - type: KsHitscanLights
+    muzzle:
+      color: "#ff5a30"
+      radius: 3.5
+      energy: 6
+      duration: 0.25
+    beam:
+      color: "#ff5a30"
+      radius: 3
+      energy: 3
+      duration: 0.25
+    impact:
+      color: "#ff5a30"
+      radius: 4.5
+      energy: 8
+      duration: 0.25

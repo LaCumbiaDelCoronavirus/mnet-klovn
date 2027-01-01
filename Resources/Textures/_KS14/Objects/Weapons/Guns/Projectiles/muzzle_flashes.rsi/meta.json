@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/6b3a788861f38ed221f13f9e7ffbc8578228d4d5/icons/obj/items/weapons/projectiles.dmi, turned to point east and moved to start at the muzzle",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "muzzle_flash_wide",
+      "delays": [
+        [
+          0.06,
+          0.5
+        ]
+      ]
+    },
+    {
+      "name": "muzzle_flash_pale",
+      "delays": [
+        [
+          0.06,
+          0.5
+        ]
+      ]
+    }
+  ]
+}

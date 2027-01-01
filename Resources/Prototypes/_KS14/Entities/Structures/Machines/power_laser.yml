@@ -119,3 +119,19 @@
     impactFlash:
       sprite: _KS14/Structures/Machines/PTL/pt_beam.rsi
       state: ptl_beam
+  - type: KsHitscanLights
+    muzzle:
+      color: "#4fb8ff"
+      radius: 3.5
+      energy: 6
+      duration: 0.25
+    beam:
+      color: "#4fb8ff"
+      radius: 3
+      energy: 3
+      duration: 0.25
+    impact:
+      color: "#4fb8ff"
+      radius: 4.5
+      energy: 8
+      duration: 0.25

@@ -42,6 +42,7 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private Robust.Client.Timing.IClientGameTiming _ksClientTiming = default!; // KS14
+    [Dependency] private Content.Client._KS14.Weapons.GunEffects.KsMuzzleFlashSystem _ksMuzzleFlashSystem = default!; // KS14
 
     /// <summary>
     ///     KS14: the latest a flash may turn up after its shot and still be shown. See <see cref="CreateEffect"/>.
@@ -324,6 +325,8 @@ public sealed partial class GunSystem : SharedGunSystem
             track.Offset = Vector2.UnitX / 2f;
         }
 
+        _ksMuzzleFlashSystem.Apply(ent, message.Angle); // KS14
+
         // STDA14: Separated muzzle animation code into GunSystem.Stda14.DoMuzzleEffect
         var lifetime = 0.4f;
 
@@ -339,52 +342,54 @@ public sealed partial class GunSystem : SharedGunSystem
         // STDA14 end
 
 
-        if (!TryComp(gunUid, out PointLightComponent? light))
-        {
-            light = Factory.GetComponent<PointLightComponent>();
-            light.NetSyncEnabled = false;
-            AddComp(gunUid, light);
-        }
-
-        Lights.SetEnabled(gunUid, true, light);
-        Lights.SetRadius(gunUid, 2f, light);
-        Lights.SetColor(gunUid, Color.FromHex("#cc8e2b"), light);
-        Lights.SetEnergy(gunUid, 5f, light);
-
-        var animTwo = new Animation()
-        {
-            Length = TimeSpan.FromSeconds(lifetime),
-            AnimationTracks =
-            {
-                new AnimationTrackComponentProperty
-                {
-                    ComponentType = typeof(PointLightComponent),
-                    Property = nameof(PointLightComponent.Energy),
-                    InterpolationMode = AnimationInterpolationMode.Linear,
-                    KeyFrames =
-                    {
-                        new AnimationTrackProperty.KeyFrame(5f, 0),
-                        new AnimationTrackProperty.KeyFrame(0f, lifetime)
-                    }
-                },
-                new AnimationTrackComponentProperty
-                {
-                    ComponentType = typeof(PointLightComponent),
-                    Property = nameof(PointLightComponent.AnimatedEnable),
-                    InterpolationMode = AnimationInterpolationMode.Linear,
-                    KeyFrames =
-                    {
-                        new AnimationTrackProperty.KeyFrame(true, 0),
-                        new AnimationTrackProperty.KeyFrame(false, lifetime)
-                    }
-                }
-            }
-        };
-
-        var uidPlayer = EnsureComp<AnimationPlayerComponent>(gunUid);
-
-        _animPlayer.Stop(gunUid, uidPlayer, "muzzle-flash-light");
-        _animPlayer.Play((gunUid, uidPlayer), animTwo, "muzzle-flash-light");
+        // KS14: the light is the flash's own, see KsMuzzleFlashComponent. This one took over the gun's PointLight, so a gun that
+        //      had a light of its own (a gunlight) came out of every shot amber and switched off
+        // if (!TryComp(gunUid, out PointLightComponent? light))
+        // {
+        //     light = Factory.GetComponent<PointLightComponent>();
+        //     light.NetSyncEnabled = false;
+        //     AddComp(gunUid, light);
+        // }
+        //
+        // Lights.SetEnabled(gunUid, true, light);
+        // Lights.SetRadius(gunUid, 2f, light);
+        // Lights.SetColor(gunUid, Color.FromHex("#cc8e2b"), light);
+        // Lights.SetEnergy(gunUid, 5f, light);
+        //
+        // var animTwo = new Animation()
+        // {
+        //     Length = TimeSpan.FromSeconds(lifetime),
+        //     AnimationTracks =
+        //     {
+        //         new AnimationTrackComponentProperty
+        //         {
+        //             ComponentType = typeof(PointLightComponent),
+        //             Property = nameof(PointLightComponent.Energy),
+        //             InterpolationMode = AnimationInterpolationMode.Linear,
+        //             KeyFrames =
+        //             {
+        //                 new AnimationTrackProperty.KeyFrame(5f, 0),
+        //                 new AnimationTrackProperty.KeyFrame(0f, lifetime)
+        //             }
+        //         },
+        //         new AnimationTrackComponentProperty
+        //         {
+        //             ComponentType = typeof(PointLightComponent),
+        //             Property = nameof(PointLightComponent.AnimatedEnable),
+        //             InterpolationMode = AnimationInterpolationMode.Linear,
+        //             KeyFrames =
+        //             {
+        //                 new AnimationTrackProperty.KeyFrame(true, 0),
+        //                 new AnimationTrackProperty.KeyFrame(false, lifetime)
+        //             }
+        //         }
+        //     }
+        // };
+        //
+        // var uidPlayer = EnsureComp<AnimationPlayerComponent>(gunUid);
+        //
+        // _animPlayer.Stop(gunUid, uidPlayer, "muzzle-flash-light");
+        // _animPlayer.Play((gunUid, uidPlayer), animTwo, "muzzle-flash-light");
     }
 
     // Trauma - predicted PlayImpactSound

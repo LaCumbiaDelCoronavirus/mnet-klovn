@@ -1,0 +1,21 @@
+# Resources/Prototypes/_KS14/Entities/Effects/GunEffects/muzzle_flashes.yml
+ent-KsMuzzleFlashRifle = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashMagnum = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashShotgun = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashCannon = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashLauncher = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashStun = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashPulse = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashKinetic = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashPlasma = muzzle flash
+    .desc = { "" }
+ent-KsMuzzleFlashLightKinetic = muzzle flash
+    .desc = { "" }

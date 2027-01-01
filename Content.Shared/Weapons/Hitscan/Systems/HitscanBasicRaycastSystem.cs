@@ -183,6 +183,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             var ev = new SharedGunSystem.HitscanEvent
             {
                 Sprites = sprites,
+                KsBeam = Prototype(hitscanUid) is { } ksHitscan ? new(ksHitscan.ID, GetNetCoordinates(fromCoordinates), shotAngle, distance) : null, // KS14
             };
             if (_net.IsServer)
             {

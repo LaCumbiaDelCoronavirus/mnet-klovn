@@ -10,6 +10,8 @@
     sprite: _Battlefield14/Objects/Weapons/Guns/Projectiles/ballistic.rsi
     layers:
     - state: pulse
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashPulse
   - type: Projectile
     damage:
       types:

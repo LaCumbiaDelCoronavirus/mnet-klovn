@@ -1,0 +1,21 @@
+# Resources/Prototypes/_KS14/Entities/Effects/GunEffects/muzzle_flashes.yml
+ent-KsMuzzleFlashRifle = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashMagnum = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashShotgun = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashCannon = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashLauncher = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashStun = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashPulse = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashKinetic = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashPlasma = дульная вспышка
+    .desc = { "" }
+ent-KsMuzzleFlashLightKinetic = дульная вспышка
+    .desc = { "" }
