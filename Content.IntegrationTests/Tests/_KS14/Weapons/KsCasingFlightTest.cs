@@ -60,15 +60,21 @@ public sealed class KsCasingFlightTest : InteractionTest
 
         var highest = 0f;
         var deepest = int.MinValue;
+        var seen = false;
         for (var tick = 0; tick < CTiming.TickRate; tick++)
         {
             await RunTicks(1);
             await Client.WaitPost(() =>
             {
-                var query = CEntMan.AllEntityQueryEnumerator<KsCasingFlightComponent, SpriteComponent>();
-                while (query.MoveNext(out _, out _, out var sprite))
+                var query = CEntMan.AllEntityQueryEnumerator<KsCasingFlightComponent, CartridgeAmmoComponent, SpriteComponent>();
+                while (query.MoveNext(out _, out _, out var cartridge, out var sprite))
                 {
-                    highest = MathF.Max(highest, sprite.Offset.Length());
+                    // Where it is thrown from is random and can cancel the arc, so only the arc is left to measure.
+                    cartridge.KsEjectedFrom = Vector2.Zero;
+                    if (seen)
+                        highest = MathF.Max(highest, sprite.Offset.Length());
+
+                    seen = true;
                     deepest = Math.Max(deepest, sprite.DrawDepth);
                 }
             });
