@@ -7,7 +7,7 @@ namespace Content.Shared._KS14.Explosion.Visuals;
 ///     One puff of particles from an explosion's centre, some time into it.
 /// </summary>
 [DataDefinition]
-public sealed partial class KsExplosionStage
+public sealed partial record KsExplosionStage
 {
     /// <summary>
     ///     What it throws out. One that isn't one-shot is cut off when the rest of the explosion's effects are over.
@@ -68,4 +68,17 @@ public sealed partial class KsExplosionStage
     /// </summary>
     [DataField]
     public int? MaxCrowd = 7;
+
+    /// <summary>
+    ///     This stage as <paramref name="change"/> has it.
+    /// </summary>
+    public KsExplosionStage With(KsExplosionStageChange change)
+    {
+        return this with
+        {
+            Particles = change.Particles ?? Particles,
+            Amount = Amount * change.Amount,
+            FloorTint = FloorTint && !change.NoFloorTint,
+        };
+    }
 }

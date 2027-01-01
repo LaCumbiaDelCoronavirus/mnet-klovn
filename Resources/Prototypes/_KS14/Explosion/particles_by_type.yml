@@ -1,0 +1,60 @@
+# The layers of particles.yml as the explosion types that aren't plain fire have them: visuals.yml swaps them in.
+
+- type: ksParticles
+  parent: KsExplosionSparks
+  id: KsExplosionSparksBlue
+  gradient:
+    colors: [ "#FFFFFF", "#9CD0FF", "#3F7BFF" ]
+
+- type: ksParticles
+  parent: KsExplosionSparks
+  id: KsExplosionSparksGreen
+  gradient:
+    colors: [ "#FFFFFF", "#B6FF8A", "#3FD02C" ]
+
+- type: ksParticles
+  parent: KsExplosionEmbers
+  id: KsExplosionEmbersGreen
+  gradient:
+    colors: [ "#9CFF6A", "#E4FFD0", "#3FD02C" ]
+
+# No denser than plain smoke, only darker.
+- type: ksParticles
+  parent: KsExplosionSmoke
+  id: KsExplosionSmokeSooty
+  gradient:
+    colors: [ "#A8480A73", "#26221F66", "#4A454240" ]
+
+- type: ksParticles
+  parent: KsExplosionSmoke
+  id: KsExplosionSmokePale
+  gradient:
+    colors: [ "#B8D8A073", "#A8B09E66", "#B0B4AC40" ]
+
+- type: ksParticles
+  parent: KsExplosionSmokeWave
+  id: KsExplosionFrostWave
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke4
+  gradient:
+    colors: [ "#F2FAFF80", "#C8E4F480" ]
+
+- type: ksParticles
+  parent: KsExplosionSmoke
+  id: KsExplosionFrost
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke4
+  gradient:
+    colors: [ "#F2FAFF73", "#D8EEFA66", "#C8E4F440" ]
+
+- type: ksParticles
+  parent: KsExplosionDebris
+  id: KsExplosionDebrisSnow
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
+      state: snow

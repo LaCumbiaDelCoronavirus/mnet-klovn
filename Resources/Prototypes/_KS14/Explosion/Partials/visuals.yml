@@ -1,0 +1,22 @@
+# Prototypes/explosion.yml: how upstream's explosion types look, where that isn't plain fire (KsExplosionFire, the
+#     default). Looks only: damage and the rest stay upstream's.
+
+- type: !PartialOnly explosion
+  id: DemolitionCharge
+  ksVisuals: KsExplosionBreaching
+
+- type: !PartialOnly explosion
+  id: FireBomb
+  ksVisuals: KsExplosionIncendiary
+
+- type: !PartialOnly explosion
+  id: PowerSink
+  ksVisuals: KsExplosionElectric
+
+- type: !PartialOnly explosion
+  id: Radioactive
+  ksVisuals: KsExplosionRadioactive
+
+- type: !PartialOnly explosion
+  id: Cryo
+  ksVisuals: KsExplosionCryo

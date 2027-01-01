@@ -117,3 +117,91 @@
 # Only the air moves: sorium's blast is a push, with no fire or light in it.
 - type: ksExplosionVisuals
   id: KsExplosionSorium
+
+# A charge that eats walls: over quickly, and more of it is wall.
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionBreaching
+  fireDuration: 0.6
+  stageChanges:
+    KsExplosionSmokeWave:
+      amount: 1.5
+    KsExplosionDebris:
+      amount: 2
+    KsExplosionPlume:
+      amount: 2
+
+# Burning fuel rather than a blast: it lasts, and throws up soot and embers instead of pieces.
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionIncendiary
+  fireDuration: 1.5
+  stageChanges:
+    KsExplosionShrapnel:
+      amount: 0
+    KsExplosionDebris:
+      amount: 0
+    KsExplosionEmbers:
+      amount: 2
+    KsExplosionSmoke:
+      particles: KsExplosionSmokeSooty
+
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionElectric
+  flashColor: "#CFE4FF"
+  stageChanges:
+    KsExplosionSparks:
+      particles: KsExplosionSparksBlue
+      amount: 2
+
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionRadioactive
+  fireSprite:
+    sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
+    state: fireball_grey
+  fireColor: "#7CFF5A"
+  flashColor: "#E9FFD9"
+  emberColor: "#3FA02C"
+  stageChanges:
+    KsExplosionSparks:
+      particles: KsExplosionSparksGreen
+    KsExplosionEmbers:
+      particles: KsExplosionEmbersGreen
+    KsExplosionSmoke:
+      particles: KsExplosionSmokePale
+
+# A burst of cold: frost for smoke, snow for rubble, and nothing left burning.
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionCryo
+  fireSprite:
+    sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
+    state: fireball_grey
+  fireColor: "#9AD8FF"
+  fireDuration: 0.55
+  flashColor: "#E8F6FF"
+  emberColor: "#3A6FD0"
+  stageChanges:
+    KsExplosionSparks:
+      particles: KsExplosionSparksBlue
+      amount: 0.5
+    KsExplosionShrapnel:
+      amount: 0
+    KsExplosionSmokeWave:
+      particles: KsExplosionFrostWave
+    KsExplosionSmoke:
+      particles: KsExplosionFrost
+    KsExplosionDebris:
+      particles: KsExplosionDebrisSnow
+      amount: 1.5
+      noFloorTint: true
+    KsExplosionPlume:
+      amount: 0
+    KsExplosionEmbers:
+      amount: 0
+    KsExplosionSmoulder:
+      amount: 0
+    KsExplosionSmoulderLarge:
+      amount: 0

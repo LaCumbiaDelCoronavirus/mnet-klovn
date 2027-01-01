@@ -1,3 +1,4 @@
+using Content.Shared._KS14.Particles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
@@ -96,6 +97,13 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     public Dictionary<KsExplosionTier, List<KsExplosionStage>> Tiers = new();
 
     /// <summary>
+    ///     What differs from <see cref="Tiers"/>, by the particles named there. For visuals that are a parent's with
+    ///         something more, less or replaced, so that they follow it in the rest.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<KsParticlesPrototype>, KsExplosionStageChange> StageChanges = new();
+
+    /// <summary>
     ///     The tier of an explosion that spreads over <paramref name="rings"/> rings of tiles.
     /// </summary>
     public KsExplosionTier GetTier(int rings)
@@ -108,6 +116,22 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
         }
 
         return best;
+    }
+
+    /// <summary>
+    ///     What an explosion of <paramref name="tier"/> throws out, with <see cref="StageChanges"/> made.
+    /// </summary>
+    public IEnumerable<KsExplosionStage> GetStages(KsExplosionTier tier)
+    {
+        if (!Tiers.TryGetValue(tier, out var stages))
+            yield break;
+
+        foreach (var stage in stages)
+        {
+            var changed = StageChanges.TryGetValue(stage.Particles, out var change) ? stage.With(change) : stage;
+            if (changed.Amount > 0f)
+                yield return changed;
+        }
     }
 }
 
