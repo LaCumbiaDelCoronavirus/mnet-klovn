@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made for Klovnstation 14 (generated noise blotches).",
+  "size": {
+    "x": 96,
+    "y": 96
+  },
+  "states": [
+    {
+      "name": "scorch_1"
+    },
+    {
+      "name": "scorch_2"
+    },
+    {
+      "name": "scorch_3"
+    }
+  ]
+}

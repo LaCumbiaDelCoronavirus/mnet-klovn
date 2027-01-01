@@ -1,0 +1,11 @@
+// Particles with `blend: Additive`: added to what is behind them, weighted by alpha, and never darkened.
+// `add` is SrcAlpha, DstAlpha on alpha too, so it raises the target's alpha where it draws: harmless over a floor,
+//      which is already opaque.
+
+light_mode unshaded;
+blend_mode add;
+
+void fragment()
+{
+    COLOR = zTexture(UV);
+}
