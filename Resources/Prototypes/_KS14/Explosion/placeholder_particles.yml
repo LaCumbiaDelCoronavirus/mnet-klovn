@@ -1,0 +1,116 @@
+# PLACEHOLDERS for the explosion particles of the same name without "Placeholder", made from existing art. Delete this
+#     file once those exist, and see visuals.yml.
+
+- type: ksParticles
+  parent: KsEmbers
+  id: KsPlaceholderExplosionFlash
+  oneShot: true
+  count: 1
+  burst: 1
+  lifespan: 0.12
+  fade: 0.1
+  layer: Top
+  position: [ 0, 0 ]
+  scale: 4
+  grow: 14
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSparks
+  id: KsPlaceholderExplosionSparks
+  oneShot: true
+  count: 35
+  burst: 35
+  lifespan: { kind: num, a: 0.5, b: 1.1 }
+  velocity: { kind: circle, a: 2.5, b: 4 }
+  friction: 0.65
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSparks
+  id: KsPlaceholderExplosionShrapnel
+  oneShot: true
+  count: 16
+  burst: 16
+  lifespan: { kind: num, a: 0.25, b: 0.45 }
+  velocity: { kind: circle, a: 14, b: 20 }
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSmoke
+  id: KsPlaceholderExplosionSmokeWave
+  oneShot: true
+  count: 32
+  burst: 32
+  lifespan: 1.4
+  layer: BelowMobs
+  velocity: { kind: circle, a: 1.6, b: 1.6 }
+  friction: 0.85
+  gravity: 0, 0
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSmoke
+  id: KsPlaceholderExplosionSmoke
+  oneShot: true
+  count: 22
+  burst: 22
+  lifespan: { kind: num, a: 2.2, b: 3 }
+  fade: 2
+  velocity: { kind: circle, a: 0.5, b: 3 }
+  friction: 0.8
+  gravity: 0.3, 1.1
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSparks
+  id: KsPlaceholderExplosionDebris
+  oneShot: true
+  count: 22
+  burst: 22
+  lifespan: { kind: num, a: 0.9, b: 1.4 }
+  velocity: { kind: box, a: [ -3, 5 ], b: [ 3, 9 ] }
+  gravity: 0, -14
+  unshaded: false
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSmoke
+  id: KsPlaceholderExplosionPlume
+  oneShot: true
+  count: 4
+  burst: 4
+  lifespan: 1.5
+  velocity: { kind: box, a: [ 0, 3 ], b: [ 0, 5 ] }
+  gravity: 0, -3.5
+  spawning: 0
+
+- type: ksParticles
+  parent: KsEmbers
+  id: KsPlaceholderExplosionEmbers
+  oneShot: true
+  count: 18
+  burst: 18
+  lifespan: { kind: num, a: 1.5, b: 3 }
+  velocity: { kind: circle, a: 0.5, b: 2 }
+  spawning: 0
+
+- type: ksParticles
+  parent: KsSmoke
+  id: KsPlaceholderExplosionSmoulder
+  oneShot: true
+  count: 15
+  spawning: 5
+  emitDuration: 3
+  lifespan: 2
+  layer: BelowMobs
+
+- type: ksParticles
+  parent: KsSmoke
+  id: KsPlaceholderExplosionSmoulderLarge
+  oneShot: true
+  count: 20
+  spawning: 8
+  emitDuration: 4.5
+  lifespan: 2
+  layer: BelowMobs

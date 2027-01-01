@@ -1,12 +1,9 @@
-using System.Linq; // KS14: Yes, really!
-using Content.Shared._KS14.Deferral;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.GameStates;
 using Robust.Shared.Graphics.RSI;
-using Robust.Shared.Timing; // KS14
 
 namespace Content.Client.Explosion;
 
@@ -16,7 +13,7 @@ namespace Content.Client.Explosion;
 /// </summary>
 public sealed partial class ExplosionOverlaySystem : EntitySystem
 {
-    [Dependency] private IGameTiming _gameTiming = default!; // KS14
+    [Dependency] private Content.Client._KS14.Explosion.Effects.KsExplosionEffectSystem _ksExplosionEffectSystem = default!; // KS14
     [Dependency] private IResourceCache _resCache = default!;
     [Dependency] private IOverlayManager _overlayMan = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
@@ -79,6 +76,11 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExplosionInit(Entity<ExplosionVisualsComponent> ent, ref ComponentStartup args)
     {
+        // KS14 start: our own effect, unless the explosion type names none
+        if (_ksExplosionEffectSystem.TryStart(ent))
+            return;
+        // KS14 end
+
         EnsureComp<ExplosionVisualsTexturesComponent>(ent);
 
         if (!ProtoMan.TryIndex(ent.Comp.ExplosionType, out ExplosionPrototype? type) ||
@@ -98,18 +100,6 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
             _lights.SetEnergy(lightEntity, ent.Comp.Intensity.Count, light);
             _lights.SetColor(lightEntity, type.LightColor, light);
             textures.LightEntity = lightEntity;
-
-            // KS14 Start
-            var shockwaveEntity = Spawn(null, ent.Comp.Epicenter);
-            var shockwaveComponent = EntityManager.ComponentFactory.GetComponent<Shared._KS14.Explosion.Shockwave.KsShockwaveComponent>();
-            shockwaveComponent.StartTime = _gameTiming.CurTime;
-            shockwaveComponent.Width = ent.Comp.Intensity.Count * 0.175f;
-            shockwaveComponent.Sharpness = ent.Comp.Intensity.Max() * 0.16f;
-            shockwaveComponent.FalloffPower = MathF.Max(73f - ent.Comp.Intensity.Average(), 10f);
-
-            AddComp(shockwaveEntity, shockwaveComponent);
-            SynchronousDeferralSystem.Schedule(() => QueueDel(shockwaveEntity), _gameTiming.CurTime + TimeSpan.FromSeconds(shockwaveComponent.Width / 2f));
-            // KS14 End
         }
 
         textures.FireColor = type.FireColor;

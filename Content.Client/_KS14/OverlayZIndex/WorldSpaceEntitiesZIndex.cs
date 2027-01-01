@@ -35,4 +35,10 @@ public enum WorldSpaceEntitiesZIndex
     ///     The haze of vapor in tile air: over mobs and doors, below shutters, what is as tall as a potted plant, and flames.
     /// </summary>
     VaporHaze = (int)DrawDepth.BlastDoors,
+
+    /// <summary>
+    ///     An explosion's fireballs: over mobs and doors, below visible gas, and below the sparks, smoke and debris that it
+    ///         throws out (<see cref="DrawDepth.Effects"/>).
+    /// </summary>
+    ExplosionFire = (int)DrawDepth.Gasses,
 }

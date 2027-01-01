@@ -1,0 +1,123 @@
+# How explosions look, by type: an explosion prototype names one in ksVisuals, and gets KsExplosionFire if it names none.
+# A stage's amount is relative to its particles' own numbers, which are the Normal tier's.
+#
+# PLACEHOLDERS: every KsPlaceholderExplosion... id stands for the KsExplosion... one, and fireSprite for
+#     _KS14/Effects/Explosion/fireball.rsi, state fireball. Once those exist, drop "Placeholder" from the ids here and
+#     delete placeholder_particles.yml.
+
+- type: ksExplosionVisuals
+  id: KsExplosionFire
+  fireSprite:
+    sprite: /Textures/Effects/explosion.rsi
+    state: explosionfast
+  flashColor: "#FFF1C9"
+  emberColor: "#C4400F"
+  tiers:
+    Tiny:
+    - particles: KsPlaceholderExplosionFlash
+      scalePerRadius: 0.5
+      flash: true
+    - particles: KsPlaceholderExplosionSparks
+      amount: 0.29
+      speedPerRadius: 1
+      maxCrowd: null
+    - particles: KsPlaceholderExplosionShrapnel
+      amount: 0.38
+    - particles: KsPlaceholderExplosionSmokeWave
+      amount: 0.25
+      speedPerRadius: 1
+    - particles: KsPlaceholderExplosionSmoke
+      amount: 0.27
+      delay: 0.25
+    Small:
+    - particles: KsPlaceholderExplosionFlash
+      scalePerRadius: 0.5
+      flash: true
+    - particles: KsPlaceholderExplosionSparks
+      amount: 0.57
+      speedPerRadius: 1
+      maxCrowd: null
+    - particles: KsPlaceholderExplosionShrapnel
+      amount: 0.75
+    - particles: KsPlaceholderExplosionSmokeWave
+      amount: 0.56
+      speedPerRadius: 1
+    - particles: KsPlaceholderExplosionSmoke
+      amount: 0.55
+      delay: 0.25
+    - particles: KsPlaceholderExplosionDebris
+      amount: 0.45
+      delay: 0.05
+      floorTint: true
+    - particles: KsPlaceholderExplosionPlume
+      amount: 0.5
+      delay: 0.05
+      onGroundOnly: true
+      floorTint: true
+      maxCrowd: 3
+    - particles: KsPlaceholderExplosionEmbers
+      amount: 0.44
+      delay: 0.1
+    Normal:
+    - particles: KsPlaceholderExplosionFlash
+      scalePerRadius: 0.5
+      flash: true
+    - particles: KsPlaceholderExplosionSparks
+      speedPerRadius: 1
+      maxCrowd: null
+    - particles: KsPlaceholderExplosionShrapnel
+    - particles: KsPlaceholderExplosionSmokeWave
+      speedPerRadius: 1
+    - particles: KsPlaceholderExplosionSmoke
+      delay: 0.25
+    - particles: KsPlaceholderExplosionDebris
+      delay: 0.05
+      floorTint: true
+    - particles: KsPlaceholderExplosionPlume
+      delay: 0.05
+      onGroundOnly: true
+      floorTint: true
+      maxCrowd: 3
+    - particles: KsPlaceholderExplosionEmbers
+      delay: 0.1
+    - particles: KsPlaceholderExplosionSmoulder
+      delay: 0.4
+      onGroundOnly: true
+      maxCrowd: 3
+    Large:
+    - particles: KsPlaceholderExplosionFlash
+      scalePerRadius: 0.5
+      flash: true
+    - particles: KsPlaceholderExplosionSparks
+      amount: 1.43
+      speedPerRadius: 1
+      maxCrowd: null
+    - particles: KsPlaceholderExplosionShrapnel
+      amount: 1.25
+    - particles: KsPlaceholderExplosionSmokeWave
+      amount: 1.41
+      speedPerRadius: 1
+    - particles: KsPlaceholderExplosionSmoke
+      amount: 1.45
+      delay: 0.25
+    - particles: KsPlaceholderExplosionDebris
+      amount: 1.59
+      delay: 0.05
+      floorTint: true
+    - particles: KsPlaceholderExplosionPlume
+      amount: 1.75
+      delay: 0.05
+      onGroundOnly: true
+      floorTint: true
+      maxCrowd: 3
+    - particles: KsPlaceholderExplosionEmbers
+      amount: 1.67
+      delay: 0.1
+    - particles: KsPlaceholderExplosionSmoulderLarge
+      delay: 0.4
+      onGroundOnly: true
+      maxCrowd: 3
+
+# Only the air moves: sorium's blast is a push, with no fire or light in it.
+- type: ksExplosionVisuals
+  id: KsExplosionSorium

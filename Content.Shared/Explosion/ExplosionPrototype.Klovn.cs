@@ -1,4 +1,6 @@
+using Content.Shared._KS14.Explosion.Visuals;
 using Content.Shared.Whitelist;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Explosion;
 
@@ -39,4 +41,10 @@ public sealed partial class ExplosionPrototype
     /// </summary>
     [DataField]
     public float KsGibRadius;
+
+    /// <summary>
+    ///     How this explosion looks. Null leaves it to upstream's fire overlay and light.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsExplosionVisualsPrototype>? KsVisuals = "KsExplosionFire";
 }
