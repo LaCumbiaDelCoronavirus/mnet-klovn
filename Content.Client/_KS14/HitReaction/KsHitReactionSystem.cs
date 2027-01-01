@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._KS14.SurfaceMarks;
 using Content.Client._KS14.Weapons.Melee;
 using Content.Client.Effects;
 using Content.Shared._KS14.HitReaction;
@@ -18,6 +19,7 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
     [Dependency] private KsHitJoltSystem _hitJoltSystem = default!;
     [Dependency] private KsMeleeCameraKickSystem _meleeCameraKickSystem = default!;
     [Dependency] private KsMeleeContactSystem _meleeContactSystem = default!;
+    [Dependency] private KsSurfaceMarkHitsSystem _surfaceMarkHitsSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
 
@@ -75,5 +77,6 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
 
         _meleeCameraKickSystem.Kick(hit);
         _meleeContactSystem.Record(hit);
+        _surfaceMarkHitsSystem.MarkMeleeHit(hit);
     }
 }

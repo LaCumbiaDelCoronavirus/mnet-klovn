@@ -1,0 +1,69 @@
+# What hits leave on walls and other hard surfaces. Resources/Prototypes/_KS14/Impacts/materials.yml says which surface
+# gets which.
+
+- type: ksSurfaceMark
+  id: KsBulletHole
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: hole_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: hole_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: hole_3
+
+- type: ksSurfaceMark
+  id: KsBulletHoleWood
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: wood_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: wood_2
+
+- type: ksSurfaceMark
+  id: KsBulletHoleGlass
+  orientation: Random
+  margin: 0.15
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: glass_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: glass_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: glass_3
+
+- type: ksSurfaceMark
+  id: KsScorch
+  orientation: Random
+  margin: 0.15
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scorch_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scorch_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scorch_3
+
+# A swing says only whom it hit, not where, so these scatter over the face turned to the attacker.
+- type: ksSurfaceMark
+  id: KsSlash
+  orientation: AcrossBlow
+  scatter: 0.25
+  margin: 0.25
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_3
+
+- type: ksSurfaceMark
+  id: KsSlashGlass
+  orientation: AcrossBlow
+  scatter: 0.25
+  margin: 0.25
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scratch_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scratch_2

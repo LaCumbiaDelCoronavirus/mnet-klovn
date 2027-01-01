@@ -13,12 +13,14 @@
   components:
   - type: KsImpactSurface
     material: Metal
+    marks: false
 
 - type: !PartialOnly entity
   id: TableBase
   components:
   - type: KsImpactSurface
     material: Metal
+    marks: false
 
 - type: !PartialOnly entity
   id: CrateGeneric
@@ -28,6 +30,32 @@
 
 - type: !PartialOnly entity
   id: BaseFenceMetal
+  components:
+  - type: KsImpactSurface
+    material: Metal
+    marks: false
+
+# Metal doors. TGMC only smokes these; here they throw sparks and take marks as the walls around them do.
+- type: !PartialOnly entity
+  id: Airlock
+  components:
+  - type: KsImpactSurface
+    material: Metal
+
+- type: !PartialOnly entity
+  id: BaseFirelock
+  components:
+  - type: KsImpactSurface
+    material: Metal
+
+- type: !PartialOnly entity
+  id: BlastDoor
+  components:
+  - type: KsImpactSurface
+    material: Metal
+
+- type: !PartialOnly entity
+  id: BaseShutter
   components:
   - type: KsImpactSurface
     material: Metal
@@ -44,12 +72,14 @@
   components:
   - type: KsImpactSurface
     material: Wood
+    marks: false
 
 - type: !PartialOnly entity
   id: TableFancyBase
   components:
   - type: KsImpactSurface
     material: Wood
+    marks: false
 
 - type: !PartialOnly entity
   id: CrateLivestock
@@ -86,6 +116,7 @@
   components:
   - type: KsImpactSurface
     material: Wood
+    marks: false
 
 - type: !PartialOnly entity
   id: WoodDoor
@@ -153,12 +184,14 @@
   components:
   - type: KsImpactSurface
     material: Glass
+    marks: false
 
 - type: !PartialOnly entity
   id: TableReinforcedGlass
   components:
   - type: KsImpactSurface
     material: Glass
+    marks: false
 
 # DEBRIS_ROCK: mineral walls and rocks. Brick and stone walls too, which TGMC leaves as metal.
 - type: !PartialOnly entity
@@ -214,6 +247,7 @@
   components:
   - type: KsImpactSurface
     material: Rock
+    marks: false
 
 # DEBRIS_SNOW: ice and snowed-over rock.
 - type: !PartialOnly entity

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made for Klovnstation 14",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "hole_1"
+    },
+    {
+      "name": "hole_2"
+    },
+    {
+      "name": "hole_3"
+    },
+    {
+      "name": "wood_1"
+    },
+    {
+      "name": "wood_2"
+    },
+    {
+      "name": "glass_1"
+    },
+    {
+      "name": "glass_2"
+    },
+    {
+      "name": "glass_3"
+    },
+    {
+      "name": "scorch_1"
+    },
+    {
+      "name": "scorch_2"
+    },
+    {
+      "name": "scorch_3"
+    },
+    {
+      "name": "slash_1"
+    },
+    {
+      "name": "slash_2"
+    },
+    {
+      "name": "slash_3"
+    },
+    {
+      "name": "scratch_1"
+    },
+    {
+      "name": "scratch_2"
+    }
+  ]
+}

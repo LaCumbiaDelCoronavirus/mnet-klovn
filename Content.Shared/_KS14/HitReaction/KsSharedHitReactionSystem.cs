@@ -15,6 +15,7 @@ public abstract partial class KsSharedHitReactionSystem : EntitySystem
 {
     private static readonly ProtoId<DamageTypePrototype> SlashDamage = "Slash";
     private static readonly ProtoId<DamageTypePrototype> PiercingDamage = "Piercing";
+    private static readonly ProtoId<DamageTypePrototype> StructuralDamage = "Structural";
 
     /// <summary>
     ///     Shows a melee hit, from code the attacker's client predicts: that client shows it at once, and the server
@@ -41,13 +42,13 @@ public abstract partial class KsSharedHitReactionSystem : EntitySystem
 
     /// <summary>
     ///     What a melee hit of <paramref name="damage"/> looks like: by whichever of slash, pierce and everything else it
-    ///         did most of.
+    ///         did most of. Structural damage looks like nothing in particular: a fire axe still cuts.
     /// </summary>
     public static KsMeleeImpact GetImpact(DamageSpecifier damage)
     {
         var slash = damage.DamageDict.GetValueOrDefault(SlashDamage);
         var pierce = damage.DamageDict.GetValueOrDefault(PiercingDamage);
-        var other = damage.GetTotal() - slash - pierce;
+        var other = damage.GetTotal() - slash - pierce - damage.DamageDict.GetValueOrDefault(StructuralDamage);
 
         if (slash > FixedPoint2.Zero && slash >= pierce && slash >= other)
             return KsMeleeImpact.Slash;

@@ -1,4 +1,5 @@
 using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.SurfaceMarks;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
@@ -60,4 +61,22 @@ public sealed partial class KsImpactMaterialPrototype : IPrototype
     /// </summary>
     [DataField]
     public float LightSpeed = 0.4f;
+
+    /// <summary>
+    ///     Left where a bullet or a pointed weapon went in.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsSurfaceMarkPrototype>? HoleMark;
+
+    /// <summary>
+    ///     Left by a shot that only burns.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsSurfaceMarkPrototype>? ScorchMark;
+
+    /// <summary>
+    ///     Left by a blade.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsSurfaceMarkPrototype>? SlashMark;
 }
