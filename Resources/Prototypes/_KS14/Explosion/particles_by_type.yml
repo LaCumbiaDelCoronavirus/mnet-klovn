@@ -23,13 +23,25 @@
   parent: KsExplosionSmoke
   id: KsExplosionSmokeSooty
   gradient:
-    colors: [ "#A8480A73", "#26221F66", "#4A454240" ]
+    colors: [ "#B85A1499", "#2A262499", "#3A363480", "#5E5A5640" ]
+
+- type: ksParticles
+  parent: KsExplosionSmokeLarge
+  id: KsExplosionSmokeSootyLarge
+  gradient:
+    colors: [ "#B85A1499", "#2A262499", "#3A363480", "#5E5A5640" ]
 
 - type: ksParticles
   parent: KsExplosionSmoke
   id: KsExplosionSmokePale
   gradient:
-    colors: [ "#B8D8A073", "#A8B09E66", "#B0B4AC40" ]
+    colors: [ "#B8D8A099", "#A8B09E99", "#B0B4AC80", "#B8BCB440" ]
+
+- type: ksParticles
+  parent: KsExplosionSmokeLarge
+  id: KsExplosionSmokePaleLarge
+  gradient:
+    colors: [ "#B8D8A099", "#A8B09E99", "#B0B4AC80", "#B8BCB440" ]
 
 - type: ksParticles
   parent: KsExplosionSmokeWave
@@ -47,9 +59,19 @@
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
-      state: smoke4
+      state: smoke6
   gradient:
-    colors: [ "#F2FAFF73", "#D8EEFA66", "#C8E4F440" ]
+    colors: [ "#F2FAFF80", "#E4F4FC80", "#D8EEFA66", "#C8E4F438" ]
+
+- type: ksParticles
+  parent: KsExplosionSmokeLarge
+  id: KsExplosionFrostLarge
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke6
+  gradient:
+    colors: [ "#F2FAFF80", "#E4F4FC80", "#D8EEFA66", "#C8E4F438" ]
 
 - type: ksParticles
   parent: KsExplosionDebris

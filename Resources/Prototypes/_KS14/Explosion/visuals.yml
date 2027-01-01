@@ -103,8 +103,7 @@
     - particles: KsExplosionSmokeWave
       amount: 1.41
       speedPerRadius: 1
-    - particles: KsExplosionSmoke
-      amount: 1.45
+    - particles: KsExplosionSmokeLarge
       delay: 0.25
     - particles: KsExplosionDebris
       amount: 1.59
@@ -156,6 +155,8 @@
       amount: 2
     KsExplosionSmoke:
       particles: KsExplosionSmokeSooty
+    KsExplosionSmokeLarge:
+      particles: KsExplosionSmokeSootyLarge
 
 - type: ksExplosionVisuals
   parent: KsExplosionFire
@@ -182,6 +183,8 @@
       particles: KsExplosionEmbersGreen
     KsExplosionSmoke:
       particles: KsExplosionSmokePale
+    KsExplosionSmokeLarge:
+      particles: KsExplosionSmokePaleLarge
 
 # A burst of cold: frost for smoke, snow for rubble, and nothing left burning.
 - type: ksExplosionVisuals
@@ -205,6 +208,8 @@
       particles: KsExplosionFrostWave
     KsExplosionSmoke:
       particles: KsExplosionFrost
+    KsExplosionSmokeLarge:
+      particles: KsExplosionFrostLarge
     KsExplosionDebris:
       particles: KsExplosionDebrisSnow
       amount: 1.5
