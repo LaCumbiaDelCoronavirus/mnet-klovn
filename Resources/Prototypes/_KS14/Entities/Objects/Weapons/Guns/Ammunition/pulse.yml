@@ -12,6 +12,8 @@
     - state: pulse
   - type: Ammo
     muzzleFlash: KsMuzzleFlashPulse
+  - type: KsTracer
+    color: "#6fa8ff99"
   - type: Projectile
     damage:
       types:
