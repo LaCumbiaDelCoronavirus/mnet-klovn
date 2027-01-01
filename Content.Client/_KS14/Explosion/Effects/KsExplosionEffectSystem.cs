@@ -89,6 +89,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         var component = AddComp<KsExplosionEffectComponent>(uid);
         component.Visuals = visuals;
         component.Source = source.Owner;
+        component.LastPosition = epicenter;
         component.Rings = rings;
         component.Radius = GetRadius(source.Comp);
         component.Tier = visuals.GetTier(rings);
@@ -145,6 +146,26 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         return count;
     }
 
+    /// <summary>
+    ///     Moves an effect whose grid was deleted, or went out of view, back onto the map where it was. False if the map
+    ///         is gone too.
+    /// </summary>
+    private bool TryStayOnMap(Entity<KsExplosionEffectComponent> effect)
+    {
+        var transformComponent = Transform(effect.Owner);
+        if (transformComponent.MapID != MapId.Nullspace)
+        {
+            effect.Comp.LastPosition = _transformSystem.GetMapCoordinates(transformComponent);
+            return true;
+        }
+
+        if (!_mapSystem.TryGetMap(effect.Comp.LastPosition.MapId, out var mapUid))
+            return false;
+
+        _transformSystem.SetCoordinates(effect.Owner, new EntityCoordinates(mapUid.Value, effect.Comp.LastPosition.Position));
+        return true;
+    }
+
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -156,6 +177,12 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         while (query.MoveNext(out var uid, out var component))
         {
             Entity<KsExplosionEffectComponent> effect = (uid, component);
+            if (!TryStayOnMap(effect))
+            {
+                QueueDel(uid);
+                continue;
+            }
+
             component.Age += frameTime;
 
             // All of them run even on the last frame, as each may make the effect last longer.

@@ -71,6 +71,7 @@ public sealed class KsExplosionLookTest : GameTest
     [Test]
     public async Task ChosenLookChangesTheNextExplosion()
     {
+        await OverrideCVar(Side.Client, KsCCVars.ExplosionParticleCull, false);
         var testMap = await Pair.CreateTestMap();
         await Pair.RunTicksSync(5);
 

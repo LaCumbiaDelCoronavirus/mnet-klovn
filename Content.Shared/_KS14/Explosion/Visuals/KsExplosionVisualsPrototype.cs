@@ -8,7 +8,7 @@ namespace Content.Shared._KS14.Explosion.Visuals;
 
 /// <summary>
 ///     How an explosion looks and how hard it shakes the camera, and what is heard after the blast itself, named by <see cref="ExplosionPrototype.KsVisuals"/>.
-///         Only the client reads it, and none of it changes what the explosion does.
+///         Only <see cref="ScorchTag"/> is the server's; none of it changes what the explosion does.
 /// </summary>
 [Prototype]
 public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritingPrototype
@@ -86,6 +86,13 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     /// </summary>
     [DataField]
     public float Shake = 1f;
+
+    /// <summary>
+    ///     The tag of the large scorch decals one of which is left where it went off. Null leaves the floor unmarked, the
+    ///         small burn marks around it included. Read by the server.
+    /// </summary>
+    [DataField]
+    public string? ScorchTag = "KsScorchLarge";
 
     #region Sounds after the blast
 

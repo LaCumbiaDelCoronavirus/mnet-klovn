@@ -126,6 +126,7 @@
 # Only the air moves: sorium's blast is a push, with no fire or light in it.
 - type: ksExplosionVisuals
   id: KsExplosionSorium
+  scorchTag: null
 
 # A charge that eats walls: over quickly, and more of it is wall.
 - type: ksExplosionVisuals
@@ -190,6 +191,7 @@
 - type: ksExplosionVisuals
   parent: KsExplosionFire
   id: KsExplosionCryo
+  scorchTag: null
   fireSprite:
     sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
     state: fireball_grey

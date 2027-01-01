@@ -18,8 +18,14 @@ public sealed partial class KsCCVars
         CVarDef.Create("klovn.explosion.look", "Fireball", CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    ///     Whether an explosion's particles spawn only near what was drawn last frame. Off, they spawn everywhere: for a
-    ///         headless client, which draws nothing.
+    ///     Whether explosions leave scorch marks on the floor.
+    /// </summary>
+    public static readonly CVarDef<bool> ExplosionScorch =
+        CVarDef.Create("klovn.explosion.scorch", true, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     Whether an explosion's particles and fire are made only near what was drawn last frame. Off, they are made
+    ///         everywhere: for a headless client, which draws nothing.
     /// </summary>
     public static readonly CVarDef<bool> ExplosionParticleCull =
         CVarDef.Create("klovn.explosion.particle_cull", true, CVar.CLIENTONLY);

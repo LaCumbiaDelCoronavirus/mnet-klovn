@@ -1,6 +1,7 @@
-# Large soft scorch marks at an explosion's epicentre. 96x96, so 3 x 3 m: a decal is drawn from its bottom-left
-#   corner, so place one 1.5 tiles down and left of the spot it marks. Tagged apart from "burnt", which anything
-#   choosing a one-tile burn mark takes all of.
+# Large soft scorch marks where an explosion went off. 64x64, so 2 x 2 m, centred on a tile: a decal is placed by its
+#   bottom-left corner, half a tile down and left of that tile's, which the decal system and cleaning still count as the
+#   tile. Any bigger and they wouldn't. Tagged apart from "burnt", which anything choosing a one-tile burn mark takes
+#   all of.
 
 - type: decal
   id: KsScorchLarge1

@@ -5,7 +5,7 @@ using Robust.Client.Graphics;
 namespace Content.Client._KS14.Explosion.Effects;
 
 /// <summary>
-///     The fireballs of a <see cref="KsExplosionEffectComponent"/>, worked out once on its first frame.
+///     The fireballs of a <see cref="KsExplosionEffectComponent"/>, worked out once, when it is first seen.
 /// </summary>
 [RegisterComponent, UnsavedComponent]
 [Access(typeof(KsExplosionFireSystem), typeof(KsExplosionFireOverlay))]
@@ -13,7 +13,8 @@ public sealed partial class KsExplosionFireComponent : Component
 {
     /// <summary>
     ///     The explosion, until its fireballs are laid out. That waits for the first frame: the explosion arrives half-way
-    ///         through a server state, when the walls that the blast broke may still be standing here.
+    ///         through a server state, when the walls that the blast broke may still be standing here. An explosion far from
+    ///         every view waits until one comes near.
     /// </summary>
     public ExplosionVisualsComponent? Unlaid;
 

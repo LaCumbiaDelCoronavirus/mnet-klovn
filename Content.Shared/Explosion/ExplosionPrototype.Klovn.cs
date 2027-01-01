@@ -54,7 +54,8 @@ public sealed partial class ExplosionPrototype
     ///         tiles. Null plays <see cref="Sound"/> however big it is, as a type with a sound of its own should.
     /// </summary>
     [DataField]
-    public SoundSpecifier? KsLargeSound = new SoundCollectionSpecifier("KsExplosionLarge", AudioParams.Default.WithVariation(0.08f));
+    public SoundSpecifier? KsLargeSound = new SoundCollectionSpecifier("KsExplosionLarge",
+        AudioParams.Default.WithMaxDistance(40f).WithReferenceDistance(8f).WithVariation(0.08f));
 
     /// <summary>
     ///     The <see cref="SoundFar"/> of an explosion over at least <see cref="KsLargeSoundIterationThreshold"/> rings of

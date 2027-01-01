@@ -91,10 +91,10 @@ public sealed partial class ExplosionPrototype : IPrototype
     public float MaxCombineDistance = 1f;
 
     [DataField("sound")]
-    public SoundSpecifier Sound = new SoundCollectionSpecifier("Explosion");
+    public SoundSpecifier Sound = new SoundCollectionSpecifier("KsExplosionNormal" /* KS14: Explosion -> KsExplosionNormal */, AudioParams.Default.WithMaxDistance(30f).WithReferenceDistance(6f).WithVariation(0.08f) /* KS14: added, audible further out */);
 
     [DataField("smallSound")]
-    public SoundSpecifier SmallSound = new SoundCollectionSpecifier("ExplosionSmall");
+    public SoundSpecifier SmallSound = new SoundCollectionSpecifier("ExplosionSmall", AudioParams.Default.WithMaxDistance(20f).WithReferenceDistance(4f).WithVariation(0.08f) /* KS14: added, audible further out */);
 
     [DataField("soundFar")]
     public SoundSpecifier SoundFar = new SoundCollectionSpecifier("ExplosionFar", AudioParams.Default.WithVolume(2f));

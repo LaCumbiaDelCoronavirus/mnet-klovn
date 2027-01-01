@@ -1,6 +1,7 @@
 using Content.Client._KS14.Explosion.Shockwave;
 using Content.Shared._KS14.Explosion.Visuals;
 using Robust.Shared.Audio;
+using Robust.Shared.Map;
 
 namespace Content.Client._KS14.Explosion.Effects;
 
@@ -19,6 +20,11 @@ namespace Content.Client._KS14.Explosion.Effects;
     typeof(KsShockwaveSystem))]
 public sealed partial class KsExplosionEffectComponent : Component
 {
+    /// <summary>
+    ///     Where it was last seen on a map, to carry on from if the grid it is on goes away.
+    /// </summary>
+    public MapCoordinates LastPosition;
+
     [ViewVariables]
     public KsExplosionVisualsPrototype Visuals = default!;
 

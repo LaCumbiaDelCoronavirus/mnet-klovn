@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Content.Client._KS14.Explosion.Effects;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Shared._KS14.CCVar;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
@@ -147,9 +148,40 @@ public sealed class KsExplosionFireTest : GameTest
         }
     }
 
+    /// <summary>
+    ///     A headless client draws nothing, so to it every explosion is out of view until culling is turned off.
+    /// </summary>
+    [Test]
+    public async Task FireOutOfViewIsNotLaidOut()
+    {
+        var testMap = await Pair.CreateTestMap();
+        await MakeFloorAsync(testMap, wall: false);
+        await ExplodeAsync(testMap);
+
+        var effects = 0;
+        var laidOut = 0;
+        for (var tick = 0; tick < MaxTicks; tick++)
+        {
+            await Pair.RunTicksSync(1);
+            await Client.WaitPost(() =>
+            {
+                var fires = CEntMan.AllEntityQueryEnumerator<KsExplosionFireComponent>();
+                while (fires.MoveNext(out _, out var fireComponent))
+                {
+                    effects++;
+                    laidOut += fireComponent.Groups.Count;
+                }
+            });
+        }
+
+        Assert.That(effects, Is.GreaterThan(0), "There was no explosion to see.");
+        Assert.That(laidOut, Is.Zero, "Fire nothing can see was laid out.");
+    }
+
     [Test]
     public async Task AWallThatHoldsGetsNoFire()
     {
+        await OverrideCVar(Side.Client, KsCCVars.ExplosionParticleCull, false);
         var testMap = await Pair.CreateTestMap();
         var gridUid = await MakeFloorAsync(testMap, wall: true);
         await ExplodeAsync(testMap);

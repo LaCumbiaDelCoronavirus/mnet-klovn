@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Content.Client._KS14.Explosion.Effects;
@@ -111,6 +112,24 @@ public sealed class KsExplosionSoundTest : GameTest
             Assert.That(sized.KsGetSoundFar(5), Is.SameAs(sized.KsLargeSoundFar));
             Assert.That(withoutLarge.KsGetSound(5), Is.SameAs(withoutLarge.Sound));
             Assert.That(withoutLarge.KsGetSoundFar(5), Is.SameAs(withoutLarge.SoundFar));
+        }
+    }
+
+    /// <summary>
+    ///     The server sends the near sound out to twice the rings in metres, and there is no far sound for those who get it.
+    /// </summary>
+    [Test]
+    public void EveryoneSentTheNearSoundCanHearIt()
+    {
+        var usual = SProtoMan.Index(_normal); // Names no sounds or thresholds itself.
+        using (Assert.EnterMultipleScope())
+        {
+            for (var rings = 1; rings <= ExplosionSystem.MaxExplosionAudioRange; rings++)
+            {
+                Assert.That(usual.KsGetSound(rings).Params.MaxDistance,
+                    Is.GreaterThanOrEqualTo(Math.Min(rings * 2, ExplosionSystem.MaxExplosionAudioRange)),
+                    $"{rings} rings.");
+            }
         }
     }
 

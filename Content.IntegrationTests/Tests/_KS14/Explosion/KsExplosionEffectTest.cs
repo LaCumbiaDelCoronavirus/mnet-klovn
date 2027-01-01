@@ -214,6 +214,40 @@ public sealed class KsExplosionEffectTest : GameTest
     }
 
     [Test]
+    public async Task EffectSurvivesItsGridBeingDeleted()
+    {
+        await PrepareAsync();
+        var testMap = await Pair.CreateTestMap();
+        await Pair.RunTicksSync(5);
+        await ExplodeAsync(testMap.GridCoords);
+
+        var maxTicks = (int)Server.ResolveDependency<IGameTiming>().TickRate * 5;
+        var effects = 0;
+        for (var tick = 0; tick < maxTicks && effects == 0; tick++)
+        {
+            await Pair.RunTicksSync(1);
+            await Client.WaitPost(() => effects = CEntMan.Count<KsExplosionEffectComponent>());
+        }
+
+        await Server.WaitPost(() => SEntMan.DeleteEntity(testMap.Grid.Owner));
+        await Pair.RunTicksSync(3);
+
+        var onMap = 0;
+        await Client.WaitPost(() =>
+        {
+            var query = CEntMan.AllEntityQueryEnumerator<KsExplosionEffectComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var transformComponent))
+            {
+                if (transformComponent.MapID == testMap.MapId)
+                    onMap++;
+            }
+        });
+
+        Assert.That(onMap, Is.EqualTo(1), "The effect went with its grid.");
+        await WatchAsync();
+    }
+
+    [Test]
     public async Task StagesFollowTierAndGround()
     {
         await PrepareAsync();

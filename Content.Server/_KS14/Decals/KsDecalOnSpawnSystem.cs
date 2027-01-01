@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Server.Decals;
 using Content.Shared._KS14.Decals;
 using Content.Shared.Decals;
@@ -9,8 +10,8 @@ using Robust.Shared.Random;
 namespace Content.Server._KS14.Decals;
 
 /// <summary>
-///     Adds a random decal of a tag to a tile, up to a limit: for <see cref="KsDecalOnSpawnComponent"/>, and for the burn
-///         marks a hotspot leaves (<c>AtmosphereSystem.ProcessHotspot</c>).
+///     Adds a random decal of a tag to a tile, up to a limit: for <see cref="KsDecalOnSpawnComponent"/>, for the burn
+///         marks a hotspot leaves (<c>AtmosphereSystem.ProcessHotspot</c>), and for explosions' scorch marks.
 /// </summary>
 public sealed partial class KsDecalOnSpawnSystem : EntitySystem
 {
@@ -76,6 +77,34 @@ public sealed partial class KsDecalOnSpawnSystem : EntitySystem
             new EntityCoordinates(gridUid, tile),
             out _,
             cleanable: true);
+    }
+
+    /// <summary>
+    ///     Adds a random cleanable decal with <paramref name="tag"/>, two tiles wide, centred on a tile, unless the middle
+    ///         of another is within <paramref name="spacing"/> metres.
+    /// </summary>
+    /// <returns>Whether a decal was added.</returns>
+    public bool TryAddLargeDecal(EntityUid gridUid, Vector2i tile, string tag, float spacing)
+    {
+        var decalIds = GetDecalIds(tag);
+        if (decalIds.Length == 0)
+            return false;
+
+        // A decal is placed by its south-west corner.
+        var centre = tile + Vector2Helpers.Half;
+        var corner = centre - Vector2.One;
+        var bounds = Box2.CenteredAround(corner, new Vector2(spacing * 2f));
+        foreach (var (_, decal) in _decalSystem.GetDecalsIntersecting(gridUid, bounds))
+        {
+            if (Array.IndexOf(decalIds, decal.Id) != -1 && Vector2.Distance(decal.Coordinates, corner) <= spacing)
+                return false;
+        }
+
+        // The tile is checked at the middle, not at the corner.
+        return _decalSystem.TryAddDecal(
+            new Decal(corner, decalIds[_random.Next(decalIds.Length)], null, Angle.Zero, 0, cleanable: true),
+            new EntityCoordinates(gridUid, centre),
+            out _);
     }
 
     private string[] GetDecalIds(string tag)

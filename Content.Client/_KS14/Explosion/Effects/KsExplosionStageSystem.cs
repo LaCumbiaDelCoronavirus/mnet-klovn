@@ -136,7 +136,10 @@ public sealed partial class KsExplosionStageSystem : EntitySystem
             effect.Comp.LastUntil(effect.Comp.Age + (float)lifetime.TotalSeconds);
     }
 
-    private bool IsInView(Entity<KsExplosionEffectComponent> effect)
+    /// <summary>
+    ///     Whether any of the explosion is near enough to something drawn last frame to be worth showing.
+    /// </summary>
+    public bool IsInView(Entity<KsExplosionEffectComponent> effect)
     {
         if (!_cull)
             return true;

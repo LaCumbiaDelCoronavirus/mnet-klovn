@@ -22,6 +22,7 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IRobustRandom _robustRandom = default!;
     [Dependency] private AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private KsExplosionStageSystem _stageSystem = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
     [Dependency] private EntityQuery<KsExplosionFireComponent> _fireQuery = default!;
@@ -194,7 +195,7 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
         if (!_fireQuery.TryComp(effect.Owner, out var fireComponent) || fireComponent.Reveal.Finished)
             return;
 
-        if (fireComponent.Unlaid is { } explosion)
+        if (fireComponent.Unlaid is { } explosion && _stageSystem.IsInView(effect))
         {
             fireComponent.Unlaid = null;
             LayFireballs(fireComponent, explosion, effect.Comp);
