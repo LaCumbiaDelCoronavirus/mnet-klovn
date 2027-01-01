@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._KS14.Graphics;
 using Content.Shared._KS14.IoC;
 using Content.Shared._KS14.Weapons.GunEffects;
+using Content.Shared.Projectiles;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 
@@ -17,6 +18,7 @@ public sealed partial class KsTracerSystem : EntitySystem
     [Dependency] private SystemCollectionHookManager _hookManager = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
+    [Dependency] private EntityQuery<EmbeddableProjectileComponent> _embeddableQuery = default!;
 
     private readonly List<KsTracerStreak> _streaks = new();
 
@@ -82,6 +84,9 @@ public sealed partial class KsTracerSystem : EntitySystem
             var streak = _streaks[i];
             streak.Fade(frameTime);
 
+            if (streak.Projectile is { } stuckUid && _embeddableQuery.TryComp(stuckUid, out var embeddableComponent) && embeddableComponent.EmbeddedIntoUid != null)
+                StopAt(streak, stuckUid);
+
             if (streak.Projectile is { } projectileUid && !Deleted(projectileUid))
                 Follow(streak, projectileUid);
             else if (streak.Points.Count == 0)
@@ -108,6 +113,22 @@ public sealed partial class KsTracerSystem : EntitySystem
             ChangeFrame(streak, transformComponent.ParentUid);
 
         streak.Extend(transformComponent.LocalPosition);
+    }
+
+    /// <summary>
+    ///     A projectile stuck in something stays, but no longer flies: drawing its streak out to it would keep the head
+    ///         bright for as long as it is there. The streak reaches it once more and then only fades.
+    /// </summary>
+    private void StopAt(KsTracerStreak streak, EntityUid projectileUid)
+    {
+        // In the frame it already has: the tail shouldn't move and turn with whatever was hit.
+        if (streak.Points.Count > 0 && !Deleted(streak.Frame))
+        {
+            var position = _transformSystem.GetWorldPosition(projectileUid);
+            streak.Extend(Vector2.Transform(position, _transformSystem.GetInvWorldMatrix(streak.Frame)));
+        }
+
+        streak.Projectile = null;
     }
 
     private void ChangeFrame(KsTracerStreak streak, EntityUid frameUid)

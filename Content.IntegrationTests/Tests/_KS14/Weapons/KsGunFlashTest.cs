@@ -47,6 +47,7 @@ public sealed class KsGunFlashTest : GameTest
     private static readonly EntProtoId RifleCartridge = "CartridgeRifle";
     private static readonly EntProtoId RedLaser = "RedLaser";
     private static readonly EntProtoId DisablerBolt = "BulletDisabler";
+    private static readonly EntProtoId ShuttleBolt = "BulletKineticShuttle";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -266,6 +267,8 @@ public sealed class KsGunFlashTest : GameTest
                 Assert.That(Index<KsMuzzleFlashComponent>(cartridge.MuzzleFlash!.Value).Light, Is.Not.Null);
                 Assert.That(shell.MuzzleFlash, Is.Not.EqualTo(cartridge.MuzzleFlash), "a shotgun's flash should not be a rifle's");
                 Assert.That(shell.DetachedMuzzleFlash, Is.Not.Null, "the shell lost its smoke");
+                Assert.That(Index<KsMuzzleFlashComponent>(Index<AmmoComponent>(ShuttleBolt).MuzzleFlash!.Value).Light, Is.Not.Null,
+                    "a shuttle gun should light its muzzle");
                 Assert.That(disablerLight.Color.B, Is.GreaterThan(disablerLight.Color.R), "a disabler should not flash orange");
 
                 Assert.That(Index<KsHitscanLightsComponent>(RedLaser).Impact, Is.Not.Null);

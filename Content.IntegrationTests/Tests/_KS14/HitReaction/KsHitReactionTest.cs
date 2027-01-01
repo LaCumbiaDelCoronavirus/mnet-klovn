@@ -181,6 +181,40 @@ public sealed class KsHitReactionTest : InteractionTest
     }
 
     [Test]
+    public async Task HiddenTargetIsNeitherJoltedNorMarkedByABlow()
+    {
+        await SpawnTarget(Mob);
+        var impacts = new HashSet<EntityUid>();
+        var jolted = false;
+        var sparks = 0;
+
+        await Client.WaitPost(() =>
+        {
+            CEntMan.EnsureComponent<StealthComponent>(CTarget!.Value);
+
+            var hit = new KsMeleeHit(CPlayer, [CTarget!.Value], 10f, true, KsMeleeImpact.Blunt);
+            CEntMan.System<KsHitReactionSystem>().PlayMeleeHit(hit);
+            CEntMan.System<KsMeleeContactSystem>().SpawnImpacts(hit);
+
+            jolted = CEntMan.HasComponent<KsHitJoltComponent>(CTarget!.Value);
+            Collect(BurstEffect, impacts);
+            var query = CEntMan.AllEntityQueryEnumerator<KsParticlesComponent>();
+            while (query.MoveNext(out var particlesComponent))
+            {
+                if (particlesComponent.Prototype == HeavySparks)
+                    sparks++;
+            }
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(jolted, Is.False, "a hidden target should not jolt");
+            Assert.That(impacts, Is.Empty, "a hidden target should get no impact");
+            Assert.That(sparks, Is.Zero, "a hidden target should throw no sparks");
+        });
+    }
+
+    [Test]
     public async Task ServerSentHitJoltsItsTarget()
     {
         await SpawnTarget(Mob);

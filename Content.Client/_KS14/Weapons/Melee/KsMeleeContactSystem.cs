@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._KS14.HitReaction;
 using Content.Shared._KS14.Particles;
+using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -53,6 +54,7 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private SpriteSystem _spriteSystem = default!;
     [Dependency] private EntityQuery<KsMeleeContactComponent> _contactQuery = default!;
+    [Dependency] private EntityQuery<StealthComponent> _stealthQuery = default!;
 
     public void Record(KsMeleeHit hit)
     {
@@ -82,7 +84,9 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
         var attackerCoordinates = _transformSystem.GetMapCoordinates(hit.Attacker);
         foreach (var targetUid in hit.Targets)
         {
-            if (TerminatingOrDeleted(targetUid))
+            if (TerminatingOrDeleted(targetUid) ||
+                // It would give away whoever is hidden.
+                _stealthQuery.TryComp(targetUid, out var stealthComponent) && stealthComponent.Enabled)
                 continue;
 
             var targetCoordinates = _transformSystem.GetMapCoordinates(targetUid);

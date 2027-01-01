@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._KS14.Sprite;
 using Content.Shared.CCVar;
+using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
@@ -16,6 +17,7 @@ public sealed partial class KsHitJoltSystem : EntitySystem
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private KsSpriteFrameOffsetSystem _frameOffsetSystem = default!;
+    [Dependency] private EntityQuery<StealthComponent> _stealthQuery = default!;
 
     private const float MinPixels = 1.5f;
     private const float PixelsPerDamage = 0.2f;
@@ -38,7 +40,11 @@ public sealed partial class KsHitJoltSystem : EntitySystem
     /// <param name="scale">Multiplies how far <see cref="GetDistance"/> says.</param>
     public void Jolt(EntityUid uid, Vector2 direction, float damage, float scale = 1f)
     {
-        if (_reducedMotion || direction.LengthSquared() <= 0.0001f || !HasComp<SpriteComponent>(uid))
+        if (_reducedMotion
+            || direction.LengthSquared() <= 0.0001f
+            || !HasComp<SpriteComponent>(uid)
+            // It would give away whoever is hidden.
+            || _stealthQuery.TryComp(uid, out var stealthComponent) && stealthComponent.Enabled)
             return;
 
         // One already in progress carries on from where it is, so that quick hits don't snap it back first.

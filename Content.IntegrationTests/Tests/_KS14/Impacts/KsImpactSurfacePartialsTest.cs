@@ -22,6 +22,7 @@ public sealed class KsImpactSurfacePartialsTest : GameTest
     private static readonly EntProtoId WallWood = "WallWood";
     private static readonly EntProtoId Airlock = "Airlock";
     private static readonly EntProtoId Girder = "Girder";
+    private static readonly EntProtoId SolidSecretDoor = "SolidSecretDoor";
     private static readonly EntProtoId WallRockSnow = "WallRockSnow";
     private static readonly EntProtoId ReinforcedWindow = "ReinforcedWindow";
     private static readonly EntProtoId Bookshelf = "Bookshelf";
@@ -53,6 +54,8 @@ public sealed class KsImpactSurfacePartialsTest : GameTest
                 Assert.That(MaterialOf(WallSolid), Is.EqualTo(Metal.Id), "a steel wall does not spark");
                 Assert.That(MaterialOf(Airlock), Is.EqualTo(Metal.Id), "an airlock does not spark");
                 Assert.That(MarksOf(WallSolid), Is.True, "a steel wall takes no bullet holes");
+                Assert.That(MaterialOf(SolidSecretDoor), Is.EqualTo(MaterialOf(WallSolid)), "a secret door is hit unlike the wall it poses as");
+                Assert.That(MarksOf(SolidSecretDoor), Is.EqualTo(MarksOf(WallSolid)), "a secret door is marked unlike the wall it poses as");
                 Assert.That(MarksOf(Girder), Is.False, "a girder's bullet holes hang in its gaps");
                 Assert.That(MaterialOf(WallWood), Is.EqualTo(Wood.Id), "a wooden wall kept its parent's metal");
                 Assert.That(MaterialOf(WallRockSnow), Is.EqualTo(Snow.Id), "a snowdrift kept its parent's rock");

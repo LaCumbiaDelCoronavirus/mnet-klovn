@@ -134,34 +134,8 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
 
         var ballistic = IsBallistic(rawDamage);
 
-        // A mob gets sparks off its armour when that soaked the hit, else only what its own surface gives it (a
-        //      borg's sparks); flesh has the blood spray instead.
-        ProtoId<KsImpactMaterialPrototype> materialId;
-        var hitsArmor = false;
-        if (_mobStateQuery.HasComp(target))
-        {
-            if (HitsArmor(target, rawDamage, dealtDamage))
-            {
-                PlayHere(ArmorSound, coordinates, null);
-                // What little got through comes out the far side; none, if the armour stopped it all.
-                if (dealtDamage != null && dealtDamage.GetTotal() > 0)
-                    _bloodSpraySystem.SpawnExitWoundMist(target, worldDirection);
-                materialId = ArmorMaterial;
-                hitsArmor = true;
-            }
-            else if (_surfaceQuery.HasComp(target))
-            {
-                materialId = PickMaterial(target);
-            }
-            else
-            {
-                return false;
-            }
-        }
-        else
-        {
-            materialId = PickMaterial(target);
-        }
+        if (!TryPickHitMaterial(target, coordinates, worldDirection, rawDamage, dealtDamage, out var materialId, out var hitsArmor))
+            return false;
 
         if (!ProtoMan.TryIndex(materialId, out var material))
             return hitsArmor;
@@ -170,6 +144,47 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
         var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage);
         RaiseLocalEvent(ref playedEvent);
 
+        SpawnImpactEffects(material, coordinates, worldDirection, rawDamage, ballistic);
+        return hitsArmor;
+    }
+
+    /// <summary>
+    ///     What a hit on <paramref name="target"/> is made of, playing the armour's sound and the exit wound of a hit that
+    ///         armour soaked. False if the hit shows nothing: flesh, which has the blood spray instead.
+    /// </summary>
+    private bool TryPickHitMaterial(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection, DamageSpecifier? rawDamage, DamageSpecifier? dealtDamage, out ProtoId<KsImpactMaterialPrototype> materialId, out bool hitsArmor)
+    {
+        hitsArmor = false;
+
+        // A mob gets sparks off its armour when that soaked the hit, else only what its own surface gives it (a
+        //      borg's sparks).
+        if (_mobStateQuery.HasComp(target))
+        {
+            if (HitsArmor(target, rawDamage, dealtDamage))
+            {
+                PlayHere(ArmorSound, coordinates, null);
+                // What little got through comes out the far side; none, if the armour stopped it all.
+                if (dealtDamage != null && dealtDamage.GetTotal() > 0)
+                    _bloodSpraySystem.SpawnExitWoundMist(target, worldDirection);
+
+                materialId = ArmorMaterial;
+                hitsArmor = true;
+                return true;
+            }
+
+            if (!_surfaceQuery.HasComp(target))
+            {
+                materialId = default;
+                return false;
+            }
+        }
+
+        materialId = PickMaterial(target);
+        return true;
+    }
+
+    private void SpawnImpactEffects(KsImpactMaterialPrototype material, EntityCoordinates coordinates, Vector2 worldDirection, DamageSpecifier? rawDamage, bool ballistic)
+    {
         // Mostly a light hit, now and then the full burst.
         var dense = _random.Prob(material.DenseChance);
         var amount = dense ? 1f : material.LightAmount;
@@ -181,7 +196,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
             if (IsHot(rawDamage))
                 SpawnImpactParticles(material.EnergyDebris, coordinates, -worldDirection, amount, speed);
 
-            return hitsArmor;
+            return;
         }
 
         SpawnImpactParticles(material.Debris, coordinates, -worldDirection, amount, speed);
@@ -190,8 +205,6 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
 
         if (material.Sound != null && _random.Prob(material.SoundChance))
             PlayHere(material.Sound, coordinates, RicochetParams);
-
-        return hitsArmor;
     }
 
     /// <summary>
