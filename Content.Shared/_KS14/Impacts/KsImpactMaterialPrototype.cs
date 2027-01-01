@@ -16,10 +16,16 @@ public sealed partial class KsImpactMaterialPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    ///     Thrown back out of the surface by a ballistic hit. Energy shots throw none, as in TGMC.
+    ///     Thrown back out of the surface by a ballistic hit.
     /// </summary>
     [DataField]
     public ProtoId<KsParticlesPrototype>? Debris;
+
+    /// <summary>
+    ///     Thrown instead of <see cref="Debris"/> by a shot that only burns: a laser, a plasma bolt.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsParticlesPrototype>? EnergyDebris;
 
     /// <summary>
     ///     Thrown alongside <see cref="Debris"/>, the same way (armour: its chips, and a few sparks).

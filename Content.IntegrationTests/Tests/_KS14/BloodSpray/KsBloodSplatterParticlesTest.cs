@@ -506,6 +506,41 @@ public sealed class KsBloodSplatterParticlesTest : GameTest
     }
 
     /// <summary>
+    ///     Hits that land at once, a shot's pellets, share their mist: each sprays less than the one before it. A later hit
+    ///         sprays in full again.
+    /// </summary>
+    [Test]
+    public async Task HitsAtOnceSprayLessEach()
+    {
+        var testMap = await Pair.CreateTestMap();
+        EntityUid mobUid = default;
+
+        float SprayAndGetAmount()
+        {
+            var bloodstreamComponent = SEntMan.GetComponent<BloodstreamComponent>(mobUid);
+            SEntMan.System<BloodSpraySystem>().HandleBleedEffects((mobUid, bloodstreamComponent), 20f, new Vector2(1f, 0f), damage: BloodSpraySystem.ReferenceSprayDamage);
+
+            var emitters = ServerEmitters();
+            var amount = SEntMan.GetComponent<KsParticlesComponent>(emitters[SplatterMist.Id]).Amount;
+            foreach (var emitterUid in emitters.Values)
+                SEntMan.DeleteEntity(emitterUid);
+            return amount;
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            mobUid = SEntMan.SpawnEntity(_mob, new MapCoordinates(Vector2.Zero, testMap.MapId));
+            var amounts = new[] { SprayAndGetAmount(), SprayAndGetAmount(), SprayAndGetAmount() };
+            Assert.That(amounts[0], Is.EqualTo(1f).Within(0.001f), "the first hit should spray in full");
+            Assert.That(amounts, Is.Ordered.Descending, "each pellet should spray less than the last");
+            Assert.That(amounts[2], Is.LessThan(amounts[0]));
+        });
+
+        await RunTicksSync(10);
+        await Server.WaitAssertion(() => Assert.That(SprayAndGetAmount(), Is.EqualTo(1f).Within(0.001f), "a later hit should spray in full"));
+    }
+
+    /// <summary>
     ///     A heavy hit punches out more: its mist flies faster, and the exit wound throws a share of a lost limb's gore,
     ///         more the harder the hit, up to a cap. A lighter hit throws none.
     /// </summary>

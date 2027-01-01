@@ -14,6 +14,11 @@ namespace Content.Client._KS14.HitReaction;
 /// </summary>
 public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
 {
+    /// <summary>
+    ///     How much further a wide swing knocks whoever it hits than a light attack of the same damage.
+    /// </summary>
+    private const float HeavyJoltScale = 1.8f;
+
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private KsHitFlashSystem _hitFlashSystem = default!;
     [Dependency] private KsHitJoltSystem _hitJoltSystem = default!;
@@ -31,6 +36,11 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
 
     public override void PlayHit(EntityUid target, Vector2 direction, float damage)
     {
+        ShowHit(target, direction, damage, joltScale: 1f);
+    }
+
+    private void ShowHit(EntityUid target, Vector2 direction, float damage, float joltScale)
+    {
         // Only mobs flinch: a wall or a locker stays put.
         if (damage <= 0f || TerminatingOrDeleted(target) || !_mobStateQuery.HasComp(target))
             return;
@@ -39,7 +49,7 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
         var targetEv = new GetFlashEffectTargetEvent(target);
         RaiseLocalEvent(target, ref targetEv);
 
-        _hitJoltSystem.Jolt(targetEv.Target, direction, damage);
+        _hitJoltSystem.Jolt(targetEv.Target, direction, damage, joltScale);
         _hitFlashSystem.Flash(targetEv.Target);
     }
 
@@ -72,7 +82,7 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
         var attackerPosition = _transformSystem.GetWorldPosition(hit.Attacker);
         foreach (var targetUid in hit.Targets)
         {
-            PlayHit(targetUid, _transformSystem.GetWorldPosition(targetUid) - attackerPosition, hit.Damage);
+            ShowHit(targetUid, _transformSystem.GetWorldPosition(targetUid) - attackerPosition, hit.Damage, hit.Heavy ? HeavyJoltScale : 1f);
         }
 
         _meleeCameraKickSystem.Kick(hit);

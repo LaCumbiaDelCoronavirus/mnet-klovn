@@ -18,7 +18,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
     /// <summary>
     /// It's a little on the long side but given we use multiple colours denoting what happened it makes it easier to register.
     /// </summary>
-    private const float AnimationLength = 0.30f;
+    private const float AnimationLength = 0.20f; // KS14: 0.30f -> 0.20f, under steady fire it never cleared
     private const string AnimationKey = "color-flash-effect";
     private ValueList<EntityUid> _toRemove = new();
 
@@ -89,7 +89,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
                     InterpolationMode = AnimationInterpolationMode.Linear,
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(color, 0f),
+                        new AnimationTrackProperty.KeyFrame(KsGetTint(sprite.Color, color) /* KS14: color -> part of the way to it */, 0f),
                         new AnimationTrackProperty.KeyFrame(sprite.Color, AnimationLength)
                     }
                 }
@@ -105,7 +105,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
         {
             var ent = GetEntity(nent);
 
-            if (Deleted(ent) || !TryComp(ent, out SpriteComponent? sprite))
+            if (Deleted(ent) || !TryComp(ent, out SpriteComponent? sprite) || !KsShowsTint(ent) /* KS14: added */)
             {
                 continue;
             }

@@ -1,20 +1,35 @@
-light_mode unshaded;
-
 // A sprite flashing white as it is hit. A post-shader: the sprite arrives finished, all layers together, already lit.
 //
+// The white is as bright as the light on the mob, and nothing in the dark: a flash must not show someone nobody can see.
+// So it reads the light map itself, at SCREEN_UV, which is right on every post-shader pass (LIGHT only is on the last),
+// and then tells the wrapper not to light the sprite a second time.
+//
 // Its own shader, with its uniform set on every instance: GL uniforms belong to the program (see sinking_cut.swsl).
-uniform highp float strength;      // 1 all white, 0 not at all
+uniform highp float strength;      // 1 the full flash, 0 none
 
-// How white a pixel in the dark goes. Not fully, or every hit would light up someone standing in the dark.
-const highp float darkWhite = 0.3;
+// How far the full flash goes to white, and how white the sprite's darkest pixels go: under 1, so that its shape still
+// reads through the flash.
+const highp float peak = 0.8;
+const highp float darkWhite = 0.45;
+
+// Dim rooms flash a little brighter than their light, or the flash would hardly show there.
+const highp float lightBoost = 1.5;
 
 void fragment()
 {
     highp vec4 tex = zTexture(UV);
 
-    highp float brightness = max(tex.r, max(tex.g, tex.b)) / max(tex.a, 0.001);
-    highp float white = mix(darkWhite, 1.0, smoothstep(0.0, 0.25, brightness));
+    highp vec3 light = clamp(texture2D(lightMap, SCREEN_UV).rgb * lightBoost, 0.0, 1.0);
+    highp float lightLevel = max(light.r, max(light.g, light.b));
+
+    // The pixel's own brightness, whatever the light.
+    highp float brightness = max(tex.r, max(tex.g, tex.b)) / max(tex.a * lightLevel, 0.001);
+    highp float white = mix(darkWhite, 1.0, smoothstep(0.0, 0.5, brightness));
 
     // Pre-multiplied: the sprite was drawn into a transparent target, so its colour already carries its alpha.
-    COLOR = vec4(mix(tex.rgb, vec3(white * tex.a), strength), tex.a);
+    // Never darker than it was: what glows by itself goes on glowing.
+    highp vec3 flash = mix(tex.rgb, light * white * tex.a, strength * peak);
+    COLOR = vec4(max(tex.rgb, flash), tex.a);
+
+    lightSample = vec3(1.0);
 }

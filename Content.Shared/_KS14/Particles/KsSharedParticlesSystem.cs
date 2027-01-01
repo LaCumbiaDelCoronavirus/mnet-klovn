@@ -196,6 +196,20 @@ public abstract partial class KsSharedParticlesSystem : EntitySystem
         Dirty(entity);
     }
 
+    /// <summary>
+    ///     Turns an emitter so that its prototype's -y points along <paramref name="worldDirection"/>, which needn't be
+    ///         normalised; zero leaves it square to its parent. For a prototype with <c>followRotation</c> off.
+    /// </summary>
+    public void AimAlong(EntityUid uid, Vector2 worldDirection)
+    {
+        if (worldDirection.LengthSquared() <= float.Epsilon)
+            return;
+
+        var parentUid = Transform(uid).ParentUid;
+        var parentRotation = parentUid.IsValid() ? TransformSystem.GetWorldRotation(parentUid) : Angle.Zero;
+        SetRotation(uid, Angle.FromWorldVec(Vector2.Normalize(worldDirection)) - parentRotation);
+    }
+
     public void SetAmount(Entity<KsParticlesComponent?> entity, float amount)
     {
         if (!_particlesQuery.Resolve(entity.Owner, ref entity.Comp) || entity.Comp.Amount.Equals(amount))

@@ -1,0 +1,25 @@
+# A wide swing landing: a fan of short pale streaks, thrown on the way the blow went. KsMeleeContactSystem turns -y along it.
+- type: ksParticles
+  id: KsMeleeHeavySparks
+  count: 14
+  burst: 14
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.12, b: 0.26 }
+  fade: 0.12
+  blend: Additive
+  stretch: 0.06
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/flare.rsi
+      state: flare
+  color: { kind: color, a: "#FFF4EA", b: "#FFD28A" }
+  scale: { kind: num, a: 0.06, b: 0.11 }
+  position: { kind: circle, a: 0, b: 0.15 }
+  velocity: { kind: box, a: [ -7, -12 ], b: [ 7, -3 ] }
+  friction: 0.95
+  collision:
+    onHit: Bounce
+    bounce: 0.3
+    friction: 0.4
+    radius: 0.04

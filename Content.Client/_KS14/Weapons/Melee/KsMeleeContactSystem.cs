@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._KS14.HitReaction;
+using Content.Shared._KS14.Particles;
 using Robust.Client.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -19,6 +20,11 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
     private static readonly EntProtoId StreakEffect = "KsMeleeImpactStreak";
 
     /// <summary>
+    ///     Thrown on past whatever a wide swing hit, along with the impact.
+    /// </summary>
+    private static readonly ProtoId<KsParticlesPrototype> HeavySparks = "KsMeleeHeavySparks";
+
+    /// <summary>
     ///     How old a hit may be for a swing to be its.
     /// </summary>
     private static readonly TimeSpan MaxAge = TimeSpan.FromSeconds(0.1);
@@ -28,7 +34,8 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
     /// </summary>
     private const float ImpactDistance = 0.2f;
 
-    private const float HeavyImpactScale = 1.4f;
+    private const float LightImpactScale = 0.8f;
+    private const float HeavyImpactScale = 1.9f;
 
     /// <summary>
     ///     Which way the streak is drawn in its texture.
@@ -42,6 +49,7 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
 
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private KsSharedParticlesSystem _particlesSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private SpriteSystem _spriteSystem = default!;
     [Dependency] private EntityQuery<KsMeleeContactComponent> _contactQuery = default!;
@@ -86,11 +94,15 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
     private void SpawnImpact(KsMeleeHit hit, MapCoordinates coordinates, Vector2 blow)
     {
         var direction = blow.LengthSquared() > 0.0001f ? blow.Normalized() : Vector2.Zero;
-        var effectUid = Spawn(hit.Impact == KsMeleeImpact.Blunt ? BurstEffect : StreakEffect, coordinates.Offset(-direction * ImpactDistance));
+        var impactCoordinates = coordinates.Offset(-direction * ImpactDistance);
+        var effectUid = Spawn(hit.Impact == KsMeleeImpact.Blunt ? BurstEffect : StreakEffect, impactCoordinates);
 
         _transformSystem.SetWorldRotationNoLerp(effectUid, GetImpactRotation(hit.Impact, direction.ToAngle()));
-        if (hit.Heavy)
-            _spriteSystem.SetScale(effectUid, new Vector2(HeavyImpactScale));
+        _spriteSystem.SetScale(effectUid, new Vector2(hit.Heavy ? HeavyImpactScale : LightImpactScale));
+
+        // Once: a swing is drawn once, whatever tick it is on.
+        if (hit.Heavy && _particlesSystem.SpawnLocal(HeavySparks, _transformSystem.ToCoordinates(impactCoordinates), once: true) is { } sparksUid)
+            _particlesSystem.AimAlong(sparksUid, direction);
     }
 
     /// <summary>

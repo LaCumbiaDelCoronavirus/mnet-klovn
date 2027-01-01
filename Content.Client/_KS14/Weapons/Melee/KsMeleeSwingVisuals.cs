@@ -24,8 +24,8 @@ public static class KsMeleeSwingVisuals
     /// </summary>
     private const float StrikeSeconds = 0.04f;
 
-    private const float LightHoldSeconds = 0.07f;
-    private const float HeavyHoldSeconds = 0.11f;
+    private const float LightHoldSeconds = 0.05f;
+    private const float HeavyHoldSeconds = 0.14f;
 
     /// <summary>
     ///     The most of the swing's usual length it may stop for, so that a fast weapon's next swing isn't drawn over it.

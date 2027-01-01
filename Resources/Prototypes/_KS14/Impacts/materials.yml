@@ -9,6 +9,7 @@
 - type: ksImpactMaterial
   id: Metal
   debris: KsImpactDebrisSparks
+  energyDebris: KsImpactEnergySparks
   holeMark: KsBulletHole
   scorchMark: KsScorch
   slashMark: KsSlash
@@ -16,6 +17,7 @@
 - type: ksImpactMaterial
   id: Wood
   debris: KsImpactDebrisWood
+  energyDebris: KsImpactEnergySparks
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleWood
@@ -25,6 +27,7 @@
 - type: ksImpactMaterial
   id: Rock
   debris: KsImpactDebrisRock
+  energyDebris: KsImpactEnergySparks
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHole
@@ -34,6 +37,7 @@
 - type: ksImpactMaterial
   id: Glass
   debris: KsImpactDebrisGlass
+  energyDebris: KsImpactEnergySparks
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleGlass
@@ -67,6 +71,7 @@
 - type: ksImpactMaterial
   id: Silicon
   debris: KsImpactDebrisSparks
+  energyDebris: KsImpactEnergySparks
   smoke: null
 
 # A mob's armour soaking most of a ballistic hit (KsImpactSurfaceSystem.ArmorMaterial): chips off the plate and a few
