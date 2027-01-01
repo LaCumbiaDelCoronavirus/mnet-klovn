@@ -37,6 +37,9 @@
                 <CheckBox Name="GunFlashLightsEnabled"
                           Text="{Loc 'ks-ui-options-gun-flash-lights'}"
                           ToolTip="{Loc 'ks-ui-options-gun-flash-lights-tooltip'}"/>
+                <CheckBox Name="ExplosionFlashEnabled"
+                          Text="{Loc 'ks-ui-options-explosion-flash'}"
+                          ToolTip="{Loc 'ks-ui-options-explosion-flash-tooltip'}"/>
                 <!-- KS14: tgstation's throw and resist buttons beside the hotbar -->
                 <CheckBox Name="CombatHudButtonsEnabled"
                           Text="{Loc 'ks-ui-options-combat-hud-buttons'}"/>

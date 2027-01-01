@@ -1,0 +1,123 @@
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
+using Robust.Shared.Utility;
+
+namespace Content.Shared._KS14.Explosion.Visuals;
+
+/// <summary>
+///     How an explosion looks and how hard it shakes the camera, named by <see cref="ExplosionPrototype.KsVisuals"/>.
+///         Only the client reads it, and none of it changes what the explosion does.
+/// </summary>
+[Prototype]
+public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritingPrototype
+{
+    [IdDataField]
+    public string ID { get; private set; } = default!;
+
+    [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<KsExplosionVisualsPrototype>))]
+    public string[]? Parents { get; private set; }
+
+    [NeverPushInheritance]
+    [AbstractDataField]
+    public bool Abstract { get; private set; }
+
+    #region Fire
+
+    /// <summary>
+    ///     The animated fireball each tile gets, played once over the ball's life. Null draws no fire.
+    /// </summary>
+    [DataField]
+    public SpriteSpecifier.Rsi? FireSprite;
+
+    /// <summary>
+    ///     How wide a fireball is before its own variation, in metres, whatever the sprite's resolution.
+    /// </summary>
+    [DataField]
+    public float FireSize = 2f;
+
+    /// <summary>
+    ///     Multiplied into the fireballs. An orange sprite can't be made blue this way: use a grey one.
+    /// </summary>
+    [DataField]
+    public Color FireColor = Color.White;
+
+    /// <summary>
+    ///     Multiplies how long each fireball lives.
+    /// </summary>
+    [DataField]
+    public float FireDuration = 1f;
+
+    #endregion
+
+    #region Light
+
+    /// <summary>
+    ///     The light's colour in the first instant. Null uses the explosion's own <see cref="ExplosionPrototype.LightColor"/>.
+    /// </summary>
+    [DataField]
+    public Color? FlashColor;
+
+    /// <summary>
+    ///     The colour the light dies down to. Null uses the explosion's own <see cref="ExplosionPrototype.LightColor"/>.
+    /// </summary>
+    [DataField]
+    public Color? EmberColor;
+
+    #endregion
+
+    /// <summary>
+    ///     Whether a wave of distorted air runs out from it.
+    /// </summary>
+    [DataField]
+    public bool Shockwave = true;
+
+    /// <summary>
+    ///     Multiplies how hard it shakes the camera.
+    /// </summary>
+    [DataField]
+    public float Shake = 1f;
+
+    /// <summary>
+    ///     The fewest rings of tiles an explosion spreads over to count as each tier. It gets the highest it reaches.
+    /// </summary>
+    [DataField]
+    public Dictionary<KsExplosionTier, int> TierRings = new()
+    {
+        [KsExplosionTier.Tiny] = 1,
+        [KsExplosionTier.Small] = 4,
+        [KsExplosionTier.Normal] = 6,
+        [KsExplosionTier.Large] = 10,
+    };
+
+    /// <summary>
+    ///     The particles each tier throws out. A tier that isn't listed throws none.
+    /// </summary>
+    [DataField]
+    public Dictionary<KsExplosionTier, List<KsExplosionStage>> Tiers = new();
+
+    /// <summary>
+    ///     The tier of an explosion that spreads over <paramref name="rings"/> rings of tiles.
+    /// </summary>
+    public KsExplosionTier GetTier(int rings)
+    {
+        var best = KsExplosionTier.Tiny;
+        foreach (var (tier, minimum) in TierRings)
+        {
+            if (rings >= minimum && tier > best)
+                best = tier;
+        }
+
+        return best;
+    }
+}
+
+/// <summary>
+///     How big an explosion is, for choosing its effects.
+/// </summary>
+public enum KsExplosionTier : byte
+{
+    Tiny,
+    Small,
+    Normal,
+    Large,
+}

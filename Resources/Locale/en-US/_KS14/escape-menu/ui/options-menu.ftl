@@ -16,6 +16,8 @@ ks-ui-options-emissive-bloom = Glow bloom
 ks-ui-options-emissive-bloom-tooltip = Glowing screens, lights and signs spread a soft halo. Turn off if it costs too much performance.
 ks-ui-options-gun-flash-lights = Gunfire lights the room
 ks-ui-options-gun-flash-lights-tooltip = Muzzle flashes and laser beams briefly light their surroundings. Turn off if the flicker bothers you.
+ks-ui-options-explosion-flash = Explosion flashes
+ks-ui-options-explosion-flash-tooltip = Explosions start with a bright flash. Turn off for a softer, dimmer light.
 ks-ui-options-action-layout-persistence = Remember action bar layout and folders
 # Unused for now: the lobby font option is commented out in Ks14Tab.xaml(.cs) and may be re-added, so these stay.
 ks-ui-options-lobby-font = Lobby font

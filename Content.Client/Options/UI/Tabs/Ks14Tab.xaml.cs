@@ -38,6 +38,7 @@ public sealed partial class Ks14Tab : Control
         Control.AddOptionCheckBox(KsCCVars.AmbientOcclusionEntities, AmbientOcclusionEntitiesEnabled);
         Control.AddOptionCheckBox(KsCCVars.EmissiveBloom, EmissiveBloomEnabled);
         Control.AddOptionCheckBox(KsCCVars.GunFlashLights, GunFlashLightsEnabled);
+        Control.AddOptionCheckBox(KsCCVars.ExplosionFlash, ExplosionFlashEnabled);
         Control.AddOptionCheckBox(KsCCVars.CombatHudButtons, CombatHudButtonsEnabled);
         Control.AddOptionCheckBox(KsCCVars.GunAutoSwitchWhenEmpty, GunAutoSwitchEnabled);
         Control.AddOptionCheckBox(KsCCVars.HitFlash, HitFlashEnabled);

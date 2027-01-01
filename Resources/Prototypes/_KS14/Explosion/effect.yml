@@ -1,0 +1,24 @@
+# The client's own entities for an explosion, spawned by KsExplosionEffectSystem. It gives them their components in code:
+#     the server doesn't know those.
+- type: entity
+  id: KsExplosionEffect
+  name: explosion
+  description: A blast, and what is left of it in the air.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    noRot: true
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: KsExplosionLight
+  name: explosion light
+  description: The glare of a blast.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+  - type: Tag
+    tags:
+    - HideContextMenu

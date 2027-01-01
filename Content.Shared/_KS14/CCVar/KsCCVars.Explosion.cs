@@ -1,0 +1,20 @@
+using Robust.Shared.Configuration;
+
+namespace Content.Shared._KS14.CCVar;
+
+public sealed partial class KsCCVars
+{
+    /// <summary>
+    ///     Whether explosions flash: the white-hot core and the spike of light in the first instant. Off, the light eases
+    ///         in, and stays much dimmer.
+    /// </summary>
+    public static readonly CVarDef<bool> ExplosionFlash =
+        CVarDef.Create("klovn.explosion.flash", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    ///     Whether an explosion's particles spawn only near what was drawn last frame. Off, they spawn everywhere: for a
+    ///         headless client, which draws nothing.
+    /// </summary>
+    public static readonly CVarDef<bool> ExplosionParticleCull =
+        CVarDef.Create("klovn.explosion.particle_cull", true, CVar.CLIENTONLY);
+}
