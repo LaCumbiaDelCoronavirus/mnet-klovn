@@ -64,6 +64,21 @@ public sealed class KsTracerTest : GameTest
     }
 
     [Test]
+    public async Task AStreakFadesAwayFromAProjectileStuckInSomething()
+    {
+        var gridUid = await CreateGrid();
+        var projectileUid = await Launch(gridUid);
+        await MoveTo(projectileUid, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+        await Pair.RunTicksSync(1);
+
+        // As an embed does: it stays, in what it hit
+        await Client.WaitPost(() => CEntMan.EnsureComponent<EmbeddableProjectileComponent>(projectileUid).EmbeddedIntoUid = gridUid);
+        await Pair.RunTicksSync(Client.Timing.TickRate);
+
+        await Client.WaitAssertion(() => Assert.That(Streaks(), Is.Empty, "a stuck projectile should keep no streak"));
+    }
+
+    [Test]
     public async Task AHiddenProjectileHasNone()
     {
         var gridUid = await CreateGrid();

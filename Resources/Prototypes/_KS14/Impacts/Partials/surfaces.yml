@@ -8,6 +8,13 @@
   - type: KsImpactSurface
     material: Metal
 
+# A wall to anyone looking at it: shot or marked any other way, it would give itself away.
+- type: !PartialOnly entity
+  id: BaseSecretDoor
+  components:
+  - type: KsImpactSurface
+    material: Metal
+
 - type: !PartialOnly entity
   id: Girder
   components:
