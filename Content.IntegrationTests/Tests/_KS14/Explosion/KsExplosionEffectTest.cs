@@ -110,7 +110,7 @@ public sealed class KsExplosionEffectTest : GameTest
         public readonly Dictionary<ProtoId<KsParticlesPrototype>, float> Amounts = new();
         public readonly List<float> LightEnergies = [];
         public int Effects;
-        public bool EffectWithoutSource;
+        public int TicksWithoutSource;
         public bool FireWithFrames;
         public int Left;
     }
@@ -166,7 +166,7 @@ public sealed class KsExplosionEffectTest : GameTest
         {
             observations.Left++;
             observations.Effects += seen.Add(uid) ? 1 : 0;
-            observations.EffectWithoutSource |= !sourceLeft;
+            observations.TicksWithoutSource += sourceLeft ? 0 : 1;
             observations.FireWithFrames |= CEntMan.TryGetComponent<KsExplosionFireComponent>(uid, out var fireComponent) &&
                                            fireComponent.Frames.Length > 1 &&
                                            fireComponent.Groups.Any(group => group.Fireballs.Length > 0);
@@ -203,7 +203,10 @@ public sealed class KsExplosionEffectTest : GameTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(observations.Effects, Is.EqualTo(1), "One explosion, one effect.");
-            Assert.That(observations.EffectWithoutSource, Is.True, "The effect ended with the server's visuals entity.");
+            // Its particles live a second, far longer than the visuals entity does. A tick or two may pass while it
+            // waits to be deleted, so one tick without a source proves nothing.
+            Assert.That(observations.TicksWithoutSource, Is.GreaterThan(Server.ResolveDependency<IGameTiming>().TickRate / 2),
+                "The effect ended with the server's visuals entity.");
             Assert.That(observations.FireWithFrames, Is.True, "No fire was laid out on the tiles.");
             Assert.That(observations.LightEnergies, Is.Not.Empty, "There was no light.");
             Assert.That(observations.Left, Is.Zero, "The effect, its light or its particles never went away.");
