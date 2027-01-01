@@ -8,6 +8,7 @@ using Content.Client._KS14.Explosion.Effects;
 using Content.Client._KS14.Explosion.Shockwave;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Shared._KS14.Explosion.Shockwave;
 using Content.Shared._KS14.Explosion.Visuals;
 using Content.Shared.CCVar;
 using Content.Shared.Explosion;
@@ -22,7 +23,7 @@ using Robust.UnitTesting.Pool;
 namespace Content.IntegrationTests.Tests._KS14.Explosion;
 
 /// <summary>
-///     The wave of distorted air an explosion sends out: how it runs its course, and how many there can be.
+///     The shockwave an explosion sends out: how it runs its course, and how many there can be.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(KsShockwaveSystem))]
@@ -134,17 +135,29 @@ public sealed class KsShockwaveTest : GameTest
         });
     }
 
-    [Test]
-    public async Task NoWaveUnderReducedMotion()
+    /// <summary>
+    ///     Less motion leaves out the bent view, and nothing else.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task OnlyTheDistortionGoesUnderReducedMotion(bool reducedMotion)
     {
-        await OverrideCVar(Side.Client, CCVars.ReducedMotion, true);
+        await OverrideCVar(Side.Client, CCVars.ReducedMotion, reducedMotion);
         var testMap = await Pair.CreateTestMap();
         await Pair.RunTicksSync(5);
 
         await Client.WaitAssertion(() =>
         {
             Explode(testMap.MapId, 0);
-            Assert.That(GetWavePositions(), Is.Empty);
+            CEntMan.System<KsExplosionEffectSystem>().FrameUpdate(0.01f);
+
+            var query = CEntMan.AllEntityQueryEnumerator<KsShockwaveComponent>();
+            Assert.That(query.MoveNext(out var component), Is.True);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(component!.Distorts, Is.EqualTo(!reducedMotion));
+                Assert.That(component.Reach?.OpenDistance, Is.GreaterThanOrEqualTo(component.Curve.Reach), "It never measured where walls stop it.");
+            }
         });
     }
 }

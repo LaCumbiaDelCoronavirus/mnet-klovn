@@ -1,4 +1,4 @@
-// A ring of bent air, drawn on a square centred on the blast. All lengths are in world metres.
+// A ring of bent air, drawn on what it reaches of a square centred on the blast, which UV2 goes across. All lengths are in world metres.
 
 light_mode unshaded;
 

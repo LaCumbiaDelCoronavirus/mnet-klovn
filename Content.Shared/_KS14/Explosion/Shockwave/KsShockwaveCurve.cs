@@ -1,4 +1,4 @@
-namespace Content.Client._KS14.Explosion.Shockwave;
+namespace Content.Shared._KS14.Explosion.Shockwave;
 
 /// <summary>
 ///     How far out a shockwave is and how hard it bends the view over time, in metres: it runs out at a steady speed and

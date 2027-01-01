@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._KS14.Explosion.Effects;
 using Content.Client._KS14.Graphics;
 using Content.Client._KS14.Portal;
+using Content.Shared._KS14.Explosion.Shockwave;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using DependencyAttribute = Robust.Shared.IoC.DependencyAttribute;
@@ -9,8 +10,8 @@ using DependencyAttribute = Robust.Shared.IoC.DependencyAttribute;
 namespace Content.Client._KS14.Explosion.Shockwave;
 
 /// <summary>
-///     Draws every explosion's wave of distorted air (<see cref="KsShockwaveComponent"/>). Each covers only its own ring,
-///         so that several can be seen at once.
+///     Draws every explosion's wave of distorted air (<see cref="KsShockwaveComponent"/>). Each covers only its own ring, up
+///         to the walls that stop it, so that several can be seen at once.
 /// </summary>
 /// <param name="shaders">
 ///     One for each wave there can be at once: parameters are read when the draws are flushed, so waves sharing a shader
@@ -20,6 +21,7 @@ public sealed partial class KsShockwaveOverlay(ShaderInstance[] shaders) : Overl
 {
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private KsShockwaveSystem _shockwaveSystem = default!;
     [Dependency] private EntityQuery<KsExplosionEffectComponent> _effectQuery = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -32,8 +34,19 @@ public sealed partial class KsShockwaveOverlay(ShaderInstance[] shaders) : Overl
     /// </summary>
     private readonly List<VisibleWave> _visible = [];
 
-    /// <param name="Extent">Half the width of <paramref name="Quad"/>: how far out the wave's outer edge is.</param>
-    private readonly record struct VisibleWave(Box2 Quad, float Extent, float Thickness, KsShockwaveCurve.Sample Sample);
+    /// <summary>
+    ///     A fan: the centre, then the end of every ray, and the first of those again.
+    /// </summary>
+    private readonly DrawVertexUV2DColor[] _vertices = new DrawVertexUV2DColor[KsShockwaveReach.RayCount + 2];
+
+    /// <param name="Extent">How far out the wave's outer edge is.</param>
+    private readonly record struct VisibleWave(
+        Vector2 Center,
+        Angle Rotation,
+        KsShockwaveReach Reach,
+        float Extent,
+        float Thickness,
+        KsShockwaveCurve.Sample Sample);
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
@@ -46,14 +59,14 @@ public sealed partial class KsShockwaveOverlay(ShaderInstance[] shaders) : Overl
         var enumerator = _entityManager.KsEntitiesOnMap<KsShockwaveComponent>(args.MapId);
         while (_visible.Count < _shaders.Length && enumerator.MoveNext(out var uid, out var component, out var transformComponent))
         {
-            if (!_effectQuery.TryComp(uid, out var effectComponent))
+            if (!component.Distorts || component.Reach is not { } reach || !_effectQuery.TryComp(uid, out var effectComponent))
                 continue;
 
             var sample = component.Curve.Evaluate(effectComponent.Age);
             var extent = sample.Radius + component.Curve.Thickness / 2f;
-            var quad = Box2.CenteredAround(_transformSystem.GetWorldPosition(transformComponent), new Vector2(extent * 2f, extent * 2f));
-            if (sample.Shift > 0f && args.WorldAABB.Intersects(quad))
-                _visible.Add(new VisibleWave(quad, extent, component.Curve.Thickness, sample));
+            var center = _transformSystem.GetWorldPosition(transformComponent);
+            if (sample.Shift > 0f && args.WorldAABB.Intersects(Box2.CenteredAround(center, new Vector2(extent * 2f, extent * 2f))))
+                _visible.Add(new VisibleWave(center, _shockwaveSystem.GetRotation(uid), reach, extent, component.Curve.Thickness, sample));
         }
 
         return _visible.Count > 0;
@@ -84,10 +97,31 @@ public sealed partial class KsShockwaveOverlay(ShaderInstance[] shaders) : Overl
             shader.SetParameter("shift", wave.Sample.Shift);
 
             worldHandle.UseShader(shader);
-            worldHandle.DrawRect(wave.Quad, Color.White);
+            SetVertices(wave);
+            worldHandle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, Texture.White, _vertices);
         }
 
         worldHandle.UseShader(null);
+    }
+
+    private void SetVertices(in VisibleWave wave)
+    {
+        _vertices[0] = MakeVertex(wave, Vector2.Zero);
+        for (var i = 0; i < KsShockwaveReach.RayCount; i++)
+        {
+            var direction = (wave.Rotation + KsShockwaveReach.GetRayAngle(i)).ToVec();
+            _vertices[i + 1] = MakeVertex(wave, direction * MathF.Min(wave.Reach[i].Distance, wave.Extent));
+        }
+
+        _vertices[^1] = _vertices[1];
+    }
+
+    /// <remarks>
+    ///     UV2 is what it would be on a square around the whole wave, which is how the shader knows where it is.
+    /// </remarks>
+    private static DrawVertexUV2DColor MakeVertex(in VisibleWave wave, Vector2 offset)
+    {
+        return new DrawVertexUV2DColor(wave.Center + offset, Color.White) { UV2 = offset / (2f * wave.Extent) + new Vector2(0.5f) };
     }
 
     protected override void DisposeBehavior()

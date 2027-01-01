@@ -1,11 +1,9 @@
 using System.Numerics;
 using Content.Shared._KS14.Particles;
-using Content.Shared.Physics;
+using Content.Shared._KS14.WallShapes;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
-using Robust.Shared.Physics.Components;
 using DependencyAttribute = Robust.Shared.IoC.DependencyAttribute;
 
 namespace Content.Client._KS14.Particles;
@@ -20,16 +18,7 @@ namespace Content.Client._KS14.Particles;
 public sealed partial class KsParticlesSystem
 {
     [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
-    [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
-
-    /// <summary>
-    ///     The fixture layers a particle stops at: what a flying thing cannot pass (<see cref="CollisionGroup.FlyingMobMask"/>).
-    ///         Walls and windows are <see cref="CollisionGroup.Impassable"/>, closed airlocks, windoors and firelocks
-    ///         <see cref="CollisionGroup.HighImpassable"/>. Tables, machines, crates and mobs are low or have neither,
-    ///         and particles fly over them.
-    /// </summary>
-    public const int ParticleCollisionMask = (int)(CollisionGroup.Impassable | CollisionGroup.HighImpassable);
+    [Dependency] private KsWallShapeSystem _wallShapeSystem = default!;
 
     /// <summary>
     ///     Seconds of simulation between gathers of the walls about an emitter, so a door that opens or closes is
@@ -64,6 +53,8 @@ public sealed partial class KsParticlesSystem
     public const float MaxCollisionRegionSize = 32f;
 
     private List<Entity<MapGridComponent>> _collisionGrids = new();
+
+    private readonly List<KsWallShape> _wallShapes = [];
 
     /// <summary>
     ///     Below this, a corner's bevel is all but one of its edges and is left out, as is a degenerate edge.
@@ -196,8 +187,8 @@ public sealed partial class KsParticlesSystem
     }
 
     /// <summary>
-    ///     Gathers the walls in <paramref name="region"/>: on every grid it touches, the hard fixtures on
-    ///         <see cref="ParticleCollisionMask"/> of static bodies anchored there, as their shapes in the grid's frame.
+    ///     Gathers the walls in <paramref name="region"/>: on every grid it touches, what
+    ///         <see cref="KsWallShapeSystem"/> finds there, as shapes in the grid's frame.
     /// </summary>
     private void RefreshColliders(KsParticleCollisionCache cache, MapId mapId, Box2 region, float radius)
     {
@@ -221,29 +212,10 @@ public sealed partial class KsParticlesSystem
                 continue;
 
             var colliderStart = cache.ColliderCount;
-            var anchored = _mapSystem.GetLocalAnchoredEntities(gridUid, gridComponent, worldToLocal.TransformBox(region));
-            while (anchored.MoveNext())
-            {
-                var anchoredUid = anchored.Current;
-
-                // Cheapest first: most anchored things are pipes, cables and floor clutter with no body that counts.
-                if (!_physicsQuery.TryComp(anchoredUid, out var physicsComponent) ||
-                    !physicsComponent.CanCollide ||
-                    physicsComponent.BodyType != BodyType.Static ||
-                    !_fixturesQuery.TryComp(anchoredUid, out var fixturesComponent))
-                    continue;
-
-                // Anchored, so its parent is the grid: its local transform is its place in the grid's frame.
-                var anchoredTransformComponent = Transform(anchoredUid);
-                var shapeTransform = new Robust.Shared.Physics.Transform(anchoredTransformComponent.LocalPosition, anchoredTransformComponent.LocalRotation);
-                foreach (var fixture in fixturesComponent.Fixtures.Values)
-                {
-                    if (!fixture.Hard || (fixture.CollisionLayer & ParticleCollisionMask) == 0)
-                        continue;
-
-                    AddCollider(cache, fixture.Shape, shapeTransform, radius);
-                }
-            }
+            _wallShapes.Clear();
+            _wallShapeSystem.AddWallShapes((gridUid, gridComponent), worldToLocal.TransformBox(region), _wallShapes);
+            foreach (var wallShape in _wallShapes)
+                AddCollider(cache, wallShape, radius);
 
             if (cache.ColliderCount == colliderStart)
                 continue;
@@ -263,16 +235,14 @@ public sealed partial class KsParticlesSystem
     }
 
     /// <summary>
-    ///     One fixture's shape, in the grid's frame, grown by <paramref name="radius"/>. Its own vertices, not its
-    ///         bounding box: a diagonal wall is its triangle, and the physics polygon skin is left out, so particles
-    ///         meet the faces drawn, not a centimetre short of them. A shape that is neither a polygon nor a circle
-    ///         (an edge or chain, not used for walls) falls back to its bounding box.
+    ///     One fixture's shape, in the grid's frame, grown by <paramref name="radius"/>. Its own corners, so particles meet the
+    ///         faces drawn, not a centimetre short of them.
     /// </summary>
-    private static void AddCollider(KsParticleCollisionCache cache, IPhysShape shape, in Robust.Shared.Physics.Transform shapeTransform, float radius)
+    private static void AddCollider(KsParticleCollisionCache cache, KsWallShape wallShape, float radius)
     {
-        if (shape is PhysShapeCircle circleShape)
+        if (wallShape.Shape is PhysShapeCircle circleShape)
         {
-            var center = Robust.Shared.Physics.Transform.Mul(shapeTransform, circleShape.Position);
+            var center = Robust.Shared.Physics.Transform.Mul(wallShape.GridTransform, circleShape.Position);
             var circleRadius = circleShape.Radius + radius;
             AddColliderEntry(cache, new KsParticleCollider
             {
@@ -283,39 +253,8 @@ public sealed partial class KsParticlesSystem
             return;
         }
 
-        var corners = cache.Corners;
-        int count;
-        switch (shape)
-        {
-            case PolygonShape polygonShape when polygonShape.VertexCount >= 3:
-                count = polygonShape.VertexCount;
-                if (corners.Length < count)
-                    cache.Corners = corners = new Vector2[Math.Max(count, corners.Length * 2)];
-
-                for (var i = 0; i < count; i++)
-                    corners[i] = Robust.Shared.Physics.Transform.Mul(shapeTransform, polygonShape.Vertices[i]);
-                break;
-
-            case PhysShapeAabb aabbShape:
-                count = 4;
-                var bounds = aabbShape.LocalBounds;
-                corners[0] = Robust.Shared.Physics.Transform.Mul(shapeTransform, bounds.BottomLeft);
-                corners[1] = Robust.Shared.Physics.Transform.Mul(shapeTransform, bounds.BottomRight);
-                corners[2] = Robust.Shared.Physics.Transform.Mul(shapeTransform, bounds.TopRight);
-                corners[3] = Robust.Shared.Physics.Transform.Mul(shapeTransform, bounds.TopLeft);
-                break;
-
-            default:
-                count = 4;
-                var box = shape.ComputeAABB(shapeTransform, 0);
-                corners[0] = box.BottomLeft;
-                corners[1] = box.BottomRight;
-                corners[2] = box.TopRight;
-                corners[3] = box.TopLeft;
-                break;
-        }
-
-        AddPolygon(cache, corners, count, radius);
+        var count = wallShape.GetCorners(ref cache.Corners);
+        AddPolygon(cache, cache.Corners, count, radius);
     }
 
     /// <summary>
