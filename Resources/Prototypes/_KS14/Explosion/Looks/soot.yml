@@ -13,21 +13,24 @@
       scalePerRadius: 0.8
       flash: true
     - particles: KsExplosionSootColumn
+      material: Smoke
       delay: 0.15
       scalePerRadius: 1
       maxCrowd: 3
     - particles: KsExplosionSootSpikes
+      material: Smoke
       # Not before the flash is over, which would shine through it.
       delay: 0.08
       scalePerRadius: 1
     - particles: KsExplosionSootCloud
+      material: Smoke
       delay: 0.08
       scalePerRadius: 1
     - particles: KsExplosionShrapnel
       amount: 0.6
     - particles: KsExplosionChips
       delay: 0.03
-      floorTint: true
+      material: Debris
 
 - type: ksExplosionVisuals
   parent: KsExplosionSoot

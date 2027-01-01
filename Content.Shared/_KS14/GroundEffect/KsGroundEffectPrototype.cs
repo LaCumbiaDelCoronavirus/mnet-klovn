@@ -1,3 +1,4 @@
+using Content.Shared._KS14.Explosion.Visuals;
 using Content.Shared._KS14.Particles;
 using Robust.Shared.Prototypes;
 
@@ -59,4 +60,10 @@ public sealed partial class KsGroundEffectPrototype : IPrototype
     /// </summary>
     [DataField]
     public bool IgnoreEmitterMinSpeed;
+
+    /// <summary>
+    ///     What an explosion throws up from the same ground, unless the tile names its own. Null is a built floor.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsExplosionSurfacePrototype>? ExplosionSurface;
 }

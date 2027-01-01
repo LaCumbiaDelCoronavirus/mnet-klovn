@@ -1,0 +1,28 @@
+# What an explosion throws up from a tile (KsExplosionSurface prototypes, _KS14/Explosion/Surfaces/). Natural ground has
+#   its surface from its ksGroundEffect (ground_effects.yml); a tile with neither is an ordinary built floor.
+
+# Wood
+- type: !PartialOnly tile
+  id: FloorWood
+  ksExplosionSurface: KsExplosionSurfaceWood
+
+- type: !PartialOnly tile
+  id: FloorWoodTile
+  ksExplosionSurface: KsExplosionSurfaceWood
+
+- type: !PartialOnly tile
+  id: FloorBrokenWood
+  ksExplosionSurface: KsExplosionSurfaceWood
+
+- type: !PartialOnly tile
+  id: FloorWoodLarge
+  ksExplosionSurface: KsExplosionSurfaceWood
+
+# Carpet. The coloured ones are entities: _KS14/Entities/Structures/Partials/carpets.yml
+- type: !PartialOnly tile
+  id: FloorCarpetClown
+  ksExplosionSurface: KsExplosionSurfaceCarpetRed
+
+- type: !PartialOnly tile
+  id: FloorCarpetOffice
+  ksExplosionSurface: KsExplosionSurfaceCarpetGrey

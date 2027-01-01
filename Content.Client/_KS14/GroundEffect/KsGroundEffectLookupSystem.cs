@@ -90,6 +90,21 @@ public sealed partial class KsGroundEffectLookupSystem : EntitySystem
     /// </remarks>
     public short ResolveEffect(Entity<MapGridComponent> gridEntity, Vector2i tile, out Color tint)
     {
+        var anchoredEffect = ResolveAnchoredEffect(gridEntity, tile, out tint);
+        if (anchoredEffect >= 0)
+            return anchoredEffect;
+
+        if (!_mapSystem.TryGetTile(gridEntity.Comp, tile, out var tileData) || tileData.TypeId >= _effectByTileId.Length)
+            return -1;
+
+        return _effectByTileId[tileData.TypeId];
+    }
+
+    /// <summary>
+    ///     The effect index of the water or puddle on a tile, whatever the tile itself has, or -1 if it is dry.
+    /// </summary>
+    public short ResolveAnchoredEffect(Entity<MapGridComponent> gridEntity, Vector2i tile, out Color tint)
+    {
         EnsureTables();
         tint = Color.White;
 
@@ -109,19 +124,14 @@ public sealed partial class KsGroundEffectLookupSystem : EntitySystem
                 puddleUid = anchoredUid.Value;
         }
 
-        if (puddleUid.IsValid())
-        {
-            if (_appearanceQuery.TryComp(puddleUid, out var appearanceComponent) &&
-                _appearanceSystem.TryGetData<Color>(puddleUid, SolutionColorKey, out var color, appearanceComponent))
-                tint = color.WithAlpha(1f);
-
-            return _puddleEffect;
-        }
-
-        if (!_mapSystem.TryGetTile(gridEntity.Comp, tile, out var tileData) || tileData.TypeId >= _effectByTileId.Length)
+        if (!puddleUid.IsValid())
             return -1;
 
-        return _effectByTileId[tileData.TypeId];
+        if (_appearanceQuery.TryComp(puddleUid, out var appearanceComponent) &&
+            _appearanceSystem.TryGetData<Color>(puddleUid, SolutionColorKey, out var color, appearanceComponent))
+            tint = color.WithAlpha(1f);
+
+        return _puddleEffect;
     }
 
     /// <summary>

@@ -3,8 +3,6 @@ using Content.Client._KS14.GroundEffect;
 using Content.Client._KS14.Particles;
 using Content.Shared._KS14.CCVar;
 using Content.Shared._KS14.Explosion.Visuals;
-using Content.Shared._KS14.GroundEffect;
-using Content.Shared.Maps;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -18,20 +16,9 @@ namespace Content.Client._KS14.Explosion.Effects;
 public sealed partial class KsExplosionStageSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _configurationManager = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
-    [Dependency] private TurfSystem _turfSystem = default!;
+    [Dependency] private KsExplosionGroundSystem _groundSystem = default!;
     [Dependency] private KsParticlesSystem _particlesSystem = default!;
-
-    private static readonly ProtoId<KsGroundEffectPrototype> SnowGroundEffect = "KsGroundEffectSnow";
-
-    /// <summary>
-    ///     What a built floor, a planet's ground and snow look like when blown into the air.
-    /// </summary>
-    private static readonly Color FloorTint = Color.FromHex("#8D8A85");
-
-    private static readonly Color GroundTint = Color.FromHex("#BA9F6D");
-    private static readonly Color SnowTint = Color.White;
 
     /// <summary>
     ///     How quickly particles thin out with each explosion around, and the least of them that is left.
@@ -63,38 +50,41 @@ public sealed partial class KsExplosionStageSystem : EntitySystem
 
     public void Start(Entity<KsExplosionEffectComponent> effect)
     {
+        var visuals = effect.Comp.Visuals;
+
         // Looked up now: by the time the debris flies, the blast may have taken the floor away.
-        ReadGround(effect);
+        var ground = _groundSystem.Read(effect.Owner);
+        effect.Comp.OnGround = ground.Exists;
 
-        foreach (var stage in effect.Comp.Visuals.GetStages(effect.Comp.Tier))
+        foreach (var stage in visuals.GetStages(effect.Comp.Tier))
+            Add(effect.Comp, stage, ground, Color.White);
+
+        foreach (var layer in ground.Layers)
         {
-            if (!ShouldPlay(stage, effect.Comp))
-                continue;
-
-            effect.Comp.PendingStages.Add(stage);
-            effect.Comp.LastUntil((float)stage.Delay.TotalSeconds);
+            foreach (var stage in layer.Surface.Throws)
+                Add(effect.Comp, stage with { Amount = stage.Amount * visuals.GroundThrow }, ground, layer.Surface.ThrowTint * layer.Tint);
         }
     }
 
-    private bool ShouldPlay(KsExplosionStage stage, KsExplosionEffectComponent effect)
+    /// <summary>
+    ///     Has a stage play when it is due, as <paramref name="ground"/> changes it, if it plays there at all.
+    /// </summary>
+    private void Add(KsExplosionEffectComponent effect, KsExplosionStage stage, KsExplosionGround ground, Color tint)
     {
-        return (_flash || !stage.Flash) &&
-               (effect.OnGround ? !stage.OffGroundOnly : !stage.OnGroundOnly) &&
-               (stage.MaxCrowd is not { } maxCrowd || effect.Crowd <= maxCrowd);
-    }
-
-    private void ReadGround(Entity<KsExplosionEffectComponent> effect)
-    {
-        if (!_mapSystem.TryFindGridAt(_transformSystem.GetMapCoordinates(effect.Owner), out _, out _) ||
-            !_turfSystem.TryGetTileRef(Transform(effect.Owner).Coordinates, out var tile) ||
-            _turfSystem.IsSpace(tile.Value))
+        var (materialTint, materialAmount) = ground.GetMaterial(stage.Material);
+        stage = stage with { Amount = stage.Amount * materialAmount };
+        if (stage.Amount <= 0f || !ShouldPlay(stage, effect, ground.Exists))
             return;
 
-        effect.Comp.OnGround = true;
-        if (_turfSystem.GetContentTileDefinition(tile.Value).KsGroundEffect is not { } groundEffect)
-            effect.Comp.FloorTint = FloorTint;
-        else
-            effect.Comp.FloorTint = groundEffect == SnowGroundEffect ? SnowTint : GroundTint;
+        effect.PendingStages.Add((stage, tint * materialTint));
+        effect.LastUntil((float)stage.Delay.TotalSeconds);
+    }
+
+    private bool ShouldPlay(KsExplosionStage stage, KsExplosionEffectComponent effect, bool onGround)
+    {
+        return (_flash || !stage.Flash) &&
+               (onGround ? !stage.OffGroundOnly : !stage.OnGroundOnly) &&
+               (stage.MaxCrowd is not { } maxCrowd || effect.Crowd <= maxCrowd);
     }
 
     /// <summary>
@@ -105,16 +95,16 @@ public sealed partial class KsExplosionStageSystem : EntitySystem
         var pendingStages = effect.Comp.PendingStages;
         for (var i = pendingStages.Count - 1; i >= 0; i--)
         {
-            var stage = pendingStages[i];
+            var (stage, tint) = pendingStages[i];
             if (stage.Delay.TotalSeconds > effect.Comp.Age)
                 continue;
 
             pendingStages.RemoveAt(i);
-            Play(effect, stage);
+            Play(effect, stage, tint);
         }
     }
 
-    private void Play(Entity<KsExplosionEffectComponent> effect, KsExplosionStage stage)
+    private void Play(Entity<KsExplosionEffectComponent> effect, KsExplosionStage stage, Color tint)
     {
         if (!_particlesSystem.Enabled || !IsInView(effect))
             return;
@@ -129,8 +119,7 @@ public sealed partial class KsExplosionStageSystem : EntitySystem
             _particlesSystem.SetSpeed(emitterUid, speedPerRadius * effect.Comp.Radius);
         if (stage.ScalePerRadius is { } scalePerRadius)
             _particlesSystem.SetScale(emitterUid, scalePerRadius * effect.Comp.Radius);
-        if (stage.FloorTint)
-            _particlesSystem.SetColor(emitterUid, effect.Comp.FloorTint);
+        _particlesSystem.SetColor(emitterUid, tint);
 
         if (ProtoMan.Index(stage.Particles).OneShotLifetime is { } lifetime)
             effect.Comp.LastUntil(effect.Comp.Age + (float)lifetime.TotalSeconds);

@@ -76,16 +76,10 @@ public sealed partial class KsExplosionEffectComponent : Component
     public bool OnGround;
 
     /// <summary>
-    ///     The colour of what gets blown out of that floor.
+    ///     The stages that haven't played yet, in no order, and the colour each has from the ground.
     /// </summary>
     [ViewVariables]
-    public Color FloorTint = Color.White;
-
-    /// <summary>
-    ///     The stages that haven't played yet, in no order.
-    /// </summary>
-    [ViewVariables]
-    public List<KsExplosionStage> PendingStages = [];
+    public List<(KsExplosionStage Stage, Color Tint)> PendingStages = [];
 
     /// <summary>
     ///     The sounds that haven't played yet, in no order, and the <see cref="Age"/> each is due at.

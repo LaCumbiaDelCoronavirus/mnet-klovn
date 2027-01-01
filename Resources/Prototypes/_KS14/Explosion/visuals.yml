@@ -30,9 +30,11 @@
     - particles: KsExplosionShrapnel
       amount: 0.38
     - particles: KsExplosionSmokeWave
+      material: Dust
       amount: 0.25
       speedPerRadius: 1
     - particles: KsExplosionSmoke
+      material: Smoke
       amount: 0.27
       delay: 0.25
     Small:
@@ -46,20 +48,22 @@
     - particles: KsExplosionShrapnel
       amount: 0.75
     - particles: KsExplosionSmokeWave
+      material: Dust
       amount: 0.56
       speedPerRadius: 1
     - particles: KsExplosionSmoke
+      material: Smoke
       amount: 0.55
       delay: 0.25
     - particles: KsExplosionDebris
       amount: 0.45
       delay: 0.05
-      floorTint: true
+      material: Debris
     - particles: KsExplosionPlume
+      material: Dust
       amount: 0.5
       delay: 0.05
       onGroundOnly: true
-      floorTint: true
       maxCrowd: 3
     - particles: KsExplosionEmbers
       amount: 0.44
@@ -73,20 +77,23 @@
       maxCrowd: null
     - particles: KsExplosionShrapnel
     - particles: KsExplosionSmokeWave
+      material: Dust
       speedPerRadius: 1
     - particles: KsExplosionSmoke
+      material: Smoke
       delay: 0.25
     - particles: KsExplosionDebris
       delay: 0.05
-      floorTint: true
+      material: Debris
     - particles: KsExplosionPlume
+      material: Dust
       delay: 0.05
       onGroundOnly: true
-      floorTint: true
       maxCrowd: 3
     - particles: KsExplosionEmbers
       delay: 0.1
     - particles: KsExplosionSmoulder
+      material: Smoke
       delay: 0.4
       onGroundOnly: true
       maxCrowd: 3
@@ -101,24 +108,27 @@
     - particles: KsExplosionShrapnel
       amount: 1.25
     - particles: KsExplosionSmokeWave
+      material: Dust
       amount: 1.41
       speedPerRadius: 1
     - particles: KsExplosionSmokeLarge
+      material: Smoke
       delay: 0.25
     - particles: KsExplosionDebris
       amount: 1.59
       delay: 0.05
-      floorTint: true
+      material: Debris
     - particles: KsExplosionPlume
+      material: Dust
       amount: 1.75
       delay: 0.05
       onGroundOnly: true
-      floorTint: true
       maxCrowd: 3
     - particles: KsExplosionEmbers
       amount: 1.67
       delay: 0.1
     - particles: KsExplosionSmoulderLarge
+      material: Smoke
       delay: 0.4
       onGroundOnly: true
       maxCrowd: 3
@@ -126,6 +136,7 @@
 # Only the air moves: sorium's blast is a push, with no fire or light in it.
 - type: ksExplosionVisuals
   id: KsExplosionSorium
+  groundThrow: 0
   scorchTag: null
 
 # A charge that eats walls: over quickly, and more of it is wall.
@@ -145,6 +156,7 @@
 - type: ksExplosionVisuals
   parent: KsExplosionFire
   id: KsExplosionIncendiary
+  groundThrow: 0.4
   fireDuration: 1.5
   debrisSound: null
   stageChanges:
@@ -191,6 +203,7 @@
 - type: ksExplosionVisuals
   parent: KsExplosionFire
   id: KsExplosionCryo
+  groundThrow: 0
   scorchTag: null
   fireSprite:
     sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
@@ -215,7 +228,7 @@
     KsExplosionDebris:
       particles: KsExplosionDebrisSnow
       amount: 1.5
-      noFloorTint: true
+      material: None
     KsExplosionPlume:
       amount: 0
     KsExplosionEmbers:

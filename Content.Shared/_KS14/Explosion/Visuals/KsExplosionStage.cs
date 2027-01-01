@@ -52,10 +52,10 @@ public sealed partial record KsExplosionStage
     public bool OffGroundOnly;
 
     /// <summary>
-    ///     Colours the particles like the floor under the explosion's centre: what was blown out of it.
+    ///     What the particles are, for the ground under the explosion's centre to change.
     /// </summary>
     [DataField]
-    public bool FloorTint;
+    public KsExplosionMaterial Material;
 
     /// <summary>
     ///     Part of the flash: left out for a player who turned flashes off.
@@ -78,7 +78,7 @@ public sealed partial record KsExplosionStage
         {
             Particles = change.Particles ?? Particles,
             Amount = Amount * change.Amount,
-            FloorTint = FloorTint && !change.NoFloorTint,
+            Material = change.Material ?? Material,
         };
     }
 }

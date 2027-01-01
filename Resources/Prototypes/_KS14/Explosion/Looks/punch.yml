@@ -16,19 +16,22 @@
       scalePerRadius: 1
       maxCrowd: null
     - particles: KsExplosionPunchRing
+      material: Dust
       scalePerRadius: 1
     - particles: KsExplosionPunchSmoke
+      material: Smoke
       delay: 0.1
       scalePerRadius: 1
     - particles: KsExplosionPunchHeart
       delay: 0.1
       scalePerRadius: 1
     - particles: KsExplosionPunchHaze
+      material: Smoke
       delay: 0.15
       scalePerRadius: 1
     - particles: KsExplosionChips
       delay: 0.03
-      floorTint: true
+      material: Debris
     - particles: KsExplosionEmbers
       amount: 0.5
       delay: 0.15

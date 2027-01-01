@@ -23,8 +23,8 @@ public sealed partial class KsExplosionStageChange
     public float Amount = 1f;
 
     /// <summary>
-    ///     Stops the particles from taking the floor's colour: what flies is not the floor.
+    ///     What the particles are instead, such as None where what flies is not the floor. Null keeps it.
     /// </summary>
     [DataField]
-    public bool NoFloorTint;
+    public KsExplosionMaterial? Material;
 }

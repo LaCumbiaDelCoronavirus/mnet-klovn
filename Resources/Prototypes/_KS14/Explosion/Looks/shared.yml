@@ -1,9 +1,11 @@
 # Layers that several looks share. Sizes and speeds marked "per metre" are for a stage with `scalePerRadius: 1`: one is the
 #   blast's radius, so that the same cloud fits every size of blast. That is also why the looks list one tier: the bigger
 #   ones take it from there.
+# What is `material: Dust` or `Debris` gets the ground's tint (Surfaces/surfaces.yml), which can only darken it: the sprites
+#   and colours are as pale as on a built floor.
 # Smoke above mobs thins within a second or two, as a blast must not become cover. Smoke that lasts goes under them.
 
-# Chips of the floor flung out flat, in every direction. Tinted by the component with the colour of the floor.
+# Chips of the floor flung out flat, in every direction. Tinted by the ground (Surfaces/surfaces.yml).
 - type: ksParticles
   id: KsExplosionChips
   size: 12, 12
@@ -16,7 +18,10 @@
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
-      state: rock
+      state: snow
+  gradient:
+    colors: [ "#FFFFFF", "#8C8C8C" ]
+  color: { kind: num, a: 0, b: 1 }
   velocity: { kind: circle, a: 5, b: 15 }
   friction: 0.97
   scale: { kind: num, a: 0.6, b: 1.4 }

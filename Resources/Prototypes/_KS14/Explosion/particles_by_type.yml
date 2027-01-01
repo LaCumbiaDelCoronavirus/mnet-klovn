@@ -76,7 +76,5 @@
 - type: ksParticles
   parent: KsExplosionDebris
   id: KsExplosionDebrisSnow
-  sprites:
-  - sprite:
-      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
-      state: snow
+  gradient:
+    colors: [ "#FFFFFF", "#DCE8F4" ]

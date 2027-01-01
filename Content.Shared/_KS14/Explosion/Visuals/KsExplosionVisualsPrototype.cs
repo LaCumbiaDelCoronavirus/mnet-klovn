@@ -88,6 +88,13 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     public float Shake = 1f;
 
     /// <summary>
+    ///     Multiplies what the ground adds to it (<see cref="KsExplosionSurfacePrototype.Throws"/>). Zero for one that
+    ///         does not dig into the ground.
+    /// </summary>
+    [DataField]
+    public float GroundThrow = 1f;
+
+    /// <summary>
     ///     The tag of the large scorch decals one of which is left where it went off. Null leaves the floor unmarked, the
     ///         small burn marks around it included. Read by the server.
     /// </summary>

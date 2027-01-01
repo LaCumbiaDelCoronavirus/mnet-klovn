@@ -299,6 +299,14 @@ a partial on `MobDamageable`, only at a run: `minSpeed: 3.5`). Flying mobs (`bod
   the global `klovn.particles.max_alive` and `klovn.particles.density` apply. A headless client draws no views, so
   tests set `klovn.particles.ground_cull false`.
 
+## Explosions and the ground
+
+`KsExplosionGroundSystem` finds the `ksExplosionSurface` under an explosion's centre, in every look. A surface tints, thins
+or drops the stages by their `material` (`Debris`, `Dust`, `Smoke`), and `throws` stages of its own. To add one, write the
+prototype (`Resources/Prototypes/_KS14/Explosion/Surfaces/surfaces.yml`, where its use is explained) and name it from a
+tile, a `ksGroundEffect`, or a `KsExplosionSurfaceSource` on something anchored. An explosion's visuals scale what the
+ground throws with `groundThrow`.
+
 ## Trying it in game
 
 `ksparticles KsSmoke` attaches an emitter to you; `ksparticles KsEmbers 1234` to net entity 1234;

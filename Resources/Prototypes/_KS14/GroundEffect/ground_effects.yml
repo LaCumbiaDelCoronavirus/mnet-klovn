@@ -4,27 +4,32 @@
 
 - type: ksGroundEffect
   id: KsGroundEffectSnow
+  explosionSurface: KsExplosionSurfaceSnow
   particles: KsGroundDustSnow
   perMetre: 3
   throw: 0.3
 
 - type: ksGroundEffect
   id: KsGroundEffectSand
+  explosionSurface: KsExplosionSurfaceSand
   particles: KsGroundDustSand
   perMetre: 3
 
 - type: ksGroundEffect
   id: KsGroundEffectSandRed
+  explosionSurface: KsExplosionSurfaceSandRed
   particles: KsGroundDustSandRed
   perMetre: 3
 
 - type: ksGroundEffect
   id: KsGroundEffectDirt
+  explosionSurface: KsExplosionSurfaceDirt
   particles: KsGroundDustDirt
   perMetre: 2
 
 - type: ksGroundEffect
   id: KsGroundEffectGrass
+  explosionSurface: KsExplosionSurfaceGrass
   particles: KsGroundDustGrass
   perMetre: 1.5
   minSpeed: 1.5
@@ -32,6 +37,7 @@
 
 - type: ksGroundEffect
   id: KsGroundEffectPuddle
+  explosionSurface: KsExplosionSurfacePuddle
   particles: KsGroundSplash
   perMetre: 5
   minSpeed: 1
@@ -41,6 +47,7 @@
 #   wider and higher. Any pace counts, so a mob wading at a walk still throws it up.
 - type: ksGroundEffect
   id: KsGroundEffectWade
+  explosionSurface: KsExplosionSurfaceWater
   particles: KsGroundWake
   perMetre: 12
   minSpeed: 0.5

@@ -20,17 +20,20 @@
     - particles: KsExplosionShrapnel
       amount: 0.6
     - particles: KsExplosionDustHaze
+      material: Dust
       delay: 0.03
       scalePerRadius: 1
     - particles: KsExplosionDustRoll
+      material: Dust
       delay: 0.03
       scalePerRadius: 1
     - particles: KsExplosionDustBillow
+      material: Dust
       delay: 0.03
       scalePerRadius: 1
     - particles: KsExplosionChips
       delay: 0.03
-      floorTint: true
+      material: Debris
 
 - type: ksExplosionVisuals
   parent: KsExplosionDust

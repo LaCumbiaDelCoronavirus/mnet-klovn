@@ -1,0 +1,237 @@
+# What explosions make of the ground they go off on, in every look. To add one: a prototype here, and its id as
+#   `ksExplosionSurface` on tiles (_KS14/Tiles/Partials/explosion_surfaces.yml), as `explosionSurface` on a ksGroundEffect
+#   (_KS14/GroundEffect/ground_effects.yml), which every tile of that ground then has, or in a KsExplosionSurfaceSource
+#   component on something anchored over a tile.
+# Tints darken the particles, which are pale on a built floor. What is in `throws` has the tint of its `material`.
+
+# The two that the code names: every tile that has no surface, and no tile at all.
+- type: ksExplosionSurface
+  id: KsExplosionSurfaceFloor
+  materials:
+    Debris:
+      tint: "#3C3835"
+
+# No air to hold up smoke, and nothing to make dust of: what gas there is flies apart.
+- type: ksExplosionSurface
+  id: KsExplosionSurfaceSpace
+  materials:
+    Dust:
+      amount: 0
+    Smoke:
+      amount: 0
+    Debris:
+      amount: 0.5
+      tint: "#3C3835"
+  throws:
+  - particles: KsExplosionVacuumPuff
+    scalePerRadius: 1
+
+# Natural ground: jets of it, and clods that fall back down.
+- type: ksExplosionSurface
+  abstract: true
+  id: KsExplosionSurfaceSoil
+  throws:
+  - particles: KsExplosionGroundJets
+    material: Dust
+    delay: 0.03
+    scalePerRadius: 1
+  - particles: KsExplosionGroundClods
+    material: Debris
+    delay: 0.03
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceSoil
+  id: KsExplosionSurfaceDirt
+  materials:
+    Dust:
+      tint: "#B08A64"
+    Debris:
+      tint: "#5C4028"
+
+# Ground that is all powder: paler clouds than any tint makes of dust, all in `throwTint`.
+- type: ksExplosionSurface
+  abstract: true
+  id: KsExplosionSurfacePowder
+  throws:
+  - particles: KsExplosionPowderCloud
+    delay: 0.03
+    scalePerRadius: 1
+  - particles: KsExplosionPowderHaze
+    delay: 0.03
+    scalePerRadius: 1
+  - particles: KsExplosionPowderJets
+    delay: 0.03
+    scalePerRadius: 1
+  - particles: KsExplosionPowderFall
+    delay: 0.1
+    scalePerRadius: 1
+  - particles: KsExplosionGroundClods
+    delay: 0.03
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfacePowder
+  id: KsExplosionSurfaceSand
+  throwTint: "#F0D49C"
+  materials:
+    Dust:
+      tint: "#FFE2A8"
+      amount: 0.3
+    Debris:
+      tint: "#C9AC74"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfacePowder
+  id: KsExplosionSurfaceSandRed
+  throwTint: "#DC8260"
+  materials:
+    Dust:
+      tint: "#FF9C78"
+      amount: 0.3
+    Debris:
+      tint: "#9A5238"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfacePowder
+  id: KsExplosionSurfaceSnow
+  materials:
+    Dust:
+      amount: 0
+
+# Turf: the dirt under it, and the grass off the top.
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceSoil
+  id: KsExplosionSurfaceGrass
+  materials:
+    Dust:
+      tint: "#A08A5C"
+      amount: 0.8
+    Debris:
+      tint: "#5E4C30"
+  throws:
+  - particles: KsExplosionGroundJets
+    material: Dust
+    delay: 0.03
+    scalePerRadius: 1
+  - particles: KsExplosionGroundClods
+    material: Debris
+    delay: 0.03
+  - particles: KsExplosionTurf
+    delay: 0.03
+
+# Spray in the colour of whatever was spilt, on top of what the floor does.
+- type: ksExplosionSurface
+  id: KsExplosionSurfacePuddle
+  covers: false
+  materials:
+    Dust:
+      amount: 0.7
+  throws:
+  - particles: KsExplosionSpray
+    scalePerRadius: 1
+  - particles: KsExplosionDrops
+    delay: 0.03
+
+# Knee-deep water: nothing solid comes out of it, only a crown of white water.
+- type: ksExplosionSurface
+  id: KsExplosionSurfaceWater
+  materials:
+    Dust:
+      amount: 0
+    Debris:
+      amount: 0
+  throws:
+  - particles: KsExplosionWaterCrown
+    scalePerRadius: 1
+  - particles: KsExplosionWaterMist
+    delay: 0.05
+    scalePerRadius: 1
+  - particles: KsExplosionDrops
+    amount: 2
+    delay: 0.05
+
+- type: ksExplosionSurface
+  id: KsExplosionSurfaceWood
+  materials:
+    Dust:
+      tint: "#F2D2A8"
+      amount: 0.8
+    Debris:
+      amount: 0.3
+      tint: "#3C3835"
+  throws:
+  - particles: KsExplosionSplinters
+    delay: 0.02
+  - particles: KsExplosionSplintersSmall
+    delay: 0.02
+
+# Tufts in the carpet's own colour, which the pale ones are tinted with.
+- type: ksExplosionSurface
+  abstract: true
+  id: KsExplosionSurfaceCarpet
+  materials:
+    Dust:
+      tint: "#EDE4DA"
+      amount: 0.8
+    Debris:
+      amount: 0.3
+      tint: "#3C3835"
+  throws:
+  - particles: KsExplosionFibres
+    delay: 0.03
+  - particles: KsExplosionTufts
+    delay: 0.03
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetRed
+  throwTint: "#B03038"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetBlack
+  throwTint: "#3A3A40"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetBlue
+  throwTint: "#3C5CB0"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetGreen
+  throwTint: "#3E8A48"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetOrange
+  throwTint: "#D07A30"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetSkyBlue
+  throwTint: "#6AA6D8"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetPurple
+  throwTint: "#7A48A8"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetPink
+  throwTint: "#D878A8"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetCyan
+  throwTint: "#3CA8A8"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetWhite
+  throwTint: "#E4E0DA"
+
+- type: ksExplosionSurface
+  parent: KsExplosionSurfaceCarpet
+  id: KsExplosionSurfaceCarpetGrey
+  throwTint: "#84868C"

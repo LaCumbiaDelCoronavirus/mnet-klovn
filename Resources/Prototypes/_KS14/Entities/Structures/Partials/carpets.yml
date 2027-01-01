@@ -1,0 +1,66 @@
+# A carpet laid over a floor is an entity: an explosion tears that up rather than the tile under it.
+- type: !PartialOnly entity
+  id: Carpet
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetRed
+
+- type: !PartialOnly entity
+  id: CarpetBlack
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetBlack
+
+- type: !PartialOnly entity
+  id: CarpetPink
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetPink
+
+- type: !PartialOnly entity
+  id: CarpetBlue
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetBlue
+
+- type: !PartialOnly entity
+  id: CarpetGreen
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetGreen
+
+- type: !PartialOnly entity
+  id: CarpetOrange
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetOrange
+
+- type: !PartialOnly entity
+  id: CarpetSBlue
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetSkyBlue
+
+- type: !PartialOnly entity
+  id: CarpetPurple
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetPurple
+
+- type: !PartialOnly entity
+  id: CarpetCyan
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetCyan
+
+- type: !PartialOnly entity
+  id: CarpetWhite
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetWhite
+
+- type: !PartialOnly entity
+  id: CarpetChapel
+  components:
+  - type: KsExplosionSurfaceSource
+    surface: KsExplosionSurfaceCarpetGrey

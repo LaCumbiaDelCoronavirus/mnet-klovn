@@ -162,8 +162,8 @@
   grow: { kind: num, a: 0.08, b: 0.25 }
   spin: { kind: num, a: -22, b: 22 }
 
-# Chips of the floor thrown up and falling back: the arc is a fake height, so nothing collides. Tinted by the component
-#   with the colour of the floor.
+# Chips of the floor thrown up and falling back: the arc is a fake height, so nothing collides. Tinted
+#   by the ground (Surfaces/surfaces.yml).
 - type: ksParticles
   id: KsExplosionDebris
   size: 10, 10
@@ -176,14 +176,17 @@
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
-      state: rock
+      state: snow
+  gradient:
+    colors: [ "#FFFFFF", "#8C8C8C" ]
+  color: { kind: num, a: 0, b: 1 }
   velocity: { kind: box, a: [ -3, 5 ], b: [ 3, 9 ] }
   gravity: 0, -14
   scale: { kind: num, a: 0.7, b: 1.5 }
   rotation: { kind: num, a: 0, b: 360 }
   spin: { kind: num, a: -360, b: 360 }
 
-# Dirt thrown straight up, on a floor only. Tinted by the component with the colour of the floor.
+# Dirt thrown straight up, on a floor only. Tinted by the component by the ground (Surfaces/surfaces.yml).
 - type: ksParticles
   id: KsExplosionPlume
   size: 6, 10
@@ -201,7 +204,7 @@
   - sprite:
       sprite: /Textures/_KS14/Effects/Explosion/dust_plume.rsi
       state: smoke2
-  color: "#FFFFFF80"
+  color: "#A8A49E80"
   position: { kind: circle, a: 0, b: 1 }
   velocity: { kind: box, a: [ 0, 3 ], b: [ 0, 5 ] }
   gravity: 0, -3.5
