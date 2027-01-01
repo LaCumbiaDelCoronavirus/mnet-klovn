@@ -3,7 +3,7 @@
 #   longer-lived particles.
 # `burst`, `spawning` and `count` are the Normal tier's: a stage scales them with its `amount`. Velocities marked
 #   "per metre" are for the component's `speed` set to the blast's radius in metres.
-# Smoke above mobs is thin and short on purpose: a blast must not become cover.
+# Smoke above mobs is thin and short on purpose: a blast must not become cover. Smoke that lasts goes under them.
 
 - type: ksParticles
   id: KsExplosionFlash
@@ -12,6 +12,8 @@
   burst: 1
   spawning: 0
   oneShot: true
+  # Nothing is drawn before the first step, and the flash has to be there with the first broken tile.
+  tickRate: 120
   lifespan: 0.12
   fade: 0.1
   layer: Top
@@ -81,23 +83,28 @@
   burst: 32
   spawning: 0
   oneShot: true
-  lifespan: 1.4
+  lifespan: { kind: num, a: 1, b: 2 }
   fade: 1.2
   layer: BelowMobs
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
       state: smoke3
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+    weight: 2
   gradient:
     colors: [ "#A79F9280", "#80808080" ]
   color: 0
   colorChange: 0.7
   # Per metre.
-  velocity: { kind: circle, a: 1.6, b: 1.6 }
-  friction: 0.85
-  scale: 0.18
-  grow: 0.45
-  rotation: { kind: num, a: -45, b: 45 }
+  velocity: { kind: circle, a: 1, b: 2.6 }
+  friction: 0.95
+  scale: { kind: box, a: [ 0.12, 0.12 ], b: [ 0.34, 0.26 ] }
+  grow: { kind: num, a: 0.25, b: 0.5 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -30, b: 30 }
   collision:
     onHit: Stick
     radius: 0.15
@@ -105,33 +112,55 @@
 - type: ksParticles
   id: KsExplosionSmoke
   size: 8, 10
-  count: 22
-  burst: 22
+  count: 26
+  burst: 26
   spawning: 0
   oneShot: true
-  lifespan: { kind: num, a: 2.2, b: 3 }
+  lifespan: { kind: num, a: 2.2, b: 4 }
   fade: 2
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
-      state: smoke3
-  # 0.45 alpha at most, and thinned by the gradient as well as the fade, to be under 0.15 by two seconds.
+      state: smoke5
+  # Wisps of every size, shape and shade, so that they don't show as so many equal puffs.
   gradient:
-    colors: [ "#C3630C73", "#4A454166", "#80808040" ]
-  color: 0
-  colorChange: 0.6
-  velocity: { kind: circle, a: 0.5, b: 3 }
-  friction: 0.8
-  gravity: 0.3, 1.1
-  scale: 0.25
-  grow: 0.3
+    colors: [ "#D8722199", "#4A454299", "#6E6A6680", "#9A969240" ]
+  color: { kind: num, a: 0.2, b: 1.2 }
+  colorChange: 0.7
+  # Thrown out fast and stopped almost at once: it fills the blast and then hangs there.
+  velocity: { kind: circle, a: 0.5, b: 8 }
+  friction: 0.97
+  gravity: 0.25, 0.7
+  scale: { kind: box, a: [ 0.2, 0.16 ], b: [ 0.55, 0.5 ] }
+  grow: { kind: num, a: 0.12, b: 0.35 }
   rotation: { kind: num, a: 0, b: 360 }
-  spin: { kind: num, a: -60, b: 60 }
+  spin: { kind: num, a: -50, b: 50 }
   collision:
     onHit: Bounce
     bounce: 0.35
     friction: 0.3
     radius: 0.15
+
+# The Large tier's: a cloud as wide as the blast that hangs for seconds. Under mobs, as it lasts too long not to be
+#   cover over them. Taken at amount 1.
+- type: ksParticles
+  parent: KsExplosionSmoke
+  id: KsExplosionSmokeLarge
+  size: 14, 14
+  count: 54
+  burst: 54
+  lifespan: { kind: num, a: 4, b: 8 }
+  fade: 4.5
+  layer: BelowMobs
+  gradient:
+    colors: [ "#D87221A6", "#3E3A39A6", "#5E5A578C", "#8E8A8660" ]
+  color: { kind: num, a: 0.4, b: 1.2 }
+  colorChange: 0.4
+  velocity: { kind: circle, a: 0.5, b: 18 }
+  gravity: 0.1, 0.2
+  scale: { kind: box, a: [ 0.4, 0.35 ], b: [ 1.1, 1 ] }
+  grow: { kind: num, a: 0.08, b: 0.25 }
+  spin: { kind: num, a: -22, b: 22 }
 
 # Chips of the floor thrown up and falling back: the arc is a fake height, so nothing collides. Tinted by the component
 #   with the colour of the floor.
@@ -211,25 +240,34 @@
   spawning: 5
   emitDuration: 3
   oneShot: true
-  lifespan: 2
+  lifespan: { kind: num, a: 1.8, b: 2.8 }
   fade: 1.5
   fadeIn: 0.3
   layer: BelowMobs
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
-      state: smoke3
-  color: "#80808066"
+      state: smoke5
+  gradient:
+    colors: [ "#6A666499", "#90909070" ]
+  color: 0
+  colorChange: 0.4
   position: { kind: circle, a: 0, b: 0.6 }
   gravity: 0.2, 0.9
-  scale: 0.12
-  grow: 0.15
+  scale: { kind: box, a: [ 0.12, 0.1 ], b: [ 0.3, 0.26 ] }
+  grow: { kind: num, a: 0.1, b: 0.22 }
   rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -40, b: 40 }
 
 # The Large tier smoulders longer as well as thicker, which `amount` alone cannot do. Taken at amount 1.
 - type: ksParticles
   parent: KsExplosionSmoulder
   id: KsExplosionSmoulderLarge
-  count: 18
-  spawning: 8
-  emitDuration: 4.5
+  count: 28
+  spawning: 7
+  emitDuration: 7
+  lifespan: { kind: num, a: 2.5, b: 4 }
+  fade: 2.2
+  position: { kind: circle, a: 0, b: 0.9 }
+  velocity: { kind: circle, a: 0, b: 0.5 }
+  scale: { kind: box, a: [ 0.16, 0.14 ], b: [ 0.44, 0.38 ] }

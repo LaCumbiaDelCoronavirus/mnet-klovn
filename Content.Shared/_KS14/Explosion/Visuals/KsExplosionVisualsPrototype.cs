@@ -26,16 +26,11 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     #region Fire
 
     /// <summary>
-    ///     The animated fireball each tile gets, played once over the ball's life. Null draws no fire.
+    ///     The animated fireball that the fire is made of, played once over each ball's life. Bright from its first
+    ///         frame on, as the floor may be seen breaking in that one. Null draws no fire.
     /// </summary>
     [DataField]
     public SpriteSpecifier.Rsi? FireSprite;
-
-    /// <summary>
-    ///     How wide a fireball is before its own variation, in metres, whatever the sprite's resolution.
-    /// </summary>
-    [DataField]
-    public float FireSize = 2f;
 
     /// <summary>
     ///     Multiplied into the fireballs. An orange sprite can't be made blue this way: use a grey one.

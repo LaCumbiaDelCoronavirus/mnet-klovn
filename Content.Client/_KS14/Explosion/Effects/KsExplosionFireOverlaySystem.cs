@@ -14,6 +14,7 @@ public sealed partial class KsExplosionFireOverlaySystem : EntitySystem
     [Dependency] private SystemCollectionHookManager _systemCollectionHookManager = default!;
 
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+    private static readonly ProtoId<ShaderPrototype> AdditiveShader = "KsParticleAdditive";
 
     public override void Initialize()
     {
@@ -23,7 +24,10 @@ public sealed partial class KsExplosionFireOverlaySystem : EntitySystem
 
     private void OnDependenciesReady(IDependencyCollection dependencyCollection)
     {
-        var overlay = new KsExplosionFireOverlay(ProtoMan.Index(UnshadedShader).Instance()) { ZIndex = KsExplosionFireOverlay.ContentZIndex };
+        var overlay = new KsExplosionFireOverlay(ProtoMan.Index(UnshadedShader).Instance(), ProtoMan.Index(AdditiveShader).Instance())
+        {
+            ZIndex = KsExplosionFireOverlay.ContentZIndex,
+        };
         dependencyCollection.InjectDependencies(overlay, oneOff: true);
         _overlayManager.AddOverlay(overlay);
     }

@@ -1,10 +1,12 @@
 using System.Numerics;
 using Content.Shared.Explosion.Components;
+using Content.Shared.Physics;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Utility;
@@ -20,24 +22,23 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IRobustRandom _robustRandom = default!;
     [Dependency] private AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
     [Dependency] private EntityQuery<KsExplosionFireComponent> _fireQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
 
     /// <summary>
-    ///     The most fireballs one explosion draws. Past it, tiles are skipped evenly and the rest grow to cover them.
+    ///     The most fireballs one explosion draws on one grid. Past it, some are skipped evenly and the rest grow to cover
+    ///         for them.
     /// </summary>
     public const int MaxFireballs = 300;
 
     private const float MaxThinningScale = 1.6f;
 
     /// <summary>
-    ///     How much a fireball varies from the next: later by up to this many seconds, larger by up to this share, and
-    ///         off its tile's centre by up to this far either way, in metres.
+    ///     The least of a tile that has to be wall for fire to stop at it. A thin window has fire on both sides.
     /// </summary>
-    private const float MaxDelay = 0.03f;
-
-    private const float ScaleVariation = 0.35f;
-    private const float PositionVariation = 0.15f;
+    private const float MinWallArea = 0.5f;
 
     public void Start(Entity<KsExplosionEffectComponent> effect, ExplosionVisualsComponent explosion)
     {
@@ -45,10 +46,9 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
             return;
 
         var component = AddComp<KsExplosionFireComponent>(effect.Owner);
+        component.Unlaid = explosion;
         component.Reveal = new KsExplosionFireReveal(effect.Comp.Rings, effect.Comp.Visuals.FireDuration);
-        component.Size = effect.Comp.Visuals.FireSize;
         component.Frames = GetFrames(fireSprite);
-        AddGroups(component, explosion);
     }
 
     private Texture[] GetFrames(SpriteSpecifier.Rsi sprite)
@@ -62,59 +62,120 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
         return [];
     }
 
-    private void AddGroups(KsExplosionFireComponent component, ExplosionVisualsComponent explosion)
+    private void LayFireballs(KsExplosionFireComponent component, ExplosionVisualsComponent explosion, float radius)
     {
-        var sources = new List<(EntityUid? GridUid, int TileSize, Dictionary<int, List<Vector2i>> Rings)>();
         foreach (var (gridUid, rings) in explosion.Tiles)
         {
-            if (_gridQuery.TryComp(gridUid, out var gridComponent))
-                sources.Add((gridUid, gridComponent.TileSize, rings));
+            if (!_gridQuery.TryComp(gridUid, out var gridComponent))
+                continue;
+
+            var walls = new HashSet<Vector2i>();
+            var openTiles = GetOpenTiles((gridUid, gridComponent), rings, walls);
+            var fireballs = MakeFireballs(openTiles, walls, radius);
+            component.Groups.Add(new KsExplosionFireGroup(gridUid, explosion.SpaceMatrix, gridComponent.TileSize, fireballs));
         }
 
-        if (explosion.SpaceTiles is { } spaceTiles)
-            sources.Add((null, explosion.SpaceTileSize, spaceTiles));
-
-        var tileCount = 0;
-        foreach (var (_, _, rings) in sources)
+        if (explosion.SpaceTiles is { } spaceRings)
         {
-            foreach (var tiles in rings.Values)
-                tileCount += tiles.Count;
-        }
-
-        var step = Math.Max(1, (tileCount + MaxFireballs - 1) / MaxFireballs);
-        var index = 0;
-        foreach (var (gridUid, tileSize, rings) in sources)
-        {
-            var fireballs = MakeFireballs(rings, tileSize, step, ref index);
-            component.Groups.Add(new KsExplosionFireGroup(gridUid, explosion.SpaceMatrix, fireballs));
+            var fireballs = MakeFireballs(GetRingsByTile(spaceRings), [], radius);
+            component.Groups.Add(new KsExplosionFireGroup(null, explosion.SpaceMatrix, explosion.SpaceTileSize, fireballs));
         }
     }
 
-    /// <param name="step">Only every this many tiles gets one.</param>
-    /// <param name="index">Tiles seen so far, across groups.</param>
-    private KsExplosionFireball[] MakeFireballs(Dictionary<int, List<Vector2i>> rings, int tileSize, int step, ref int index)
+    private KsExplosionFireball[] MakeFireballs(Dictionary<Vector2i, int> openTiles, HashSet<Vector2i> walls, float radius)
     {
-        var thinningScale = MathF.Min(MathF.Sqrt(step), MaxThinningScale);
-        var fireballs = new List<KsExplosionFireball>();
+        var fireballs = Thin(KsExplosionFireLayout.Fill(openTiles, walls, radius, _robustRandom));
 
+        // The largest are drawn last, over the small ones around them.
+        fireballs.Reverse();
+        return fireballs.ToArray();
+    }
+
+    private static List<KsExplosionFireball> Thin(List<KsExplosionFireball> fireballs)
+    {
+        if (fireballs.Count <= MaxFireballs)
+            return fireballs;
+
+        var step = (fireballs.Count + MaxFireballs - 1) / MaxFireballs;
+        var scale = MathF.Min(MathF.Sqrt(step), MaxThinningScale);
+        var kept = new List<KsExplosionFireball>();
+        for (var i = 0; i < fireballs.Count; i += step)
+            kept.Add(fireballs[i] with { Radius = fireballs[i].Radius * scale });
+
+        return kept;
+    }
+
+    private static Dictionary<Vector2i, int> GetRingsByTile(Dictionary<int, List<Vector2i>> rings)
+    {
+        var ringsByTile = new Dictionary<Vector2i, int>();
         foreach (var (ring, tiles) in rings)
         {
             foreach (var tile in tiles)
-            {
-                if (index++ % step != 0)
-                    continue;
+                ringsByTile.TryAdd(tile, ring);
+        }
 
-                var offset = _robustRandom.NextVector2Box(PositionVariation, PositionVariation);
-                fireballs.Add(new KsExplosionFireball(
-                    (tile + Vector2Helpers.Half) * tileSize + offset,
-                    ring,
-                    Delay: _robustRandom.NextFloat(MaxDelay),
-                    Scale: thinningScale * _robustRandom.NextFloat(1f, 1f + ScaleVariation),
-                    Rotation: _robustRandom.NextAngle()));
+        return ringsByTile;
+    }
+
+    /// <summary>
+    ///     The tiles of an explosion that fire fits in. It counts walls among its tiles even where they withstand it.
+    /// </summary>
+    /// <param name="walls">Gets the walls among its tiles and right beside them.</param>
+    private Dictionary<Vector2i, int> GetOpenTiles(
+        Entity<MapGridComponent> grid,
+        Dictionary<int, List<Vector2i>> rings,
+        HashSet<Vector2i> walls)
+    {
+        var openTiles = GetRingsByTile(rings);
+        var nearby = new HashSet<Vector2i>();
+        foreach (var tile in openTiles.Keys)
+        {
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                    nearby.Add(tile + new Vector2i(x, y));
             }
         }
 
-        return fireballs.ToArray();
+        foreach (var tile in nearby)
+        {
+            // One that went off inside a wall still burns there.
+            if (!IsWall(grid, tile) || openTiles.TryGetValue(tile, out var ring) && ring == 0)
+                continue;
+
+            walls.Add(tile);
+            openTiles.Remove(tile);
+        }
+
+        return openTiles;
+    }
+
+    private bool IsWall(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        var anchoredUids = _mapSystem.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile);
+        while (anchoredUids.MoveNext(out var uid))
+        {
+            if (_fixturesQuery.TryComp(uid.Value, out var fixturesComponent) &&
+                BlocksTile(fixturesComponent, grid.Comp.TileSize))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool BlocksTile(FixturesComponent fixtures, float tileSize)
+    {
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            if (!fixture.Hard || (fixture.CollisionLayer & (int)CollisionGroup.Impassable) == 0)
+                continue;
+
+            var bounds = fixture.Shape.ComputeAABB(Robust.Shared.Physics.Transform.Empty, 0);
+            if (bounds.Width * bounds.Height >= MinWallArea * tileSize * tileSize)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -125,12 +186,18 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
         if (!_fireQuery.TryComp(effect.Owner, out var fireComponent) || fireComponent.Reveal.Finished)
             return;
 
+        if (fireComponent.Unlaid is { } explosion)
+        {
+            fireComponent.Unlaid = null;
+            LayFireballs(fireComponent, explosion, effect.Comp.Radius);
+        }
+
         var reveal = fireComponent.Reveal;
         var alreadyRevealed = reveal.Revealed;
         reveal.Advance(effect.Comp.Age, GetProgress(effect.Comp));
 
         for (var ring = alreadyRevealed; ring < reveal.Revealed; ring++)
-            effect.Comp.LastUntil(reveal.GetStart(ring) + MaxDelay + reveal.GetLife(ring));
+            effect.Comp.LastUntil(reveal.GetStart(ring) + reveal.GetLife(ring) * KsExplosionFireLayout.MaxLifeScale);
 
         // Still waiting on the server.
         if (!reveal.Finished)
