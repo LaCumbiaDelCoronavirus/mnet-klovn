@@ -10,7 +10,7 @@ namespace Content.Client._KS14.Explosion.Effects;
 
 /// <summary>
 ///     Starts an explosion's effects when the server's visuals entity arrives, runs their one clock, and ends them. The
-///         parts each have a system: fire, light, particles, shockwave and camera shake.
+///         parts each have a system: fire, light, particles, later sounds, shockwave and camera shake.
 /// </summary>
 public sealed partial class KsExplosionEffectSystem : EntitySystem
 {
@@ -19,6 +19,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
     [Dependency] private KsExplosionFireSystem _fireSystem = default!;
     [Dependency] private KsExplosionLightSystem _lightSystem = default!;
     [Dependency] private KsExplosionStageSystem _stageSystem = default!;
+    [Dependency] private KsExplosionSoundSystem _soundSystem = default!;
     [Dependency] private KsExplosionShakeSystem _shakeSystem = default!;
     [Dependency] private KsShockwaveSystem _shockwaveSystem = default!;
 
@@ -94,6 +95,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         _fireSystem.Start(effect, source.Comp);
         _lightSystem.Start(effect, explosionPrototype.LightColor);
         _stageSystem.Start(effect);
+        _soundSystem.Start(effect);
         _shakeSystem.Shake(effect);
 
         if (visuals.Shockwave && component.Tier > KsExplosionTier.Tiny && crowd <= ShockwaveMaxCrowd)
@@ -156,6 +158,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
             _fireSystem.Advance(effect);
             _lightSystem.Advance(effect);
             _stageSystem.Advance(effect);
+            _soundSystem.Advance(effect);
             _shockwaveSystem.Advance(effect);
 
             if (component.Age >= component.EndAge)

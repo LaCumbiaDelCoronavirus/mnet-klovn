@@ -1,5 +1,6 @@
 using Content.Client._KS14.Explosion.Shockwave;
 using Content.Shared._KS14.Explosion.Visuals;
+using Robust.Shared.Audio;
 
 namespace Content.Client._KS14.Explosion.Effects;
 
@@ -14,6 +15,7 @@ namespace Content.Client._KS14.Explosion.Effects;
     typeof(KsExplosionStageSystem),
     typeof(KsExplosionFireSystem),
     typeof(KsExplosionLightSystem),
+    typeof(KsExplosionSoundSystem),
     typeof(KsShockwaveSystem))]
 public sealed partial class KsExplosionEffectComponent : Component
 {
@@ -78,6 +80,12 @@ public sealed partial class KsExplosionEffectComponent : Component
     /// </summary>
     [ViewVariables]
     public List<KsExplosionStage> PendingStages = [];
+
+    /// <summary>
+    ///     The sounds that haven't played yet, in no order, and the <see cref="Age"/> each is due at.
+    /// </summary>
+    [ViewVariables]
+    public List<(SoundSpecifier Sound, float Age)> PendingSounds = [];
 
     /// <summary>
     ///     The explosion's light, until it has burnt out.

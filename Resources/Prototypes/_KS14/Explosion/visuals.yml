@@ -8,6 +8,16 @@
     state: fireball
   flashColor: "#FFF1C9"
   emberColor: "#C4400F"
+  debrisSound:
+    collection: KsExplosionDebrisPatter
+    params:
+      volume: -4
+      variation: 0.15
+  creakSound:
+    collection: KsExplosionCreak
+    params:
+      volume: -2
+      variation: 0.1
   tiers:
     Tiny:
     - particles: KsExplosionFlash
@@ -136,6 +146,7 @@
   parent: KsExplosionFire
   id: KsExplosionIncendiary
   fireDuration: 1.5
+  debrisSound: null
   stageChanges:
     KsExplosionShrapnel:
       amount: 0
@@ -183,6 +194,7 @@
   fireDuration: 0.55
   flashColor: "#E8F6FF"
   emberColor: "#3A6FD0"
+  debrisSound: null
   stageChanges:
     KsExplosionSparks:
       particles: KsExplosionSparksBlue

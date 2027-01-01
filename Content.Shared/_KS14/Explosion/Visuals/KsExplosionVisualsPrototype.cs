@@ -1,4 +1,5 @@
 using Content.Shared._KS14.Particles;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
@@ -6,7 +7,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._KS14.Explosion.Visuals;
 
 /// <summary>
-///     How an explosion looks and how hard it shakes the camera, named by <see cref="ExplosionPrototype.KsVisuals"/>.
+///     How an explosion looks and how hard it shakes the camera, and what is heard after the blast itself, named by <see cref="ExplosionPrototype.KsVisuals"/>.
 ///         Only the client reads it, and none of it changes what the explosion does.
 /// </summary>
 [Prototype]
@@ -77,6 +78,23 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     /// </summary>
     [DataField]
     public float Shake = 1f;
+
+    #region Sounds after the blast
+
+    /// <summary>
+    ///     What it threw up coming down again, from a <see cref="KsExplosionTier.Normal"/> explosion or bigger. Null for
+    ///         one that throws up nothing that would be heard.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? DebrisSound;
+
+    /// <summary>
+    ///     A station's hull settling after a <see cref="KsExplosionTier.Large"/> explosion on it. Null leaves it silent.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? CreakSound;
+
+    #endregion
 
     /// <summary>
     ///     The fewest rings of tiles an explosion spreads over to count as each tier. It gets the highest it reaches.
