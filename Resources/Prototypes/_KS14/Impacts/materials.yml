@@ -1,5 +1,5 @@
 # TGMC's debris element kinds (code/__DEFINES/particles.dm DEBRIS_*), at c3c072e3644f4526d0099a79f361bde3aee9b4c7.
-# A surface names one with KsImpactSurface; see Partials/ for which.
+# A surface names one with KsImpactSurface; see Partials/ for which. The marks are ours.
 
 # Anything else that is not a mob: TGMC's /atom default, smoke and no debris.
 - type: ksImpactMaterial
@@ -9,24 +9,36 @@
 - type: ksImpactMaterial
   id: Metal
   debris: KsImpactDebrisSparks
+  holeMark: KsBulletHole
+  scorchMark: KsScorch
+  slashMark: KsSlash
 
 - type: ksImpactMaterial
   id: Wood
   debris: KsImpactDebrisWood
   sound:
     collection: KsBulletRicochet
+  holeMark: KsBulletHoleWood
+  scorchMark: KsScorch
+  slashMark: KsSlash
 
 - type: ksImpactMaterial
   id: Rock
   debris: KsImpactDebrisRock
   sound:
     collection: KsBulletRicochet
+  holeMark: KsBulletHole
+  scorchMark: KsScorch
+  slashMark: KsSlash
 
 - type: ksImpactMaterial
   id: Glass
   debris: KsImpactDebrisGlass
   sound:
     collection: KsBulletRicochet
+  holeMark: KsBulletHoleGlass
+  scorchMark: KsScorch
+  slashMark: KsSlashGlass
 
 - type: ksImpactMaterial
   id: Leaf
@@ -39,12 +51,17 @@
   debris: KsImpactDebrisSnow
   sound:
     collection: KsBulletRicochet
+  holeMark: KsBulletHole
+  slashMark: KsSlash
 
 - type: ksImpactMaterial
   id: Paper
   debris: KsImpactDebrisPaper
   sound:
     collection: KsBulletRicochet
+  holeMark: KsBulletHoleWood
+  scorchMark: KsScorch
+  slashMark: KsSlash
 
 # A silicon mob (a borg, a robot): sparks thrown back at the shooter, no smoke, no bounce sound (its own hit sound plays).
 - type: ksImpactMaterial

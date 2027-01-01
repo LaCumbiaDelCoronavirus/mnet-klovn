@@ -8,9 +8,13 @@ public abstract partial class SharedMeleeWeaponSystem
     [Dependency] private KsSharedHitReactionSystem _ksHitReactionSystem = default!;
 
     /// <param name="damage">What the attack dealt, to all of <paramref name="targets"/> together.</param>
-    private void KsPlayHitReaction(EntityUid user, List<EntityUid> targets, DamageSpecifier damage, bool heavy)
+    /// <param name="weaponDamage">
+    ///     What it would deal to something that resists nothing, which is what it looks like: a wall shrugs off most of a
+    ///         blade's slash but is slashed all the same.
+    /// </param>
+    private void KsPlayHitReaction(EntityUid user, List<EntityUid> targets, DamageSpecifier damage, DamageSpecifier weaponDamage, bool heavy)
     {
         var damageEach = (float)damage.GetTotal() / targets.Count;
-        _ksHitReactionSystem.PlayMeleeHit(new KsMeleeHit(user, targets, damageEach, heavy, KsSharedHitReactionSystem.GetImpact(damage)));
+        _ksHitReactionSystem.PlayMeleeHit(new KsMeleeHit(user, targets, damageEach, heavy, KsSharedHitReactionSystem.GetImpact(weaponDamage)));
     }
 }

@@ -12,4 +12,11 @@ public sealed partial class KsImpactSurfaceComponent : Component
 {
     [DataField(required: true)]
     public ProtoId<KsImpactMaterialPrototype> Material;
+
+    /// <summary>
+    ///     Whether hits leave the material's marks on it. Off for what has gaps in it, where they would hang in the air, or
+    ///         is only seen from above.
+    /// </summary>
+    [DataField]
+    public bool Marks = true;
 }

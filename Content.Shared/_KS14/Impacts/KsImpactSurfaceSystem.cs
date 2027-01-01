@@ -165,6 +165,9 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
             return hitsArmor;
 
         coordinates = GetEntryPoint(target, coordinates, worldDirection);
+        var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage);
+        RaiseLocalEvent(ref playedEvent);
+
         var localRotation = GetLocalRotation(coordinates, -worldDirection);
         // Mostly a light hit, now and then the full burst.
         var dense = _random.Prob(material.DenseChance);
@@ -302,7 +305,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     ///         starting on a box's lower edge gets 0 * infinity there, a NaN distance, so the impact was spawned at NaN
     ///         and threw (a round fired due east from a whole or half tile).
     /// </remarks>
-    private EntityCoordinates GetEntryPoint(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection)
+    public EntityCoordinates GetEntryPoint(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection)
     {
         if (worldDirection.LengthSquared() <= float.Epsilon)
             return coordinates;
