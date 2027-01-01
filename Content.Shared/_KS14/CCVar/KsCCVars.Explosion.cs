@@ -12,6 +12,12 @@ public sealed partial class KsCCVars
         CVarDef.Create("klovn.explosion.flash", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    ///     The style explosions are drawn in: the id of a <c>ksExplosionLook</c> prototype. Changes the next explosion.
+    /// </summary>
+    public static readonly CVarDef<string> ExplosionLook =
+        CVarDef.Create("klovn.explosion.look", "Fireball", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     ///     Whether an explosion's particles spawn only near what was drawn last frame. Off, they spawn everywhere: for a
     ///         headless client, which draws nothing.
     /// </summary>

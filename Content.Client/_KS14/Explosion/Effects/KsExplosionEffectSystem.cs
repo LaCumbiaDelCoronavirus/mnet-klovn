@@ -18,6 +18,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private KsExplosionFireSystem _fireSystem = default!;
     [Dependency] private KsExplosionLightSystem _lightSystem = default!;
+    [Dependency] private KsExplosionLookSystem _lookSystem = default!;
     [Dependency] private KsExplosionStageSystem _stageSystem = default!;
     [Dependency] private KsExplosionSoundSystem _soundSystem = default!;
     [Dependency] private KsExplosionShakeSystem _shakeSystem = default!;
@@ -78,6 +79,9 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         ExplosionPrototype explosionPrototype,
         KsExplosionVisualsPrototype visuals)
     {
+        var rings = source.Comp.Intensity.Count;
+        visuals = _lookSystem.Apply(visuals, rings);
+
         // Counted before this one exists.
         var crowd = CountCrowd(epicenter);
 
@@ -85,9 +89,9 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         var component = AddComp<KsExplosionEffectComponent>(uid);
         component.Visuals = visuals;
         component.Source = source.Owner;
-        component.Rings = source.Comp.Intensity.Count;
+        component.Rings = rings;
         component.Radius = GetRadius(source.Comp);
-        component.Tier = visuals.GetTier(component.Rings);
+        component.Tier = visuals.GetTier(rings);
         component.Crowd = crowd;
         component.LastUntil(CrowdWindow);
 

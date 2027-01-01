@@ -7,13 +7,15 @@ namespace Content.Client._KS14.Explosion.Effects;
 /// <param name="Rings">How many rings of tiles the explosion spreads over.</param>
 /// <param name="HasEmber">Whether an ember is left glowing, rather than the light falling to nothing.</param>
 /// <param name="Flash">Whether it spikes. Off, it eases in and stays dim.</param>
+/// <param name="DurationScale">Multiplies how long the fall and the ember take.</param>
 public readonly record struct KsExplosionLightCurve(
     int Rings,
     bool HasEmber,
     bool Flash,
     Color FlashColor,
     Color FireColor,
-    Color EmberColor)
+    Color EmberColor,
+    float DurationScale = 1f)
 {
     /// <summary>
     ///     The brightest the light ever is, and the brightest it is for a player who turned flashes off.
@@ -41,12 +43,14 @@ public readonly record struct KsExplosionLightCurve(
 
     private float PeakTime => Flash ? FlashTime : EaseInTime;
 
-    private float FallTime => MathF.Min(0.35f + 0.04f * Rings, 0.9f);
+    private float FallTime => MathF.Min(0.35f + 0.04f * Rings, 0.9f) * DurationScale;
+
+    private float ScaledEmberTime => EmberTime * DurationScale;
 
     /// <summary>
     ///     When the light is out, in seconds.
     /// </summary>
-    public float Duration => PeakTime + FallTime + (HasEmber ? EmberTime : 0f);
+    public float Duration => PeakTime + FallTime + (HasEmber ? ScaledEmberTime : 0f);
 
     public Sample Evaluate(float age)
     {
@@ -71,7 +75,7 @@ public readonly record struct KsExplosionLightCurve(
                 Color.InterpolateBetween(peakColor, FireColor, fall));
         }
 
-        var dying = Math.Clamp((age - PeakTime - FallTime) / EmberTime, 0f, 1f);
+        var dying = Math.Clamp((age - PeakTime - FallTime) / ScaledEmberTime, 0f, 1f);
         var flicker = 1f + FlickerDepth * MathF.Sin(age * FlickerFrequency * MathF.Tau);
         return new Sample(
             restEnergy * (1f - dying) * flicker,

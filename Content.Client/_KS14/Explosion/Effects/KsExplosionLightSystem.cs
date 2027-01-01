@@ -44,7 +44,8 @@ public sealed partial class KsExplosionLightSystem : EntitySystem
             _flash,
             effect.Comp.Visuals.FlashColor ?? fireColor,
             fireColor,
-            effect.Comp.Visuals.EmberColor ?? fireColor);
+            effect.Comp.Visuals.EmberColor ?? fireColor,
+            effect.Comp.Visuals.LightDuration);
 
         effect.Comp.LightUid = lightUid;
         effect.Comp.LastUntil(lightComponent.Curve.Duration);

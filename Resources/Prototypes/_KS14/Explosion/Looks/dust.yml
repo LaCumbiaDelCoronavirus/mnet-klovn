@@ -1,0 +1,120 @@
+# High explosive: one white flash, hardly any fire, and a pale cloud of dust and smoke that rolls out and hangs.
+
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionDust
+  # Grey, so that it is a white flash rather than a ball of fire.
+  fireSprite:
+    sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
+    state: fireball_grey
+  fireColor: "#FFF3D6"
+  fireDuration: 0.2
+  fireReach: 0.7
+  flashColor: "#FFFFFF"
+  lightDuration: 0.4
+  tiers:
+    Tiny:
+    - particles: KsExplosionFlashHard
+      scalePerRadius: 1
+      flash: true
+    - particles: KsExplosionShrapnel
+      amount: 0.6
+    - particles: KsExplosionDustHaze
+      delay: 0.03
+      scalePerRadius: 1
+    - particles: KsExplosionDustRoll
+      delay: 0.03
+      scalePerRadius: 1
+    - particles: KsExplosionDustBillow
+      delay: 0.03
+      scalePerRadius: 1
+    - particles: KsExplosionChips
+      delay: 0.03
+      floorTint: true
+
+- type: ksExplosionVisuals
+  parent: KsExplosionDust
+  id: KsExplosionDustBreaching
+  stageChanges:
+    KsExplosionDustRoll:
+      amount: 1.5
+    KsExplosionChips:
+      amount: 2
+
+# The body of the cloud, over mobs: thick for an instant, and thinning from then on. Per metre.
+- type: ksParticles
+  id: KsExplosionDustBillow
+  size: 3, 3
+  count: 34
+  burst: 34
+  spawning: 0
+  oneShot: true
+  tickRate: 60
+  lifespan: { kind: num, a: 1, b: 2.2 }
+  fade: 1.8
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+  gradient:
+    colors: [ "#FFF6E0F0", "#D9CDB8D0", "#BDB4A6B0", "#A9A49C90" ]
+  color: { kind: num, a: 0, b: 0.5 }
+  colorChange: 0.8
+  velocity: { kind: circle, a: 0.5, b: 8.5 }
+  friction: 0.9998
+  gravity: 0.03, 0.08
+  scale: { kind: num, a: 0.1, b: 0.24 }
+  grow: { kind: num, a: 0.04, b: 0.1 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -40, b: 40 }
+  collision:
+    onHit: Bounce
+    bounce: 0.2
+    friction: 0.1
+    radius: 0.08
+
+# Dust that the blast drives along the floor, past the edge of the cloud. Per metre.
+- type: ksParticles
+  parent: KsExplosionDustBillow
+  id: KsExplosionDustRoll
+  size: 4, 4
+  count: 30
+  burst: 30
+  lifespan: { kind: num, a: 0.9, b: 1.8 }
+  fade: 1.4
+  layer: BelowMobs
+  gradient:
+    colors: [ "#E8DDC8C0", "#C2B8A690" ]
+  color: 0
+  colorChange: 1
+  velocity: { kind: circle, a: 10, b: 13.5 }
+  gravity: 0, 0
+  scale: { kind: box, a: [ 0.1, 0.07 ], b: [ 0.22, 0.14 ] }
+  grow: { kind: num, a: 0.06, b: 0.14 }
+
+# What hangs in the air afterwards. Under mobs: it lasts too long not to be cover over them. Per metre.
+- type: ksParticles
+  parent: KsExplosionDustBillow
+  id: KsExplosionDustHaze
+  size: 4, 4
+  count: 36
+  burst: 36
+  lifespan: { kind: num, a: 3.5, b: 7 }
+  fade: 4.5
+  layer: BelowMobs
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke6
+  gradient:
+    colors: [ "#D9CDB8A0", "#B8B0A290", "#A09C9670" ]
+  color: 0
+  colorChange: 0.3
+  velocity: { kind: circle, a: 0.7, b: 11 }
+  gravity: 0.01, 0.02
+  scale: { kind: box, a: [ 0.18, 0.15 ], b: [ 0.4, 0.34 ] }
+  grow: { kind: num, a: 0.02, b: 0.05 }
+  spin: { kind: num, a: -14, b: 14 }

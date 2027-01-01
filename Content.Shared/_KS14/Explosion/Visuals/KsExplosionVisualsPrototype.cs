@@ -44,6 +44,13 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     [DataField]
     public float FireDuration = 1f;
 
+    /// <summary>
+    ///     The share of the explosion's rings that burn, from the centre out. What is left over has only smoke to show
+    ///         that the blast reached it.
+    /// </summary>
+    [DataField]
+    public float FireReach = 1f;
+
     #endregion
 
     #region Light
@@ -59,6 +66,12 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     /// </summary>
     [DataField]
     public Color? EmberColor;
+
+    /// <summary>
+    ///     Multiplies how long the light takes to die down after its first instant.
+    /// </summary>
+    [DataField]
+    public float LightDuration = 1f;
 
     #endregion
 
@@ -104,7 +117,7 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     };
 
     /// <summary>
-    ///     The particles each tier throws out. A tier that isn't listed throws none.
+    ///     The particles each tier throws out. A tier that isn't listed throws what the next smaller one does.
     /// </summary>
     [DataField]
     public Dictionary<KsExplosionTier, List<KsExplosionStage>> Tiers = new();
@@ -136,8 +149,12 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     /// </summary>
     public IEnumerable<KsExplosionStage> GetStages(KsExplosionTier tier)
     {
-        if (!Tiers.TryGetValue(tier, out var stages))
-            yield break;
+        List<KsExplosionStage>? stages = null;
+        for (var listed = tier; stages == null && !Tiers.TryGetValue(listed, out stages); listed--)
+        {
+            if (listed == KsExplosionTier.Tiny)
+                yield break;
+        }
 
         foreach (var stage in stages)
         {

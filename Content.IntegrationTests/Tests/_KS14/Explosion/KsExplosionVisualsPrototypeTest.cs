@@ -152,7 +152,8 @@ public sealed class KsExplosionVisualsPrototypeTest : GameTest
             Assert.That(stages[1].Delay.TotalSeconds, Is.EqualTo(1), "What a change doesn't name stays.");
             Assert.That(stages[1].FloorTint, Is.False);
             Assert.That(visuals.Tiers[KsExplosionTier.Small][2].Amount, Is.EqualTo(2f), "The prototype itself was changed.");
-            Assert.That(visuals.GetStages(KsExplosionTier.Large), Is.Empty);
+            Assert.That(visuals.GetStages(KsExplosionTier.Large), Is.EqualTo(stages), "A tier that isn't listed takes the next smaller one's.");
+            Assert.That(visuals.GetStages(KsExplosionTier.Tiny), Is.Empty, "There is no smaller tier to take stages from.");
         }
     }
 

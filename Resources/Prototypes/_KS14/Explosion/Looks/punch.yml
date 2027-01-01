@@ -1,0 +1,194 @@
+# Flash, fire and smoke, each cutting off the last: a white star, a short hot core seen through the smoke that closes over
+#   it, and a ring of dust that clears the floor as it goes.
+
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionPunch
+  fireDuration: 0.5
+  fireReach: 0.75
+  lightDuration: 0.7
+  tiers:
+    Tiny:
+    - particles: KsExplosionFlashHard
+      scalePerRadius: 0.9
+      flash: true
+    - particles: KsExplosionPunchStar
+      scalePerRadius: 1
+      maxCrowd: null
+    - particles: KsExplosionPunchRing
+      scalePerRadius: 1
+    - particles: KsExplosionPunchSmoke
+      delay: 0.1
+      scalePerRadius: 1
+    - particles: KsExplosionPunchHeart
+      delay: 0.1
+      scalePerRadius: 1
+    - particles: KsExplosionPunchHaze
+      delay: 0.15
+      scalePerRadius: 1
+    - particles: KsExplosionChips
+      delay: 0.03
+      floorTint: true
+    - particles: KsExplosionEmbers
+      amount: 0.5
+      delay: 0.15
+
+- type: ksExplosionVisuals
+  parent: KsExplosionPunch
+  id: KsExplosionPunchBreaching
+  stageChanges:
+    KsExplosionPunchRing:
+      amount: 1.5
+    KsExplosionChips:
+      amount: 2
+
+# White-hot streaks past the edge of the blast. Per metre.
+- type: ksParticles
+  id: KsExplosionPunchStar
+  size: 5, 5
+  count: 22
+  burst: 22
+  spawning: 0
+  oneShot: true
+  tickRate: 60
+  lifespan: { kind: num, a: 0.18, b: 0.5 }
+  fade: 0.2
+  blend: Additive
+  stretch: 0.06
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/flare.rsi
+      state: flare
+  gradient:
+    colors: [ "#FFFFFF", "#FFD27A", "#FF6A1E" ]
+  color: 0
+  colorChange: 2.5
+  velocity: { kind: circle, a: 6, b: 15 }
+  friction: 0.995
+  scale: { kind: num, a: 0.02, b: 0.04 }
+  collision:
+    onHit: Bounce
+    bounce: 0.4
+    friction: 0.2
+    radius: 0.02
+
+# A low wall of dust that races out ahead of everything. Per metre.
+- type: ksParticles
+  id: KsExplosionPunchRing
+  size: 5, 5
+  count: 44
+  burst: 44
+  spawning: 0
+  oneShot: true
+  tickRate: 60
+  lifespan: { kind: num, a: 0.5, b: 1 }
+  fade: 0.7
+  layer: BelowMobs
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke6
+  gradient:
+    colors: [ "#F0E4D0D0", "#B8AFA2A0" ]
+  color: 0
+  colorChange: 2
+  velocity: { kind: circle, a: 11, b: 12.5 }
+  friction: 0.999
+  scale: { kind: num, a: 0.06, b: 0.13 }
+  grow: { kind: num, a: 0.12, b: 0.25 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -90, b: 90 }
+  collision:
+    onHit: Stick
+    radius: 0.08
+
+# The smoke that closes over the fire, from the outside in, over mobs. Per metre.
+- type: ksParticles
+  id: KsExplosionPunchSmoke
+  size: 3, 3
+  count: 46
+  burst: 46
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.9, b: 2 }
+  fade: 1.5
+  fadeIn: 0.06
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+  gradient:
+    colors: [ "#FF9A4AE0", "#7A5138E0", "#4B4441D0", "#6B6764A0" ]
+  color: { kind: num, a: 0, b: 0.3 }
+  colorChange: 1.1
+  position: { kind: circle, a: 0.2, b: 0.6 }
+  velocity: { kind: circle, a: 0.4, b: 4 }
+  friction: 0.998
+  gravity: 0.06, 0.2
+  scale: { kind: num, a: 0.1, b: 0.22 }
+  grow: { kind: num, a: 0.06, b: 0.14 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -60, b: 60 }
+  collision:
+    onHit: Bounce
+    bounce: 0.2
+    friction: 0.1
+    radius: 0.08
+
+# The fire's glow through that smoke. Per metre.
+- type: ksParticles
+  id: KsExplosionPunchHeart
+  size: 3, 3
+  count: 12
+  burst: 12
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.3, b: 0.7 }
+  fade: 0.5
+  blend: Additive
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke6
+  gradient:
+    colors: [ "#FFC070B0", "#FF6A1E90", "#B0300A60" ]
+  color: 0
+  colorChange: 2
+  position: { kind: circle, a: 0, b: 0.35 }
+  velocity: { kind: circle, a: 0, b: 1 }
+  friction: 0.95
+  gravity: 0, 0.2
+  scale: { kind: num, a: 0.1, b: 0.22 }
+  grow: 0.1
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -90, b: 90 }
+
+# What is left in the air. Under mobs, as it lasts. Per metre.
+- type: ksParticles
+  parent: KsExplosionPunchSmoke
+  id: KsExplosionPunchHaze
+  size: 4, 4
+  count: 34
+  burst: 34
+  lifespan: { kind: num, a: 3, b: 5.5 }
+  fade: 3.5
+  layer: BelowMobs
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+  gradient:
+    colors: [ "#5A524DB0", "#7C787490" ]
+  color: 0
+  colorChange: 0.5
+  velocity: { kind: circle, a: 0.5, b: 6 }
+  gravity: 0.03, 0.06
+  scale: { kind: box, a: [ 0.16, 0.14 ], b: [ 0.36, 0.3 ] }
+  grow: { kind: num, a: 0.02, b: 0.06 }
+  spin: { kind: num, a: -20, b: 20 }

@@ -1,0 +1,38 @@
+# Layers that several looks share. Sizes and speeds marked "per metre" are for a stage with `scalePerRadius: 1`: one is the
+#   blast's radius, so that the same cloud fits every size of blast. That is also why the looks list one tier: the bigger
+#   ones take it from there.
+# Smoke above mobs thins within a second or two, as a blast must not become cover. Smoke that lasts goes under them.
+
+# Chips of the floor flung out flat, in every direction. Tinted by the component with the colour of the floor.
+- type: ksParticles
+  id: KsExplosionChips
+  size: 12, 12
+  count: 20
+  burst: 20
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 0.7, b: 1.5 }
+  fade: 0.4
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
+      state: rock
+  velocity: { kind: circle, a: 5, b: 15 }
+  friction: 0.97
+  scale: { kind: num, a: 0.6, b: 1.4 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -540, b: 540 }
+  collision:
+    onHit: Bounce
+    bounce: 0.4
+    friction: 0.2
+    radius: 0.06
+
+# A flash that is all there at once and gone in a few frames. Per metre.
+- type: ksParticles
+  parent: KsExplosionFlash
+  id: KsExplosionFlashHard
+  lifespan: 0.1
+  fade: 0.07
+  scale: 1.9
+  grow: 6

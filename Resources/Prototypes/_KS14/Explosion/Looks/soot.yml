@@ -1,0 +1,134 @@
+# A crude charge: a hard flash with a lick of fire in it, black smoke shot out in spikes, and a dark column that goes on
+#   rising from the middle.
+
+- type: ksExplosionVisuals
+  parent: KsExplosionFire
+  id: KsExplosionSoot
+  fireDuration: 0.3
+  fireReach: 0.5
+  lightDuration: 0.6
+  tiers:
+    Tiny:
+    - particles: KsExplosionFlashHard
+      scalePerRadius: 0.8
+      flash: true
+    - particles: KsExplosionSootColumn
+      delay: 0.15
+      scalePerRadius: 1
+      maxCrowd: 3
+    - particles: KsExplosionSootSpikes
+      # Not before the flash is over, which would shine through it.
+      delay: 0.08
+      scalePerRadius: 1
+    - particles: KsExplosionSootCloud
+      delay: 0.08
+      scalePerRadius: 1
+    - particles: KsExplosionShrapnel
+      amount: 0.6
+    - particles: KsExplosionChips
+      delay: 0.03
+      floorTint: true
+
+- type: ksExplosionVisuals
+  parent: KsExplosionSoot
+  id: KsExplosionSootBreaching
+  stageChanges:
+    KsExplosionSootSpikes:
+      amount: 1.5
+    KsExplosionChips:
+      amount: 2
+
+# Jets of smoke behind what was flung out: long while they fly, drawing up into puffs as they stop. Per metre.
+- type: ksParticles
+  id: KsExplosionSootSpikes
+  size: 4, 4
+  count: 70
+  burst: 70
+  spawning: 0
+  oneShot: true
+  tickRate: 60
+  lifespan: { kind: num, a: 0.5, b: 1.5 }
+  fade: 1.1
+  stretch: 0.13
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+  gradient:
+    colors: [ "#4A3A2EFF", "#2E2A28FF", "#45413FD0" ]
+  color: 0
+  colorChange: 1.5
+  velocity: { kind: circle, a: 3, b: 10 }
+  friction: 0.998
+  scale: { kind: num, a: 0.06, b: 0.14 }
+  grow: { kind: num, a: 0.1, b: 0.25 }
+  collision:
+    onHit: Stick
+    radius: 0.05
+
+# The ball of black smoke that the fire turns into, over mobs. Per metre.
+- type: ksParticles
+  id: KsExplosionSootCloud
+  size: 3, 3
+  count: 40
+  burst: 40
+  spawning: 0
+  oneShot: true
+  lifespan: { kind: num, a: 1.2, b: 2.8 }
+  fade: 2.2
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+  gradient:
+    colors: [ "#C06A30E0", "#54463DE0", "#4C4643C0", "#66615EA0" ]
+  color: { kind: num, a: 0, b: 0.35 }
+  colorChange: 1
+  velocity: { kind: circle, a: 0.3, b: 6 }
+  friction: 0.998
+  gravity: 0.1, 0.35
+  scale: { kind: num, a: 0.1, b: 0.24 }
+  grow: { kind: num, a: 0.05, b: 0.12 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -60, b: 60 }
+  collision:
+    onHit: Bounce
+    bounce: 0.2
+    friction: 0.1
+    radius: 0.08
+
+# The column: smoke that keeps coming out of the middle and leans with the draught. Under mobs, as it lasts. Per metre.
+- type: ksParticles
+  id: KsExplosionSootColumn
+  size: 4, 6
+  count: 60
+  burst: 8
+  spawning: 14
+  emitDuration: 2.5
+  oneShot: true
+  lifespan: { kind: num, a: 2, b: 4 }
+  fade: 2.4
+  fadeIn: 0.15
+  layer: BelowMobs
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke3
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
+      state: smoke5
+    weight: 2
+  gradient:
+    colors: [ "#453F3BC0", "#57524F98", "#75716E70" ]
+  color: 0
+  colorChange: 0.35
+  position: { kind: circle, a: 0, b: 0.45 }
+  velocity: { kind: box, a: [ -0.05, 0.1 ], b: [ 0.2, 0.4 ] }
+  gravity: 0.06, 0.1
+  scale: { kind: num, a: 0.12, b: 0.24 }
+  grow: { kind: num, a: 0.05, b: 0.12 }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -40, b: 40 }

@@ -1,0 +1,27 @@
+# The styles a player can choose for explosions, with the client cvar klovn.explosion.look. Large blasts, and those of
+#   burning fuel, cold, radiation and electricity, look the same in all of them.
+
+# The usual one: a fireball that burns out into smoke.
+- type: ksExplosionLook
+  id: Fireball
+
+- type: ksExplosionLook
+  id: Dust
+  maxTier: Normal
+  visuals:
+    KsExplosionFire: KsExplosionDust
+    KsExplosionBreaching: KsExplosionDustBreaching
+
+- type: ksExplosionLook
+  id: Soot
+  maxTier: Normal
+  visuals:
+    KsExplosionFire: KsExplosionSoot
+    KsExplosionBreaching: KsExplosionSootBreaching
+
+- type: ksExplosionLook
+  id: Punch
+  maxTier: Normal
+  visuals:
+    KsExplosionFire: KsExplosionPunch
+    KsExplosionBreaching: KsExplosionPunchBreaching

@@ -62,22 +62,25 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
         return [];
     }
 
-    private void LayFireballs(KsExplosionFireComponent component, ExplosionVisualsComponent explosion, float radius)
+    private void LayFireballs(KsExplosionFireComponent component, ExplosionVisualsComponent explosion, KsExplosionEffectComponent effect)
     {
+        // At least the centre burns.
+        var burningRings = Math.Max(1, (int)MathF.Ceiling(effect.Rings * effect.Visuals.FireReach));
+        var radius = effect.Radius * effect.Visuals.FireReach;
         foreach (var (gridUid, rings) in explosion.Tiles)
         {
             if (!_gridQuery.TryComp(gridUid, out var gridComponent))
                 continue;
 
             var walls = new HashSet<Vector2i>();
-            var openTiles = GetOpenTiles((gridUid, gridComponent), rings, walls);
+            var openTiles = GetOpenTiles((gridUid, gridComponent), rings, burningRings, walls);
             var fireballs = MakeFireballs(openTiles, walls, radius);
             component.Groups.Add(new KsExplosionFireGroup(gridUid, explosion.SpaceMatrix, gridComponent.TileSize, fireballs));
         }
 
         if (explosion.SpaceTiles is { } spaceRings)
         {
-            var fireballs = MakeFireballs(GetRingsByTile(spaceRings), [], radius);
+            var fireballs = MakeFireballs(GetRingsByTile(spaceRings, burningRings), [], radius);
             component.Groups.Add(new KsExplosionFireGroup(null, explosion.SpaceMatrix, explosion.SpaceTileSize, fireballs));
         }
     }
@@ -105,11 +108,14 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
         return kept;
     }
 
-    private static Dictionary<Vector2i, int> GetRingsByTile(Dictionary<int, List<Vector2i>> rings)
+    private static Dictionary<Vector2i, int> GetRingsByTile(Dictionary<int, List<Vector2i>> rings, int burningRings)
     {
         var ringsByTile = new Dictionary<Vector2i, int>();
         foreach (var (ring, tiles) in rings)
         {
+            if (ring >= burningRings)
+                continue;
+
             foreach (var tile in tiles)
                 ringsByTile.TryAdd(tile, ring);
         }
@@ -120,13 +126,15 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
     /// <summary>
     ///     The tiles of an explosion that fire fits in. It counts walls among its tiles even where they withstand it.
     /// </summary>
+    /// <param name="burningRings">How many of its rings have fire.</param>
     /// <param name="walls">Gets the walls among its tiles and right beside them.</param>
     private Dictionary<Vector2i, int> GetOpenTiles(
         Entity<MapGridComponent> grid,
         Dictionary<int, List<Vector2i>> rings,
+        int burningRings,
         HashSet<Vector2i> walls)
     {
-        var openTiles = GetRingsByTile(rings);
+        var openTiles = GetRingsByTile(rings, burningRings);
         var nearby = new HashSet<Vector2i>();
         foreach (var tile in openTiles.Keys)
         {
@@ -189,7 +197,7 @@ public sealed partial class KsExplosionFireSystem : EntitySystem
         if (fireComponent.Unlaid is { } explosion)
         {
             fireComponent.Unlaid = null;
-            LayFireballs(fireComponent, explosion, effect.Comp.Radius);
+            LayFireballs(fireComponent, explosion, effect.Comp);
         }
 
         var reveal = fireComponent.Reveal;
