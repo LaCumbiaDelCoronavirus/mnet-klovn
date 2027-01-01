@@ -22,6 +22,7 @@ public abstract partial class SharedDamageOtherOnHitSystem
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedCameraRecoilSystem _recoil = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
+    [Dependency] private _KS14.HitReaction.KsSharedHitReactionSystem _ksHitReactionSystem = default!; // KS14
 
     private void InitializeTrauma()
     {
@@ -55,6 +56,7 @@ public abstract partial class SharedDamageOtherOnHitSystem
         {
             var direction = body.LinearVelocity.Normalized();
             _recoil.KickCamera(args.Target, direction);
+            _ksHitReactionSystem.SendHit(args.Target, direction, (float)dmg.GetTotal()); // KS14: added
         }
     }
 }

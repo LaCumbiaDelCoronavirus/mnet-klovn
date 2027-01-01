@@ -84,8 +84,16 @@ public sealed partial class KsSpriteFrameOffsetSystem : EntitySystem
     /// </summary>
     public Vector2 GetScreenUpOffset(Entity<SpriteComponent, TransformComponent> entity, float pixels, Angle eyeRotation)
     {
+        return GetScreenOffset(entity, new Vector2(0f, pixels / EyeManager.PixelsPerMeter), eyeRotation);
+    }
+
+    /// <summary>
+    ///     The offset, in the sprite's own frame, that draws <paramref name="entity"/>'s sprite <paramref name="offset"/>
+    ///         away on the screen, in metres, however the sprite and the eye are turned.
+    /// </summary>
+    public Vector2 GetScreenOffset(Entity<SpriteComponent, TransformComponent> entity, Vector2 offset, Angle eyeRotation)
+    {
         var (_, spriteComponent, transformComponent) = entity;
-        var offset = new Vector2(0f, pixels / EyeManager.PixelsPerMeter);
         if (spriteComponent.NoRotation)
             return offset;
 

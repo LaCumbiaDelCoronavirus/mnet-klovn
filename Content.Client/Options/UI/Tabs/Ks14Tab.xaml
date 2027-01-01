@@ -43,6 +43,9 @@
                 <CheckBox Name="GunAutoSwitchEnabled"
                           Text="{Loc 'ks-ui-options-gun-auto-switch'}"
                           ToolTip="{Loc 'ks-ui-options-gun-auto-switch-tooltip'}"/>
+                <!-- KS14: the white flash on a mob that is hit -->
+                <CheckBox Name="HitFlashEnabled"
+                          Text="{Loc 'ks-ui-options-hit-flash'}"/>
                 <!-- KS14: the pulse timer on the extraction raid's exfil panel -->
                 <CheckBox Name="ExtractionPulseTimerEnabled"
                           Text="{Loc 'ks-ui-options-extraction-pulse-timer'}"/>

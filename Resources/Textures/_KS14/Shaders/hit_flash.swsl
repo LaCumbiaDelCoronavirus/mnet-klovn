@@ -1,0 +1,20 @@
+light_mode unshaded;
+
+// A sprite flashing white as it is hit. A post-shader: the sprite arrives finished, all layers together, already lit.
+//
+// Its own shader, with its uniform set on every instance: GL uniforms belong to the program (see sinking_cut.swsl).
+uniform highp float strength;      // 1 all white, 0 not at all
+
+// How white a pixel in the dark goes. Not fully, or every hit would light up someone standing in the dark.
+const highp float darkWhite = 0.3;
+
+void fragment()
+{
+    highp vec4 tex = zTexture(UV);
+
+    highp float brightness = max(tex.r, max(tex.g, tex.b)) / max(tex.a, 0.001);
+    highp float white = mix(darkWhite, 1.0, smoothstep(0.0, 0.25, brightness));
+
+    // Pre-multiplied: the sprite was drawn into a transparent target, so its colour already carries its alpha.
+    COLOR = vec4(mix(tex.rgb, vec3(white * tex.a), strength), tex.a);
+}

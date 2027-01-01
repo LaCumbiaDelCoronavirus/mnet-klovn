@@ -45,6 +45,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     [Dependency] private KsSharedParticlesSystem _particlesSystem = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private BloodSpray.BloodSpraySystem _bloodSpraySystem = default!;
+    [Dependency] private HitReaction.KsSharedHitReactionSystem _hitReactionSystem = default!;
 
     [Dependency] private EntityQuery<KsImpactSurfaceComponent> _surfaceQuery = default!;
     [Dependency] private EntityQuery<KsImpactSurfaceStorageFillComponent> _storageFillQuery = default!;
@@ -125,6 +126,9 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     {
         if (_netManager.IsServer || TerminatingOrDeleted(target))
             return false;
+
+        if (dealtDamage != null)
+            _hitReactionSystem.PlayHit(target, worldDirection, (float)dealtDamage.GetTotal());
 
         var ballistic = IsBallistic(rawDamage);
 

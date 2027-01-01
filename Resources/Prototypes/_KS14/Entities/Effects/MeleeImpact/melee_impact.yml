@@ -1,0 +1,41 @@
+# Spawned by the client alone where a swung weapon lands (KsMeleeContactSystem). Each lives a hair less than its
+#   animation, so that it never starts over.
+- type: entity
+  abstract: true
+  id: KsBaseMeleeImpact
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _KS14/Effects/melee_impact.rsi
+    drawdepth: Effects
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: KsBaseMeleeImpact
+  id: KsMeleeImpactBurst
+  categories: [ HideSpawnMenu ]
+  name: melee impact burst
+  components:
+  - type: Sprite
+    layers:
+    - state: burst
+      shader: unshaded
+      color: '#ffe3ae'
+  - type: TimedDespawn
+    lifetime: 0.199
+
+- type: entity
+  parent: KsBaseMeleeImpact
+  id: KsMeleeImpactStreak
+  categories: [ HideSpawnMenu ]
+  name: melee impact streak
+  components:
+  - type: Sprite
+    layers:
+    - state: streak
+      shader: unshaded
+      color: '#fff4ea'
+  - type: TimedDespawn
+    lifetime: 0.279

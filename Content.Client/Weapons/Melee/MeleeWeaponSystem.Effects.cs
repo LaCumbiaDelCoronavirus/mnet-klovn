@@ -72,6 +72,11 @@ public sealed partial class MeleeWeaponSystem
         }
         _sprite.SetRotation((animationUid, sprite), localPos.ToWorldAngle());
 
+        // KS14 start: a swing that hit something stops in it
+        if (KsTryPlayContactSwing(user, (animationUid, sprite), arcComponent.Animation, ksSweep, angle, spriteRotation, length, offset))
+            return;
+        // KS14 end
+
         var xform = Transform(animationUid);
         TrackUserComponent track;
 
@@ -91,14 +96,14 @@ public sealed partial class MeleeWeaponSystem
 
                 _animation.Play(animationUid, GetSlashAnimation((animationUid, sprite), angle, spriteRotation, length, offset), SlashAnimationKey);
                 if (arcComponent.Fadeout)
-                    _animation.Play(animationUid, GetFadeAnimation(sprite, length * 0.5f, length + 0.15f), FadeAnimationKey);
+                    _animation.Play(animationUid, Content.Client._KS14.Weapons.Melee.KsMeleeSwingVisuals.GetMissFade(length, sprite.Color) /* KS14: GetFadeAnimation(sprite, length * 0.5f, length + 0.15f) -> gone sooner */, FadeAnimationKey);
                 break;
             case WeaponArcAnimation.Thrust:
                 track = EnsureComp<TrackUserComponent>(animationUid);
                 track.User = user;
                 _animation.Play(animationUid, GetThrustAnimation((animationUid, sprite), offset, spriteRotation, length), ThrustAnimationKey);
                 if (arcComponent.Fadeout)
-                    _animation.Play(animationUid, GetFadeAnimation(sprite, length * 0.5f, length + 0.15f), FadeAnimationKey);
+                    _animation.Play(animationUid, Content.Client._KS14.Weapons.Melee.KsMeleeSwingVisuals.GetMissFade(length, sprite.Color) /* KS14: GetFadeAnimation(sprite, length * 0.5f, length + 0.15f) -> gone sooner */, FadeAnimationKey);
                 break;
             case WeaponArcAnimation.None:
                 var (mapPos, mapRot) = TransformSystem.GetWorldPositionRotation(userXform);

@@ -77,4 +77,9 @@ public enum KsSpriteFrameOffset : byte
     ///     Something leaving or arriving somewhere (<c>KsSpriteTransitionSystem</c>).
     /// </summary>
     Transition,
+
+    /// <summary>
+    ///     A mob knocked aside by a hit (<c>KsHitJoltSystem</c>).
+    /// </summary>
+    HitJolt,
 }

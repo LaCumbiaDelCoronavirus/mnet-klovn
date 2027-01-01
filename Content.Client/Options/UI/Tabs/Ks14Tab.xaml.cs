@@ -40,6 +40,7 @@ public sealed partial class Ks14Tab : Control
         Control.AddOptionCheckBox(KsCCVars.GunFlashLights, GunFlashLightsEnabled);
         Control.AddOptionCheckBox(KsCCVars.CombatHudButtons, CombatHudButtonsEnabled);
         Control.AddOptionCheckBox(KsCCVars.GunAutoSwitchWhenEmpty, GunAutoSwitchEnabled);
+        Control.AddOptionCheckBox(KsCCVars.HitFlash, HitFlashEnabled);
         Control.AddOptionCheckBox(KsCCVars.ExtractionHudPulseTimer, ExtractionPulseTimerEnabled);
         Control.AddOptionCheckBox(KsCCVars.ActionFoldersEnabled, ActionFoldersEnabled);
         Control.AddOptionCheckBox(KsCCVars.ActionLayoutPersistenceEnabled, ActionLayoutPersistenceEnabled);

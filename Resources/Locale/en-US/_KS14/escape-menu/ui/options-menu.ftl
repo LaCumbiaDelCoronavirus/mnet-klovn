@@ -7,6 +7,7 @@ ks-ui-options-slurfilter = Enable Slur Filter
 ks-ui-options-action-folders = Enable action folders
 ks-ui-options-gun-auto-switch = Switch guns when an underbarrel weapon runs dry
 ks-ui-options-gun-auto-switch-tooltip = Letting go of the trigger with it empty selects the next loaded one, or the main gun.
+ks-ui-options-hit-flash = Flash mobs white when they are hit
 ks-ui-options-combat-hud-buttons = Show the throw and resist buttons
 ks-ui-options-ambient-occlusion = Enable ambient occlusion
 ks-ui-options-ambient-occlusion-entities = Ambient occlusion on items and structures

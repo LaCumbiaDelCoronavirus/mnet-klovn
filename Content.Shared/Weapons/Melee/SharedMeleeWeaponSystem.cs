@@ -607,6 +607,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (damageResult.GetTotal() > FixedPoint2.Zero && !TerminatingOrDeleted(target.Value))
         {
             DoDamageEffect(targets, user, targetXform);
+            KsPlayHitReaction(user, targets, damageResult, heavy: false); // KS14: added
         }
     }
 
@@ -777,6 +778,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (appliedDamage.GetTotal() > FixedPoint2.Zero && targets.Count > 0)
         {
             DoDamageEffect(targets, user, Transform(targets[0]));
+            KsPlayHitReaction(user, targets, appliedDamage, heavy: true); // KS14: added
         }
 
         return true;
