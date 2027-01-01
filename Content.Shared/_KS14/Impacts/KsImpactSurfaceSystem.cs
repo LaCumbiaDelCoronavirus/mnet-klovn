@@ -25,7 +25,8 @@ namespace Content.Shared._KS14.Impacts;
 
 /// <summary>
 ///     TGMC's bullet impacts (<c>/datum/element/debris</c>): a hit on a surface puffs smoke back out of it, a ballistic
-///         one throws off debris of the surface's <see cref="KsImpactMaterialPrototype"/> and maybe ricochets, and a
+///         one throws off debris of the surface's <see cref="KsImpactMaterialPrototype"/> and maybe ricochets, a hot one
+///         sparks, and a
 ///         ballistic hit on a mob that its armour mostly soaked plays an armour sound.
 ///
 ///     All of it is cosmetic and fired for every bullet, so it only ever plays on a client, for itself
@@ -69,6 +70,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     /// </summary>
     private static readonly ProtoId<DamageTypePrototype> PiercingDamage = "Piercing";
     private static readonly ProtoId<DamageTypePrototype> BluntDamage = "Blunt";
+    private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
 
     /// <summary>
     ///     TGMC's <c>sound_armor</c>, played when armour soaks a ballistic hit.
@@ -168,19 +170,23 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
         var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage);
         RaiseLocalEvent(ref playedEvent);
 
-        var localRotation = GetLocalRotation(coordinates, -worldDirection);
         // Mostly a light hit, now and then the full burst.
         var dense = _random.Prob(material.DenseChance);
         var amount = dense ? 1f : material.LightAmount;
         var speed = dense ? 1f : material.LightSpeed;
 
-        SpawnImpactParticles(material.Smoke, coordinates, localRotation, amount, speed);
+        SpawnImpactParticles(material.Smoke, coordinates, -worldDirection, amount, speed);
         if (!ballistic)
-            return hitsArmor;
+        {
+            if (IsHot(rawDamage))
+                SpawnImpactParticles(material.EnergyDebris, coordinates, -worldDirection, amount, speed);
 
-        SpawnImpactParticles(material.Debris, coordinates, localRotation, amount, speed);
+            return hitsArmor;
+        }
+
+        SpawnImpactParticles(material.Debris, coordinates, -worldDirection, amount, speed);
         foreach (var extraDebris in material.ExtraDebris)
-            SpawnImpactParticles(extraDebris, coordinates, localRotation, amount, speed);
+            SpawnImpactParticles(extraDebris, coordinates, -worldDirection, amount, speed);
 
         if (material.Sound != null && _random.Prob(material.SoundChance))
             PlayHere(material.Sound, coordinates, RicochetParams);
@@ -258,6 +264,11 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
 
         return damage.DamageDict.TryGetValue(PiercingDamage, out var piercing) && piercing > 0 ||
                damage.DamageDict.TryGetValue(BluntDamage, out var blunt) && blunt > 0;
+    }
+
+    private static bool IsHot(DamageSpecifier? damage)
+    {
+        return damage != null && damage.DamageDict.TryGetValue(HeatDamage, out var heat) && heat > 0;
     }
 
     /// <summary>
@@ -345,26 +356,13 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
         _audioSystem.PlayStatic(sound, Filter.Local(), coordinates, recordReplay: false, audioParams ?? sound.Params);
     }
 
-    /// <summary>
-    ///     The rotation in the coordinates' parent's frame that points a prototype's -y along
-    ///         <paramref name="worldDirection"/>. The emitter is square to that parent (followRotation off).
-    /// </summary>
-    private Angle GetLocalRotation(EntityCoordinates coordinates, Vector2 worldDirection)
-    {
-        if (worldDirection.LengthSquared() <= float.Epsilon)
-            return Angle.Zero;
-
-        var parentRotation = coordinates.EntityId.IsValid() ? _transformSystem.GetWorldRotation(coordinates.EntityId) : Angle.Zero;
-        return Angle.FromWorldVec(Vector2.Normalize(worldDirection)) - parentRotation;
-    }
-
-    private void SpawnImpactParticles(ProtoId<KsParticlesPrototype>? prototype, EntityCoordinates coordinates, Angle localRotation, float amount, float speed)
+    private void SpawnImpactParticles(ProtoId<KsParticlesPrototype>? prototype, EntityCoordinates coordinates, Vector2 worldDirection, float amount, float speed)
     {
         if (prototype is not { } prototypeId ||
             _particlesSystem.SpawnLocal(prototypeId, coordinates, once: true) is not { } emitterUid)
             return;
 
-        _particlesSystem.SetRotation(emitterUid, localRotation);
+        _particlesSystem.AimAlong(emitterUid, worldDirection);
         _particlesSystem.SetAmount(emitterUid, amount);
         _particlesSystem.SetSpeed(emitterUid, speed);
     }

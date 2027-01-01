@@ -40,6 +40,11 @@ public sealed partial class BloodSpraySystem : EntitySystem
         "KsSplatter3"
     };
 
+    /// <summary>
+    ///     How many ticks apart two hits on one target may land and still be of one shot, whose sprays share their mist.
+    /// </summary>
+    private const int CrowdingTicks = 1;
+
     private static readonly ProtoId<KsParticlesPrototype> SplatterMistParticles = "KsBloodSplatterMist";
     private static readonly ProtoId<KsParticlesPrototype> ExitWoundMistParticles = "KsExitWoundMist";
     private static readonly ProtoId<KsParticlesPrototype> SplatterSpriteParticles = "KsBloodSplatterSprite";
@@ -218,7 +223,7 @@ public sealed partial class BloodSpraySystem : EntitySystem
             return;
 
         var bloodColor = bloodSolution.GetColor(ProtoMan);
-        var sprayAmount = Math.Clamp((damage ?? bloodloss) / ReferenceSprayDamage, MinSprayAmount, MaxSprayAmount);
+        var sprayAmount = Math.Clamp((damage ?? bloodloss) / ReferenceSprayDamage, MinSprayAmount, MaxSprayAmount) / CountCrowdedSpray(entity.Owner);
         SpawnSplatterParticles(entity.Owner, new EntityCoordinates(broadphaseUid, localPosition), bloodColor, localDeltaUnit, sprayAmount, damage ?? 0f);
 
         bloodColor = bloodColor.WithAlpha(bloodColor.A * predictedRandom.NextFloat(0.12f, 0.2f)); // random alpha
@@ -281,6 +286,23 @@ public sealed partial class BloodSpraySystem : EntitySystem
         }
 
         StainWalls(entity.Owner, effectCoordinates, bloodColor);
+    }
+
+    /// <summary>
+    ///     Counts a spray from <paramref name="uid"/>, and returns which one of its shot it is, from 1. Sized by one over
+    ///         that, a blast of pellets comes to a few times one pellet's mist rather than all of them on top of each
+    ///         other, a solid near-black ball.
+    /// </summary>
+    private int CountCrowdedSpray(EntityUid uid)
+    {
+        var crowdingComponent = EnsureComp<KsBloodSprayCrowdingComponent>(uid);
+        var tick = _gameTiming.CurTick;
+        // Either way: a client goes back to re-predict.
+        var sameShot = Math.Abs((long)tick.Value - crowdingComponent.LastTick.Value) <= CrowdingTicks;
+
+        crowdingComponent.Count = sameShot ? crowdingComponent.Count + 1 : 1;
+        crowdingComponent.LastTick = tick;
+        return crowdingComponent.Count;
     }
 
     /// <summary>

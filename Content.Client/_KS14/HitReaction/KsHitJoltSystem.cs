@@ -35,7 +35,8 @@ public sealed partial class KsHitJoltSystem : EntitySystem
     }
 
     /// <param name="direction">Which way to knock it, in the world. Needn't be normalised; zero does nothing.</param>
-    public void Jolt(EntityUid uid, Vector2 direction, float damage)
+    /// <param name="scale">Multiplies how far <see cref="GetDistance"/> says.</param>
+    public void Jolt(EntityUid uid, Vector2 direction, float damage, float scale = 1f)
     {
         if (_reducedMotion || direction.LengthSquared() <= 0.0001f || !HasComp<SpriteComponent>(uid))
             return;
@@ -43,7 +44,7 @@ public sealed partial class KsHitJoltSystem : EntitySystem
         // One already in progress carries on from where it is, so that quick hits don't snap it back first.
         var joltComponent = EnsureComp<KsHitJoltComponent>(uid);
         joltComponent.Start = joltComponent.Current;
-        joltComponent.Peak = direction.Normalized() * GetDistance(damage);
+        joltComponent.Peak = direction.Normalized() * GetDistance(damage) * scale;
         joltComponent.Elapsed = TimeSpan.Zero;
     }
 

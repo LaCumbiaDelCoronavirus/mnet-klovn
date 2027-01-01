@@ -52,6 +52,7 @@ public sealed class KsImpactSurfaceTest : InteractionTest
     private readonly EntProtoId _testBook = "KsImpactTestBook";
     private readonly ProtoId<KsParticlesPrototype> _testSmoke = "KsImpactTestSmoke";
     private readonly ProtoId<KsParticlesPrototype> _testDebris = "KsImpactTestDebris";
+    private readonly ProtoId<KsParticlesPrototype> _testEnergyDebris = "KsImpactTestEnergyDebris";
     private readonly ProtoId<KsImpactMaterialPrototype> _testMaterial = "KsImpactTestMaterial";
     private readonly ProtoId<KsImpactMaterialPrototype> _testPaper = "KsImpactTestPaper";
     private static readonly ProtoId<DamageTypePrototype> PiercingDamage = "Piercing";
@@ -73,12 +74,17 @@ public sealed class KsImpactSurfaceTest : InteractionTest
 
 - type: ksParticles
   parent: KsImpactTestSmoke
+  id: KsImpactTestEnergyDebris
+
+- type: ksParticles
+  parent: KsImpactTestSmoke
   id: KsImpactTestPaperDebris
 
 - type: ksImpactMaterial
   id: KsImpactTestMaterial
   smoke: KsImpactTestSmoke
   debris: KsImpactTestDebris
+  energyDebris: KsImpactTestEnergyDebris
 
 - type: ksImpactMaterial
   id: KsImpactTestLight
@@ -448,10 +454,10 @@ public sealed class KsImpactSurfaceTest : InteractionTest
     }
 
     /// <summary>
-    ///     Energy puffs smoke but throws no debris, a mob gets neither, and something with no surface still smokes.
+    ///     Energy puffs smoke and throws its own debris, not a bullet's, a mob gets neither, and something with no surface still smokes.
     /// </summary>
     [Test]
-    public async Task EnergyAndMobsThrowNoDebris()
+    public async Task EnergyAndMobsThrowNoBulletDebris()
     {
         NetEntity wallNetEntity = default, mobNetEntity = default;
         await Server.WaitPost(() =>
@@ -473,10 +479,14 @@ public sealed class KsImpactSurfaceTest : InteractionTest
 
             impactSurfaceSystem.PlayImpact(CEntMan.GetEntity(wallNetEntity), coordinates, new Vector2(1f, 0f), heat, heat);
             Assert.That(ClientEmitters([_testSmoke]), Has.Count.EqualTo(1), "an energy hit puffed no smoke");
-            Assert.That(ClientEmitters([_testDebris]), Is.Empty, "an energy hit threw debris");
+            Assert.That(ClientEmitters([_testDebris]), Is.Empty, "an energy hit threw a bullet's debris");
+            Assert.That(ClientEmitters([_testEnergyDebris]), Has.Count.EqualTo(1), "an energy hit threw no sparks");
 
             impactSurfaceSystem.PlayImpact(CEntMan.GetEntity(mobNetEntity), coordinates, new Vector2(1f, 0f), piercing, piercing);
             Assert.That(ClientEmitters([_testSmoke, _testDebris]), Has.Count.EqualTo(1), "a hit on a mob spawned impact particles");
+
+            impactSurfaceSystem.PlayImpact(CEntMan.GetEntity(wallNetEntity), coordinates, new Vector2(1f, 0f), piercing, piercing);
+            Assert.That(ClientEmitters([_testEnergyDebris]), Has.Count.EqualTo(1), "a bullet threw an energy hit's sparks");
         });
     }
 

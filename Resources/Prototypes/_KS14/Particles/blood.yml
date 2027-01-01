@@ -16,19 +16,21 @@
   burst: 10
   spawning: 0
   oneShot: true
-  lifespan: 0.5
-  fade: 0.2
-  # Fainter than TGMC's, which draws the mist at full strength.
-  color: "#FFFFFF80"
+  lifespan: { kind: num, a: 0.35, b: 0.5 }
+  fade: 0.3
+  # Fainter than TGMC's, which draws the mist at full strength: ten of them overlap, and dark blood adds up to black.
+  color: "#FFFFFF5C"
   sprites:
   - sprite:
       sprite: /Textures/_KS14/Effects/Particles/blood_mist.rsi
       state: mist
-  scale: 0.25
-  velocity: [ 0, -6.25 ]
+  # A cone of puffs of every size. TGMC's are all alike, at -6.25 m/s, and travelled as one round ball.
+  scale: { kind: num, a: 0.1, b: 0.28 }
+  velocity: { kind: box, a: [ -2, -10 ], b: [ 2, -2 ] }
   friction: { kind: num, a: 0.9718, b: 0.9999 }
   drift: { kind: circle, a: 0.9375, b: 0.9375 }
-  position: { kind: circle, a: 0.125, b: 0.125 }
+  # Out of the exit wound, clear of the body.
+  position: { kind: box, a: [ -0.12, -0.35 ], b: [ 0.12, -0.1 ] }
   spin: { kind: num, a: -200, b: 200 }
   # A spray against a wall spreads along it rather than through it.
   collision:

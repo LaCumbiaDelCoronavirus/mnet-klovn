@@ -257,7 +257,7 @@ component on the atom itself; its `shared_particle_holder` has no equivalent yet
 
 TGMC's debris element is `KsImpactSurfaceSystem` (`Content.Shared/_KS14/Impacts/`). A surface names a
 `ksImpactMaterial` (`Resources/Prototypes/_KS14/Impacts/materials.yml`: its smoke, its debris, a sound and its
-chance, and how often a hit throws the full burst rather than a light one: `denseChance`, `lightAmount`,
+chance, what a shot that only burns throws instead (`energyDebris`), and how often a hit throws the full burst rather than a light one: `denseChance`, `lightAmount`,
 `lightSpeed`) with `- type: KsImpactSurface`; upstream surfaces get theirs by partial in `Impacts/Partials/surfaces.yml`.
 A non-mob without one only smokes. `KsImpactSurfaceStorageFill` swaps in another material with a chance of how
 full the entity's storage is (bookshelves: paper), worked out as items go in and out. The impact plays on each
@@ -274,7 +274,8 @@ own spray; nothing, when nothing got through.
 
 A hit of `BloodSpraySystem.HeavyHitDamage` (38) or more sprays its mist faster, up to 1.8x, and punches a share of a
 lost limb's gore out of the exit wound (`KsHeavyHitBloodExplosion`, `KsHeavyHitGibSplatter`), more the harder the hit,
-between 0.1 and 0.3 of it.
+between 0.1 and 0.3 of it. Hits that land on one target at once (a shot's pellets) share their mist: the second sprays
+half, the third a third, or together they make a near-black ball (`KsBloodSprayCrowding`).
 
 `KsGunFiringSmoke` on a gun puffs `KsGunFiringSmoke` out along each shot (`SpawnPredictedEffect`, the gun as
 source). `KsGunOverheatSmoke`, with a `KsParticles` that starts `emitting: false`, turns it on after a burst

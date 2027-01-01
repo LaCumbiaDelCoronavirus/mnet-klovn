@@ -61,17 +61,37 @@
     friction: 0.4
     radius: 0.04
 
-# DEBRIS_SPARKS: metal walls, girders, metal barricades, shuttles. Eight of them, and lit by themselves.
+# DEBRIS_SPARKS: metal walls, girders, metal barricades, shuttles. Not TGMC's eight drifting dots: streaks that flash
+# out in a cone, cool from white to orange and are gone in a quarter of a second.
 - type: ksParticles
   parent: KsImpactDebrisBase
   id: KsImpactDebrisSparks
-  count: 8
-  burst: 8
-  unshaded: true
+  count: 12
+  burst: 12
+  lifespan: { kind: num, a: 0.1, b: 0.28 }
+  fade: 0.1
+  blend: Additive
+  stretch: 0.05
   sprites:
   - sprite:
-      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
-      state: spark
+      sprite: /Textures/_KS14/Effects/Explosion/flare.rsi
+      state: flare
+  gradient:
+    colors: [ "#FFFFFF", "#FFC45A", "#FF5A1E" ]
+  color: 0
+  colorChange: 4
+  scale: { kind: num, a: 0.06, b: 0.12 }
+  position: { kind: circle, a: 0, b: 0.05 }
+  velocity: { kind: box, a: [ -6, -16 ], b: [ 6, -5 ] }
+  drift: 0
+
+# A laser or a plasma bolt: fewer, slower specks of what it melted. Ours; TGMC's energy weapons throw nothing.
+- type: ksParticles
+  parent: KsImpactDebrisSparks
+  id: KsImpactEnergySparks
+  count: 9
+  burst: 9
+  velocity: { kind: box, a: [ -5, -11 ], b: [ 5, -3 ] }
 
 - type: ksParticles
   parent: KsImpactDebrisBase

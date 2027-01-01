@@ -3,17 +3,23 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Client._KS14.HitReaction;
+using Content.Client._KS14.Weapons.Melee;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared._KS14.CCVar;
+using Content.Shared._KS14.HitReaction;
+using Content.Shared._KS14.Particles;
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
+using Content.Shared.Effects;
 using Content.Shared.Stealth.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._KS14.HitReaction;
 
@@ -29,6 +35,9 @@ public sealed class KsHitReactionTest : InteractionTest
     private const string Mob = "MobHuman";
     private const string BluntWeapon = "KsTestHitBluntWeapon";
     private const string SlashWeapon = "KsTestHitSlashWeapon";
+    private const string Wall = "KsTestHitWall";
+
+    private static readonly ProtoId<KsParticlesPrototype> HeavySparks = "KsMeleeHeavySparks";
 
     // The client-only effects the weapons above should leave behind, and the arc their light swing draws.
     private const string BurstEffect = "KsMeleeImpactBurst";
@@ -58,6 +67,13 @@ public sealed class KsHitReactionTest : InteractionTest
     damage:
       types:
         Slash: 5
+
+- type: entity
+  id: {Wall}
+  components:
+  - type: Sprite
+  - type: KsImpactSurface
+    material: Default
 ";
 
     [Test]
@@ -115,6 +131,53 @@ public sealed class KsHitReactionTest : InteractionTest
         await Client.WaitPost(() => CEntMan.EnsureComponent<StealthComponent>(targetUid));
         await PlayClientHit(targetUid);
         Assert.That(CEntMan.HasComponent<KsHitFlashComponent>(targetUid), Is.False, "a hidden target should not flash");
+    }
+
+    /// <summary>
+    ///     A hit tints a mob part of the way to the flash's colour, and however fast the hits come the sprite gets its own
+    ///         colour back. A wall is not tinted.
+    /// </summary>
+    [Test]
+    public async Task HitTintsMobsPartlyAndWallsNot()
+    {
+        await SpawnTarget(Mob);
+        var mobUid = CTarget!.Value;
+        var original = CEntMan.GetComponent<SpriteComponent>(mobUid).Color;
+        var greenest = 1f;
+
+        for (var hit = 0; hit < 3; hit++)
+        {
+            await Tint(mobUid);
+            await RunClientTicks(2, () => greenest = MathF.Min(greenest, CEntMan.GetComponent<SpriteComponent>(mobUid).Color.G));
+        }
+
+        Assert.That(greenest, Is.InRange(0.2f, 0.9f), "a hit should tint a mob, but not make it solid red");
+        await RunSeconds(1f);
+        Assert.That(CEntMan.GetComponent<SpriteComponent>(mobUid).Color, Is.EqualTo(original), "the tint should clear");
+
+        await SpawnTarget(Wall);
+        var wallUid = CTarget!.Value;
+        await Tint(wallUid);
+        Assert.That(CEntMan.HasComponent<ColorFlashEffectComponent>(wallUid), Is.False, "a wall should not be tinted");
+    }
+
+    /// <summary>
+    ///     A wide swing knocks its target further than a light attack of the same damage, and throws sparks.
+    /// </summary>
+    [Test]
+    public async Task HeavyHitShowsMoreThanALightOne()
+    {
+        await SpawnTarget(Mob);
+
+        var light = await ShowMelee(heavy: false);
+        var heavy = await ShowMelee(heavy: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(heavy.Jolt, Is.GreaterThan(light.Jolt), "a heavy hit should knock further");
+            Assert.That(light.Sparks, Is.Zero, "a light hit should throw no sparks");
+            Assert.That(heavy.Sparks, Is.EqualTo(1), "a heavy hit should throw one burst of sparks");
+        });
     }
 
     [Test]
@@ -247,6 +310,36 @@ public sealed class KsHitReactionTest : InteractionTest
     private async Task Attack(NetEntity? target, NetEntity weapon)
     {
         await Client.WaitPost(() => CEntMan.RaisePredictiveEvent(new LightAttackEvent(target, weapon, TargetCoords)));
+    }
+
+    private async Task Tint(EntityUid uid)
+    {
+        await Client.WaitPost(() => CEntMan.System<SharedColorFlashEffectSystem>().RaiseEffect(Color.Red, [uid], Filter.Local()));
+    }
+
+    private async Task<(float Jolt, int Sparks)> ShowMelee(bool heavy)
+    {
+        await RunSeconds(1f); // anything left of the last one
+
+        var jolt = 0f;
+        var sparks = 0;
+        await Client.WaitPost(() =>
+        {
+            var hit = new KsMeleeHit(CPlayer, [CTarget!.Value], 10f, heavy, KsMeleeImpact.Blunt);
+            CEntMan.System<KsHitReactionSystem>().PlayMeleeHit(hit);
+            CEntMan.System<KsMeleeContactSystem>().SpawnImpacts(hit);
+
+            var peak = CEntMan.GetComponent<KsHitJoltComponent>(CTarget!.Value).Peak;
+            jolt = peak.Length();
+            var query = CEntMan.AllEntityQueryEnumerator<KsParticlesComponent>();
+            while (query.MoveNext(out var particlesComponent))
+            {
+                if (particlesComponent.Prototype == HeavySparks)
+                    sparks++;
+            }
+        });
+
+        return (jolt, sparks);
     }
 
     private async Task PlayClientHit(EntityUid targetUid)
