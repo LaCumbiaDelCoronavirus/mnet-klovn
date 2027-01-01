@@ -66,10 +66,7 @@ public sealed partial class KsExplosionStageSystem : EntitySystem
         // Looked up now: by the time the debris flies, the blast may have taken the floor away.
         ReadGround(effect);
 
-        if (!effect.Comp.Visuals.Tiers.TryGetValue(effect.Comp.Tier, out var stages))
-            return;
-
-        foreach (var stage in stages)
+        foreach (var stage in effect.Comp.Visuals.GetStages(effect.Comp.Tier))
         {
             if (!ShouldPlay(stage, effect.Comp))
                 continue;

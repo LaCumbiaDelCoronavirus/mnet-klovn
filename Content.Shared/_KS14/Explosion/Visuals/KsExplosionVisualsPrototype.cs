@@ -1,3 +1,5 @@
+using Content.Shared._KS14.Particles;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
@@ -5,7 +7,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._KS14.Explosion.Visuals;
 
 /// <summary>
-///     How an explosion looks and how hard it shakes the camera, named by <see cref="ExplosionPrototype.KsVisuals"/>.
+///     How an explosion looks and how hard it shakes the camera, and what is heard after the blast itself, named by <see cref="ExplosionPrototype.KsVisuals"/>.
 ///         Only the client reads it, and none of it changes what the explosion does.
 /// </summary>
 [Prototype]
@@ -77,6 +79,23 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     [DataField]
     public float Shake = 1f;
 
+    #region Sounds after the blast
+
+    /// <summary>
+    ///     What it threw up coming down again, from a <see cref="KsExplosionTier.Normal"/> explosion or bigger. Null for
+    ///         one that throws up nothing that would be heard.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? DebrisSound;
+
+    /// <summary>
+    ///     A station's hull settling after a <see cref="KsExplosionTier.Large"/> explosion on it. Null leaves it silent.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? CreakSound;
+
+    #endregion
+
     /// <summary>
     ///     The fewest rings of tiles an explosion spreads over to count as each tier. It gets the highest it reaches.
     /// </summary>
@@ -96,6 +115,13 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     public Dictionary<KsExplosionTier, List<KsExplosionStage>> Tiers = new();
 
     /// <summary>
+    ///     What differs from <see cref="Tiers"/>, by the particles named there. For visuals that are a parent's with
+    ///         something more, less or replaced, so that they follow it in the rest.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<KsParticlesPrototype>, KsExplosionStageChange> StageChanges = new();
+
+    /// <summary>
     ///     The tier of an explosion that spreads over <paramref name="rings"/> rings of tiles.
     /// </summary>
     public KsExplosionTier GetTier(int rings)
@@ -108,6 +134,22 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
         }
 
         return best;
+    }
+
+    /// <summary>
+    ///     What an explosion of <paramref name="tier"/> throws out, with <see cref="StageChanges"/> made.
+    /// </summary>
+    public IEnumerable<KsExplosionStage> GetStages(KsExplosionTier tier)
+    {
+        if (!Tiers.TryGetValue(tier, out var stages))
+            yield break;
+
+        foreach (var stage in stages)
+        {
+            var changed = StageChanges.TryGetValue(stage.Particles, out var change) ? stage.With(change) : stage;
+            if (changed.Amount > 0f)
+                yield return changed;
+        }
     }
 }
 

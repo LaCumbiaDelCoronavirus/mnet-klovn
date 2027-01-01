@@ -165,7 +165,7 @@ The engine resets the model transform to identity and the shader to default **be
 - **Parameters are read at batch flush time, not at `Draw` time.** Draw commands store only the instance handle. Changing a parameter on the same instance between two draws in one flush makes all of them use the last value. Rule: **one `InstanceUnique()` per distinct parameter set drawn in the same flush** (dictionary keyed by entity or value; `EmissiveOverlay` and `KsLaserSightEmissiveOverlay` key by intensity). `RenderInRenderTarget` flushes, so parameters are safe to change between separate calls to it.
 - Dispose unique instances yourself (`DisposeBehavior`, or prune unseen ones each frame as `EmissiveOverlay` does). Never dispose the shared `Instance()`. A disposed instance: `UseShader` throws `ArgumentException`, `SetParameter` throws `ObjectDisposedException`.
 - Screen-reading shader overlays (`DrunkOverlay` etc.): `RequestScreenTexture => true`, then in `Draw`: `shader.SetParameter("SCREEN_TEXTURE", ScreenTexture); handle.UseShader(shader); handle.DrawRect(args.WorldBounds, Color.White); handle.UseShader(null);`. Gate in `BeforeDraw` so the copy is skipped when idle. The screen buffer is shared, it "does not consider viewports".
-- Shader pixel coordinates from world positions: `args.Viewport.WorldToLocal(worldPos)` (viewport pixels, Y from top), as `SingularityOverlay` / `KsShockwaveOverlay` do. Do not use `IViewportControl.WorldToScreen`.
+- Shader pixel coordinates from world positions: `args.Viewport.WorldToLocal(worldPos)` (viewport pixels, Y from top), as `SingularityOverlay` does. Do not use `IViewportControl.WorldToScreen`.
 - `.swsl` header `light_mode unshaded;` makes a shader ignore lighting.
 
 ## 5. Frames, interpolation, directions
@@ -269,7 +269,8 @@ Rendering code is client/shared content and is type-checked at assembly load aga
 | `_KS14/LockOn/KsLockOnIndicatorOverlay.cs` | `WorldSpace` lock-on brackets plus one chevron per locking shooter in the grid frame (map-space direction rotated by minus the grid rotation), all gathered into reusable scratch in BeforeDraw. |
 | `_KS14/Trail/KsTrailOverlay.cs` | `WorldSpaceEntities` with explicit `DrawDepth.Effects` ZIndex; `BeforeDraw` existence gating. |
 | `_KS14/Emissive/EmissiveOverlay.cs`, `EmissiveOverlaySystem.cs` | Per-entity unique shaders with pruning, grid loop, `SystemCollectionHookManager` registration. |
-| `_KS14/Explosion/Shockwave/KsShockwaveOverlay.cs`, `Singularity/SingularityOverlay.cs` | BeforeDraw computes viewport-local shader coordinates into arrays, Draw feeds the shader. |
+| `_KS14/Explosion/Shockwave/KsShockwaveOverlay.cs` | Screen-reading shader in world metres on a quad per effect, with one shader instance each. |
+| `Singularity/SingularityOverlay.cs` | BeforeDraw computes viewport-local shader coordinates into arrays, Draw feeds the shader. |
 | `_KS14/ShaderStatusEffect/KsShaderStatusEffectOverlay.cs`, `Drunk/DrunkOverlay.cs` | `RequestScreenTexture` full-screen shaders gated by BeforeDraw. |
 | `_KS14/Atmos/ChemicalFire/ChemicalFireOverlay.cs` | `WorldSpaceEntities` + grid-local entity loop. |
 | `Atmos/Overlays/GasTileHeatBlurOverlay.cs` | Per-viewport render targets via `OverlayResourceCache`, recreated when size changes. |

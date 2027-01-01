@@ -1,3 +1,4 @@
+using Content.Client._KS14.Graphics;
 using Content.Shared._KS14.IoC;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
@@ -19,7 +20,12 @@ public sealed partial class KsShockwaveOverlaySystem : EntitySystem
 
     private void OnDependenciesReady(IDependencyCollection dependencyCollection)
     {
-        var shockwaveOverlay = new KsShockwaveOverlay(ProtoMan.Index(ShaderPrototype).InstanceUnique());
+        var shaderPrototype = ProtoMan.Index(ShaderPrototype);
+        var shaders = new ShaderInstance[KsShockwaveSystem.MaxShockwaves];
+        for (var i = 0; i < shaders.Length; i++)
+            shaders[i] = shaderPrototype.InstanceUnique();
+
+        var shockwaveOverlay = new KsShockwaveOverlay(shaders);
         dependencyCollection.InjectDependencies(shockwaveOverlay, oneOff: true);
 
         _overlayManager.AddOverlay(shockwaveOverlay);
@@ -28,6 +34,6 @@ public sealed partial class KsShockwaveOverlaySystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
-        _overlayManager.RemoveOverlay<KsShockwaveOverlay>();
+        _overlayManager.KsRemoveAndDisposeOverlay<KsShockwaveOverlay>();
     }
 }

@@ -1,5 +1,6 @@
 using Content.Shared._KS14.Explosion.Visuals;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Explosion;
@@ -47,4 +48,47 @@ public sealed partial class ExplosionPrototype
     /// </summary>
     [DataField]
     public ProtoId<KsExplosionVisualsPrototype>? KsVisuals = "KsExplosionFire";
+
+    /// <summary>
+    ///     The <see cref="Sound"/> of an explosion over at least <see cref="KsLargeSoundIterationThreshold"/> rings of
+    ///         tiles. Null plays <see cref="Sound"/> however big it is, as a type with a sound of its own should.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? KsLargeSound = new SoundCollectionSpecifier("KsExplosionLarge", AudioParams.Default.WithVariation(0.08f));
+
+    /// <summary>
+    ///     The <see cref="SoundFar"/> of an explosion over at least <see cref="KsLargeSoundIterationThreshold"/> rings of
+    ///         tiles. Null plays <see cref="SoundFar"/> however big it is.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? KsLargeSoundFar = new SoundCollectionSpecifier("KsExplosionFar", AudioParams.Default.WithVolume(2f).WithVariation(0.08f));
+
+    /// <summary>
+    ///     How many rings of tiles an explosion spreads over to sound large.
+    /// </summary>
+    [DataField]
+    public int KsLargeSoundIterationThreshold = 10;
+
+    /// <summary>
+    ///     What an explosion over <paramref name="rings"/> rings of tiles sounds like to those near it.
+    /// </summary>
+    public SoundSpecifier KsGetSound(int rings)
+    {
+        if (rings < SmallSoundIterationThreshold)
+            return SmallSound;
+
+        return rings >= KsLargeSoundIterationThreshold && KsLargeSound is { } largeSound ? largeSound : Sound;
+    }
+
+    /// <summary>
+    ///     What an explosion over <paramref name="rings"/> rings of tiles sounds like to those out of range of
+    ///         <see cref="KsGetSound"/>.
+    /// </summary>
+    public SoundSpecifier KsGetSoundFar(int rings)
+    {
+        if (rings < SmallSoundIterationThreshold)
+            return SmallSoundFar;
+
+        return rings >= KsLargeSoundIterationThreshold && KsLargeSoundFar is { } largeSoundFar ? largeSoundFar : SoundFar;
+    }
 }

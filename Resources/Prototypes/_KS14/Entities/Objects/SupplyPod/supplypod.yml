@@ -332,6 +332,9 @@
     params:
       pitch: 0.7
       volume: -5
+  # Its own sounds at any size.
+  ksLargeSound: null
+  ksLargeSoundFar: null
 
 ## Flare
 

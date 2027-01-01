@@ -369,9 +369,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // So actually maybe don't use Filter.Pvs at all and only use AddInRange?
         var audioRange = Math.Min(iterationIntensity.Count * 2, MaxExplosionAudioRange);
         var filter = Filter.Pvs(pos).AddInRange(pos, audioRange);
-        var sound = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
-            ? queued.Proto.SmallSound
-            : queued.Proto.Sound;
+        var sound = queued.Proto.KsGetSound(iterationIntensity.Count); // KS14: count < SmallSoundIterationThreshold ? SmallSound : Sound -> with a large one too
 
         _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
 
@@ -379,9 +377,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // far sound should play for anyone who wasn't in range of any of the effects of the bomb
         var farAudioRange = iterationIntensity.Count * 5;
         var farFilter = Filter.Empty().AddInRange(pos, farAudioRange).RemoveInRange(pos, audioRange);
-        var farSound = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
-            ? queued.Proto.SmallSoundFar
-            : queued.Proto.SoundFar;
+        var farSound = queued.Proto.KsGetSoundFar(iterationIntensity.Count); // KS14: count < SmallSoundIterationThreshold ? SmallSoundFar : SoundFar -> with a large one too
 
         _audio.PlayGlobal(farSound, farFilter, true, farSound.Params);
 
