@@ -1,0 +1,176 @@
+# The streak of light behind each projectile. Everything fired as a bullet has the plain one unless it is listed here.
+
+- type: !PartialOnly entity
+  id: BaseBullet
+  components:
+  - type: KsTracer
+
+# Bullets
+
+- type: !PartialOnly entity
+  id: BaseBulletIncendiary
+  components:
+  - type: KsTracer
+    color: "#ff7a3099"
+
+- type: !PartialOnly entity
+  id: BaseBulletUranium
+  components:
+  - type: KsTracer
+    color: "#8dff6a99"
+
+- type: !PartialOnly entity
+  id: BulletAntiMateriel
+  components:
+  - type: KsTracer
+    width: 0.1
+    duration: 0.15
+
+- type: !PartialOnly entity
+  id: BulletAntiMaterielAP
+  components:
+  - type: KsTracer
+    width: 0.1
+    duration: 0.15
+
+# Energy bolts, in the colour of each
+
+- type: !PartialOnly entity
+  id: BulletLaser
+  components:
+  - type: KsTracer
+    color: "#ff523899"
+
+- type: !PartialOnly entity
+  id: BulletEnergyTurretBase
+  components:
+  - type: KsTracer
+    color: "#ff523899"
+
+- type: !PartialOnly entity
+  id: BulletDisabler
+  components:
+  - type: KsTracer
+    color: "#4fd8ff99"
+
+- type: !PartialOnly entity
+  id: BulletDisablerPractice
+  components:
+  - type: KsTracer
+    color: "#4fd8ff99"
+
+- type: !PartialOnly entity
+  id: BulletDisablerSmg
+  components:
+  - type: KsTracer
+    color: "#4fd8ff99"
+
+- type: !PartialOnly entity
+  id: BulletEnergyTurretDisabler
+  components:
+  - type: KsTracer
+    color: "#4fd8ff99"
+
+- type: !PartialOnly entity
+  id: WatcherBolt
+  components:
+  - type: KsTracer
+    color: "#4fd8ff99"
+
+- type: !PartialOnly entity
+  id: WatcherBoltMagmawing
+  components:
+  - type: KsTracer
+    color: "#ff7a3099"
+
+- type: !PartialOnly entity
+  id: BulletTaser
+  components:
+  - type: KsTracer
+    color: "#ffe14f99"
+
+- type: !PartialOnly entity
+  id: TeslaGunBullet
+  components:
+  - type: KsTracer
+    color: "#7fb8ff99"
+
+- type: !PartialOnly entity
+  id: BulletKinetic
+  components:
+  - type: KsTracer
+    color: "#d8e8ff66"
+
+- type: !PartialOnly entity
+  id: BulletKineticShuttle
+  components:
+  - type: KsTracer
+    color: "#d8e8ff66"
+
+- type: !PartialOnly entity
+  id: BulletCharge
+  components:
+  - type: KsTracer
+    color: "#d8e8ff66"
+
+- type: !PartialOnly entity
+  id: BulletAcid
+  components:
+  - type: KsTracer
+    color: "#9dff5a66"
+
+- type: !PartialOnly entity
+  id: BasiliskRay
+  components:
+  - type: KsTracer
+    color: "#bff3ff66"
+
+# None: grenades, rockets, magic and particles are not bullets
+
+- type: !PartialOnly entity
+  id: BaseBulletTrigger
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: BulletGrenadeBaton
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: BulletInstakillMagic
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: ProjectileHealingBolt
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: ProjectileIcicle
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: ProjectilePolyboltBase
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: AnomalousParticleDelta
+  components:
+  - type: KsTracer
+    color: "#00000000"
+
+- type: !PartialOnly entity
+  id: ParticlesProjectile
+  components:
+  - type: KsTracer
+    color: "#00000000"

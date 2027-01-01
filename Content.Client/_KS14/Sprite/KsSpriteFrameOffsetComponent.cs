@@ -82,4 +82,9 @@ public enum KsSpriteFrameOffset : byte
     ///     A mob knocked aside by a hit (<c>KsHitJoltSystem</c>).
     /// </summary>
     HitJolt,
+
+    /// <summary>
+    ///     A casing flying out of the gun that fired it (<c>KsCasingFlightSystem</c>).
+    /// </summary>
+    CasingFlight,
 }
