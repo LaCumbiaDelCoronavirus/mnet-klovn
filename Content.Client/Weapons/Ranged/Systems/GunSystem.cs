@@ -43,6 +43,7 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private Robust.Client.Timing.IClientGameTiming _ksClientTiming = default!; // KS14
     [Dependency] private Content.Client._KS14.Weapons.GunEffects.KsMuzzleFlashSystem _ksMuzzleFlashSystem = default!; // KS14
+    [Dependency] private Content.Client._KS14.Weapons.GunEffects.KsHeldGunKickSystem _ksHeldGunKickSystem = default!; // KS14
 
     /// <summary>
     ///     KS14: the latest a flash may turn up after its shot and still be shown. See <see cref="CreateEffect"/>.
@@ -326,6 +327,7 @@ public sealed partial class GunSystem : SharedGunSystem
         }
 
         _ksMuzzleFlashSystem.Apply(ent, message.Angle); // KS14
+        _ksHeldGunKickSystem.Kick(gunUid, message.Angle); // KS14
 
         // STDA14: Separated muzzle animation code into GunSystem.Stda14.DoMuzzleEffect
         var lifetime = 0.4f;
