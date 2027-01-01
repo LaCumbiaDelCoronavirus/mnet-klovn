@@ -7,7 +7,7 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests._KS14.Explosion;
 
 /// <summary>
-///     The timing of an explosion's effects, without a client: how fire spreads, how the light falls, and how far away
+///     The timing of an explosion's effects, without a client: when fire appears, how the light falls, and how far away
 ///         the camera shakes.
 /// </summary>
 [TestFixture]
@@ -15,26 +15,26 @@ public sealed class KsExplosionTimingTest
 {
     private const float FrameTime = 1f / 60f;
 
-    /// <summary>
-    ///     However big, a blast is fully alight this soon.
-    /// </summary>
-    private const float SpreadCap = 0.28f;
-
     [TestCase(1)]
     [TestCase(8)]
     [TestCase(60)]
-    public void FireSpreadsOutwardsWithinTheCap(int rings)
+    public void FireAppearsWithTheDamage(int rings)
     {
         var reveal = new KsExplosionFireReveal(rings, durationScale: 1f);
-        reveal.Advance(0f, int.MaxValue);
-        Assert.That(reveal.Revealed, rings == 1 ? Is.EqualTo(1) : Is.InRange(1, rings - 1), "It starts at the centre.");
+        reveal.Advance(FrameTime, int.MaxValue);
 
-        reveal.Advance(SpreadCap, int.MaxValue);
-        Assert.That(reveal.Finished, Is.True);
-        for (var ring = 1; ring < rings; ring++)
+        using (Assert.EnterMultipleScope())
         {
-            Assert.That(reveal.GetStart(ring), Is.GreaterThan(reveal.GetStart(ring - 1)));
-            Assert.That(reveal.GetLife(ring), Is.LessThan(reveal.GetLife(ring - 1)));
+            Assert.That(reveal.Finished, Is.True, "A floor would be seen breaking ahead of the fire.");
+            for (var ring = 0; ring < rings; ring++)
+                Assert.That(reveal.GetStart(ring), Is.Zero, "What is there at first began with the effect.");
+
+            // Only how it swells and burns out shows that it spreads outwards.
+            for (var ring = 1; ring < rings; ring++)
+            {
+                Assert.That(reveal.GetSwellTime(ring), Is.GreaterThan(reveal.GetSwellTime(ring - 1)));
+                Assert.That(reveal.GetLife(ring), Is.LessThan(reveal.GetLife(ring - 1)));
+            }
         }
     }
 
