@@ -1,0 +1,43 @@
+# What explodes in a look of its own, whatever the player chose (_KS14/Explosion/Looks).
+
+# Projectiles/projectiles.yml: rockets, a warhead's flash.
+- type: !PartialOnly entity
+  id: BulletRocket
+  components:
+  - type: KsExplosionLook
+    look: Punch
+
+# Projectiles/projectiles.yml: the launcher's frag grenade.
+- type: !PartialOnly entity
+  id: BulletGrenadeFrag
+  components:
+  - type: KsExplosionLook
+    look: Punch
+
+# Projectiles/magic.yml: a fireball, over the BulletRocket it is made from.
+- type: !PartialOnly entity
+  id: ProjectileFireball
+  components:
+  - type: KsExplosionLook
+    look: Fireball
+
+# Bombs/pipebomb.yml: black powder.
+- type: !PartialOnly entity
+  id: PipeBomb
+  components:
+  - type: KsExplosionLook
+    look: Soot
+
+# Storage/Tanks/tanks.yml: burning fuel, the other welding tanks with it.
+- type: !PartialOnly entity
+  id: WeldingFuelTank
+  components:
+  - type: KsExplosionLook
+    look: Soot
+
+# Wallmounts/Storage/wall_dispensers.yml: likewise.
+- type: !PartialOnly entity
+  id: FuelDispenser
+  components:
+  - type: KsExplosionLook
+    look: Soot

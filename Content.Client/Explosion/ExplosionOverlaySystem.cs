@@ -52,6 +52,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         ent.Comp.ExplosionType = state.ExplosionType;
         ent.Comp.SpaceMatrix = state.SpaceMatrix;
         ent.Comp.SpaceTileSize = state.SpaceTileSize;
+        ent.Comp.KsLook = state.KsLook; // KS14: added
     }
 
     /// <summary>

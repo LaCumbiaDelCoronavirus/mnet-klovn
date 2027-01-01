@@ -18,6 +18,7 @@ public sealed partial class ExplosionVisualsComponent : Component
     public string ExplosionType = string.Empty;
     public Matrix3x2 SpaceMatrix;
     public ushort SpaceTileSize;
+    public Robust.Shared.Prototypes.ProtoId<Content.Shared._KS14.Explosion.Visuals.KsExplosionLookPrototype>? KsLook; // KS14: the look the exploding entity names
 }
 
 [Serializable, NetSerializable]
@@ -30,6 +31,7 @@ public sealed class ExplosionVisualsState : ComponentState
     public string ExplosionType = string.Empty;
     public Matrix3x2 SpaceMatrix;
     public ushort SpaceTileSize;
+    public Robust.Shared.Prototypes.ProtoId<Content.Shared._KS14.Explosion.Visuals.KsExplosionLookPrototype>? KsLook; // KS14: the look the exploding entity names
 
     public ExplosionVisualsState(
         MapCoordinates epicenter,

@@ -311,6 +311,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
             // they are close enough to combine so just add total intensity and prevent queuing another one
             queued.TotalIntensity += totalIntensity;
+            queued.KsLook ??= KsGetExplosionLook(cause); // KS14: added, the first look named among them
             return;
         }
 
@@ -326,6 +327,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             Cause = cause,
             KsUser = ksUser, // KS14: who set it off
             KsRecipient = ksRecipient, // KS14: who is paid for it
+            KsLook = KsGetExplosionLook(cause), // KS14: added
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -350,6 +352,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         var (area, iterationIntensity, spaceData, gridData, spaceMatrix) = results.Value;
 
         var visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
+        KsSetExplosionLook(visualEnt, queued.KsLook); // KS14: added
 
         // camera shake
         CameraShake(iterationIntensity.Count * 4f, pos, queued.TotalIntensity);

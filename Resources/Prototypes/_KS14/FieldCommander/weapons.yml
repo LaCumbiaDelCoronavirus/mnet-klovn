@@ -2,6 +2,7 @@
 
 - type: explosion
   id: KsAntiPersonnelRocket
+  ksLook: Punch
   damagePerIntensity:
     types:
       Heat: 5

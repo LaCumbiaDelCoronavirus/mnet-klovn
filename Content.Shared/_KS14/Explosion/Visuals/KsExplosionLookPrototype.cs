@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._KS14.Explosion.Visuals;
 
 /// <summary>
-///     A style that a player can choose for explosions: other visuals in place of the usual ones, for some of the
+///     A style of explosion, which a player can choose and content can ask for: other visuals in place of the usual ones, for some of the
 ///         explosion types and sizes. What it doesn't name looks as usual.
 /// </summary>
 [Prototype]
@@ -13,7 +13,7 @@ public sealed partial class KsExplosionLookPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    ///     The biggest explosions that it changes.
+    ///     The biggest explosions that it changes when the player chose it. Where content names it, it changes any size.
     /// </summary>
     [DataField]
     public KsExplosionTier MaxTier = KsExplosionTier.Large;

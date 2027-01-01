@@ -80,7 +80,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         KsExplosionVisualsPrototype visuals)
     {
         var rings = source.Comp.Intensity.Count;
-        visuals = _lookSystem.Apply(visuals, rings);
+        visuals = _lookSystem.Apply(visuals, rings, source.Comp.KsLook ?? explosionPrototype.KsLook);
 
         // Counted before this one exists.
         var crowd = CountCrowd(epicenter);

@@ -50,6 +50,13 @@ public sealed partial class ExplosionPrototype
     public ProtoId<KsExplosionVisualsPrototype>? KsVisuals = "KsExplosionFire";
 
     /// <summary>
+    ///     The look this explosion is drawn in, whatever the player chose. A <c>KsExplosionLook</c> component on what
+    ///         exploded goes over this. Null leaves it to the player.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsExplosionLookPrototype>? KsLook;
+
+    /// <summary>
     ///     The <see cref="Sound"/> of an explosion over at least <see cref="KsLargeSoundIterationThreshold"/> rings of
     ///         tiles. Null plays <see cref="Sound"/> however big it is, as a type with a sound of its own should.
     /// </summary>

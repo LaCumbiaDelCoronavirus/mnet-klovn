@@ -48,6 +48,8 @@
     intensitySlope: 3
     maxTileBreak: 0
     canCreateVacuum: false
+  - type: KsExplosionLook
+    look: Punch
   - type: DeleteOnTrigger
 
 # Where a mortar shell is coming down: a strike warning (Effects/SupplyPod/strike_warning.yml) toned down, a mortar

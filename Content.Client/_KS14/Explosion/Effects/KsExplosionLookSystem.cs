@@ -6,7 +6,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._KS14.Explosion.Effects;
 
 /// <summary>
-///     Swaps an explosion's visuals for those of the style the player chose (<see cref="KsCCVars.ExplosionLook"/>).
+///     Swaps an explosion's visuals for those of its style: the one the exploding entity names, or its explosion type,
+///         or else the one the player chose (<see cref="KsCCVars.ExplosionLook"/>).
 /// </summary>
 public sealed partial class KsExplosionLookSystem : EntitySystem
 {
@@ -31,10 +32,17 @@ public sealed partial class KsExplosionLookSystem : EntitySystem
     ///     What an explosion that spreads over <paramref name="rings"/> rings of tiles has instead of
     ///         <paramref name="visuals"/>, which is often just those.
     /// </summary>
-    public KsExplosionVisualsPrototype Apply(KsExplosionVisualsPrototype visuals, int rings)
+    /// <param name="named">
+    ///     The look that content asks for, by the exploding entity or else the explosion type. It is used however big the
+    ///         explosion is: <see cref="KsExplosionLookPrototype.MaxTier"/> only limits the player's own choice.
+    /// </param>
+    public KsExplosionVisualsPrototype Apply(
+        KsExplosionVisualsPrototype visuals,
+        int rings,
+        ProtoId<KsExplosionLookPrototype>? named = null)
     {
-        if (ProtoMan.TryIndex(_look, out var look) &&
-            visuals.GetTier(rings) <= look.MaxTier &&
+        if (ProtoMan.TryIndex(named ?? _look, out var look) &&
+            (named != null || visuals.GetTier(rings) <= look.MaxTier) &&
             look.Visuals.TryGetValue(visuals.ID, out var replacement))
             return ProtoMan.Index(replacement);
 
