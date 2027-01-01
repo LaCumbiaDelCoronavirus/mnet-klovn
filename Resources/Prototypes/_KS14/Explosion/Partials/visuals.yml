@@ -4,6 +4,7 @@
 - type: !PartialOnly explosion
   id: DemolitionCharge
   ksVisuals: KsExplosionBreaching
+  ksLook: Soot
 
 - type: !PartialOnly explosion
   id: FireBomb

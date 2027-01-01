@@ -8,6 +8,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Shared._KS14.CCVar;
 using Content.Shared._KS14.Explosion.Visuals;
 using Content.Shared.Explosion;
+using Content.Shared.Explosion.Components;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -17,7 +18,8 @@ using Robust.UnitTesting.Pool;
 namespace Content.IntegrationTests.Tests._KS14.Explosion;
 
 /// <summary>
-///     Choosing another style for explosions (<see cref="KsCCVars.ExplosionLook"/>) while in game.
+///     Which style an explosion is drawn in: the one the exploding entity names, then its type's, then the player's
+///         choice (<see cref="KsCCVars.ExplosionLook"/>).
 /// </summary>
 [TestFixture]
 [TestOf(typeof(KsExplosionLookSystem))]
@@ -27,10 +29,18 @@ public sealed class KsExplosionLookTest : GameTest
 
     private const string Look = "KsTestLook";
 
+    private readonly ProtoId<ExplosionPrototype> _explosionWithLook = "KsTestLookExplosionWithLook";
+    private readonly ProtoId<KsExplosionVisualsPrototype> _third = "KsTestLookThird";
+    private readonly ProtoId<KsExplosionLookPrototype> _lookId = Look;
+    private readonly EntProtoId _bomb = "KsTestLookBomb";
+
     private readonly ProtoId<ExplosionPrototype> _explosion = "KsTestLookExplosion";
     private readonly ProtoId<KsExplosionVisualsPrototype> _usual = "KsTestLookUsual";
     private readonly ProtoId<KsExplosionVisualsPrototype> _other = "KsTestLookOther";
     private readonly ProtoId<KsExplosionVisualsPrototype> _unnamed = "KsTestLookUnnamed";
+
+    private static readonly ProtoId<ExplosionPrototype> DemolitionCharge = "DemolitionCharge";
+    private static readonly EntProtoId ProjectileFireball = "ProjectileFireball";
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -42,6 +52,31 @@ public sealed class KsExplosionLookTest : GameTest
   tileBreakChance: [ 0 ]
   tileBreakIntensity: [ 0 ]
   ksVisuals: KsTestLookUsual
+
+- type: explosion
+  id: KsTestLookExplosionWithLook
+  damagePerIntensity:
+    types:
+      Blunt: 0
+  tileBreakChance: [ 0 ]
+  tileBreakIntensity: [ 0 ]
+  ksVisuals: KsTestLookUsual
+  ksLook: KsTestLookThirdLook
+
+- type: entity
+  id: KsTestLookBomb
+  components:
+  - type: KsExplosionLook
+    look: KsTestLook
+
+- type: ksExplosionVisuals
+  parent: KsTestLookUsual
+  id: KsTestLookThird
+
+- type: ksExplosionLook
+  id: KsTestLookThirdLook
+  visuals:
+    KsTestLookUsual: KsTestLookThird
 
 - type: ksExplosionVisuals
   id: KsTestLookUsual
@@ -89,6 +124,28 @@ public sealed class KsExplosionLookTest : GameTest
     }
 
     [Test]
+    public async Task ContentNamesLookOverThePlayer()
+    {
+        await OverrideCVar(Side.Client, KsCCVars.ExplosionParticleCull, false);
+        var testMap = await Pair.CreateTestMap();
+        await Pair.RunTicksSync(5);
+
+        var (typeVisuals, _) = await ExplodeAsync(testMap.MapUid, 100.5f, _explosionWithLook);
+        var (entityVisuals, _) = await ExplodeAsync(testMap.MapUid, 200.5f, _explosionWithLook, _bomb);
+        var (entityOnlyVisuals, _) = await ExplodeAsync(testMap.MapUid, 300.5f, _explosion, _bomb);
+        await OverrideCVar(Side.Client, KsCCVars.ExplosionLook, Look);
+        var (typeOverPlayerVisuals, _) = await ExplodeAsync(testMap.MapUid, 400.5f, _explosionWithLook);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(typeVisuals, Is.EqualTo(_third), "The explosion type's look was not used.");
+            Assert.That(entityVisuals, Is.EqualTo(_other), "The exploding entity's look should go over its type's.");
+            Assert.That(entityOnlyVisuals, Is.EqualTo(_other), "The exploding entity's look was not used.");
+            Assert.That(typeOverPlayerVisuals, Is.EqualTo(_third), "The type's look should go over the player's.");
+        }
+    }
+
+    [Test]
     public async Task LookLeavesTheRestAlone()
     {
         await OverrideCVar(Side.Client, KsCCVars.ExplosionLook, Look);
@@ -103,6 +160,8 @@ public sealed class KsExplosionLookTest : GameTest
             {
                 Assert.That(lookSystem.Apply(usual, largeRings - 1).ID, Is.EqualTo(_other.Id));
                 Assert.That(lookSystem.Apply(usual, largeRings), Is.SameAs(usual), "It is bigger than the look is for.");
+                Assert.That(lookSystem.Apply(usual, largeRings, _lookId).ID, Is.EqualTo(_other.Id),
+                    "A look that content names is for any size.");
                 Assert.That(lookSystem.Apply(unnamed, 1), Is.SameAs(unnamed), "The look does not name these visuals.");
             }
         });
@@ -115,15 +174,55 @@ public sealed class KsExplosionLookTest : GameTest
     }
 
     /// <summary>
+    ///     The partials in _KS14/Explosion/Partials add to upstream's prototypes without replacing what they had.
+    /// </summary>
+    [Test]
+    public async Task ContentLooksAreMergedIn()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var demolition = SProtoMan.Index(DemolitionCharge);
+            var fireball = SProtoMan.Index(ProjectileFireball);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(demolition.KsLook, Is.Not.Null);
+                Assert.That(demolition.DamagePerIntensity.GetTotal().Float(), Is.GreaterThan(0f));
+                Assert.That(fireball.TryGetComponent<KsExplosionLookComponent>(out var lookComponent, SEntMan.ComponentFactory), Is.True);
+                Assert.That(lookComponent?.Look.Id, Is.EqualTo("Fireball"), "It should go over the rocket it is made from.");
+                Assert.That(fireball.TryGetComponent<ExplosiveComponent>(out _, SEntMan.ComponentFactory), Is.True);
+            }
+        });
+    }
+
+    /// <summary>
     ///     Sets off an explosion in open space and waits for its fire.
     /// </summary>
     /// <returns>The visuals it got, and the outermost ring with a fireball.</returns>
-    private async Task<(ProtoId<KsExplosionVisualsPrototype> Visuals, int OuterRing)> ExplodeAsync(EntityUid mapUid, float x)
+    /// <param name="bombPrototype">What sets it off, if anything does.</param>
+    private async Task<(ProtoId<KsExplosionVisualsPrototype> Visuals, int OuterRing)> ExplodeAsync(
+        EntityUid mapUid,
+        float x,
+        ProtoId<ExplosionPrototype>? explosion = null,
+        EntProtoId? bombPrototype = null)
     {
         await Server.WaitPost(() =>
         {
-            var epicenter = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(new EntityCoordinates(mapUid, x, 0.5f));
-            SEntMan.System<ExplosionSystem>().QueueExplosion(epicenter, _explosion, totalIntensity: 60f, slope: 5f,
+            var coordinates = new EntityCoordinates(mapUid, x, 0.5f);
+            var explosionId = explosion ?? _explosion;
+            var explosionSystem = SEntMan.System<ExplosionSystem>();
+            if (bombPrototype is { } bomb)
+            {
+                var bombUid = SEntMan.SpawnEntity(bomb, coordinates);
+                explosionSystem.QueueExplosion(bombUid, explosionId, totalIntensity: 60f, slope: 5f,
+                    maxTileIntensity: 10f, canCreateVacuum: false, addLog: false);
+                // It is usually gone before the explosion happens.
+                SEntMan.DeleteEntity(bombUid);
+                return;
+            }
+
+            var epicenter = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(coordinates);
+            explosionSystem.QueueExplosion(epicenter, explosionId, totalIntensity: 60f, slope: 5f,
                 maxTileIntensity: 10f, cause: null, canCreateVacuum: false);
         });
 

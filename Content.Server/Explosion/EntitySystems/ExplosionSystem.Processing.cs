@@ -1013,4 +1013,5 @@ public sealed class QueuedExplosion(ExplosionPrototype proto)
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
     public EntityUid? KsUser; // KS14: who set it off
     public Robust.Shared.Network.NetUserId? KsRecipient; // KS14: who is paid for what it kills
+    public Robust.Shared.Prototypes.ProtoId<Content.Shared._KS14.Explosion.Visuals.KsExplosionLookPrototype>? KsLook; // KS14: the look the exploding entity names
 }

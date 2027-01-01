@@ -10,6 +10,8 @@
     layers:
     - state: icon
       map: ["enum.TriggerVisualLayers.Base"]
+  - type: KsExplosionLook
+    look: Punch
   - type: ExplodeOnTrigger
     keysIn:
     - timer

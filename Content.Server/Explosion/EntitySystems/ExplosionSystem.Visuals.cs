@@ -31,7 +31,7 @@ public sealed partial class ExplosionSystem
             component.SpaceTiles,
             tileLists,
             component.SpaceMatrix,
-            component.SpaceTileSize);
+            component.SpaceTileSize) { KsLook = component.KsLook /* KS14: added */ };
     }
 
     /// <summary>
