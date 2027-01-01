@@ -1,39 +1,36 @@
+// A ring of bent air, drawn on a square centred on the blast. All lengths are in world metres.
+
+light_mode unshaded;
+
 uniform sampler2D SCREEN_TEXTURE;
-uniform highp vec2 renderScale;
 
-uniform highp float timeOffset;
-uniform highp vec2 position;
-uniform highp float falloffPower;
-uniform highp float sharpness;
-uniform highp float width;
+// What a metre along each world axis is in SCREEN_TEXTURE.
+uniform highp vec2 metreX;
+uniform highp vec2 metreY;
 
-//  The original version of this source code was ported from
-//      https://github.com/RMC-14/RMC-14/ at commit 2066df33076c46e67bed4770d7c14ebf107c643b
+// From the centre to the edge of the square, and to the middle of the ring.
+uniform highp float extent;
+uniform highp float ringRadius;
+uniform highp float halfThickness;
+
+// How far the view is moved outwards in the middle of the ring.
+uniform highp float shift;
 
 void fragment() {
-    highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
-    highp float ratio = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x * 0.6;
+    highp vec2 offset = (UV2 - vec2(0.5)) * 2.0 * extent;
+    highp float radius = length(offset);
 
-    highp vec2 WaveCentre = position;
+    // 1 in the middle of the ring, easing to 0 at both edges, and at the very centre, which has no outwards.
+    highp float envelope = 1.0 - smoothstep(0.0, halfThickness, abs(radius - ringRadius));
+    envelope *= smoothstep(0.0, halfThickness, radius);
 
-    highp float Dist = distance(
-        vec2(coord.x, coord.y * ratio),
-        vec2(WaveCentre.x, WaveCentre.y * ratio)
-    );
+    highp vec2 inwards = -offset / max(radius, 0.0001) * shift * envelope;
+    highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE + inwards.x * metreX + inwards.y * metreY;
+    highp vec4 colour = zTextureSpec(SCREEN_TEXTURE, clamp(coord, 0.0, 1.0));
 
-    // removes the first few frames of the "animation"
-    Dist = max(Dist, 0.13);
+    // Squeezed air catches a little more of whatever light there is.
+    colour.rgb *= 1.0 + 0.4 * shift * envelope;
 
-    if (Dist <= (timeOffset + 0.1) && Dist >= (timeOffset - 0.1)) {
-        highp float Diff = Dist - timeOffset;
-        highp float ScaleDiff = 1.0 - pow(abs(Diff * sharpness), width);
-        highp float DiffTime = Diff * ScaleDiff;
-        highp vec2 DiffTexCoord = normalize(coord - WaveCentre);
-        coord += (DiffTexCoord * DiffTime) / (timeOffset * Dist * falloffPower);
-        highp vec4 Color = zTextureSpec(SCREEN_TEXTURE, coord);
-        Color += (Color * ScaleDiff) / (timeOffset * Dist * 40.0);
-        COLOR = Color;
-    } else {
-        COLOR = zTextureSpec(SCREEN_TEXTURE, UV);
-    }
+    // Gone at the edges, where nothing is moved anyway, so that one wave doesn't cut into another.
+    COLOR = vec4(colour.rgb, smoothstep(0.0, 0.2, envelope));
 }

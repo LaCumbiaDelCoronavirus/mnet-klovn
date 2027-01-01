@@ -97,7 +97,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         _shakeSystem.Shake(effect);
 
         if (visuals.Shockwave && component.Tier > KsExplosionTier.Tiny && crowd <= ShockwaveMaxCrowd)
-            _shockwaveSystem.Start(epicenter, source.Comp.Intensity);
+            _shockwaveSystem.Start(effect);
     }
 
     /// <summary>
@@ -156,6 +156,7 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
             _fireSystem.Advance(effect);
             _lightSystem.Advance(effect);
             _stageSystem.Advance(effect);
+            _shockwaveSystem.Advance(effect);
 
             if (component.Age >= component.EndAge)
                 QueueDel(uid);

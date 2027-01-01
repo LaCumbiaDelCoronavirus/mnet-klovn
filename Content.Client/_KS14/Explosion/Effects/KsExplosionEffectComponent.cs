@@ -1,3 +1,4 @@
+using Content.Client._KS14.Explosion.Shockwave;
 using Content.Shared._KS14.Explosion.Visuals;
 
 namespace Content.Client._KS14.Explosion.Effects;
@@ -8,7 +9,12 @@ namespace Content.Client._KS14.Explosion.Effects;
 ///         smoke are over.
 /// </summary>
 [RegisterComponent, UnsavedComponent]
-[Access(typeof(KsExplosionEffectSystem), typeof(KsExplosionStageSystem), typeof(KsExplosionFireSystem), typeof(KsExplosionLightSystem))]
+[Access(
+    typeof(KsExplosionEffectSystem),
+    typeof(KsExplosionStageSystem),
+    typeof(KsExplosionFireSystem),
+    typeof(KsExplosionLightSystem),
+    typeof(KsShockwaveSystem))]
 public sealed partial class KsExplosionEffectComponent : Component
 {
     [ViewVariables]
