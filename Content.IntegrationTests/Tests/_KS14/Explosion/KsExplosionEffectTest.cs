@@ -55,6 +55,7 @@ public sealed class KsExplosionEffectTest : GameTest
 
 - type: ksExplosionVisuals
   id: KsTestExplosionVisuals
+  groundThrow: 0
   fireSprite:
     sprite: /Textures/Effects/explosion.rsi
     state: explosionfast
