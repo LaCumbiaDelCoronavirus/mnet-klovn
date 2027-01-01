@@ -15,6 +15,8 @@
   id: PelletShotgunMechSpread
   categories: [ HideSpawnMenu ]
   components:
+  - type: Ammo
+    muzzleFlash: KsMuzzleFlashShotgun
   - type: ProjectileSpread
     proto: PelletShotgunMech
     count: 6

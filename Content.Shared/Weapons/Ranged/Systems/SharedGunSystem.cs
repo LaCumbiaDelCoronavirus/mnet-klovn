@@ -1008,6 +1008,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     public sealed class HitscanEvent : EntityEventArgs
     {
         public List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier Sprite, float Distance)> Sprites = [];
+        public Content.Shared._KS14.Weapons.GunEffects.KsHitscanBeam? KsBeam; // KS14: the whole shot, for the light it casts
     }
 
     /// <summary>

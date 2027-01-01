@@ -40,6 +40,7 @@
     - KsCartridge50AE
   - type: CartridgeAmmo
     proto: KsBullet50AE
+    muzzleFlash: KsMuzzleFlashMagnum
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Casings/ammo_casing.rsi
     layers:

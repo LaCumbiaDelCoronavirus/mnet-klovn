@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken and modified from cev-eris at https://github.com/discordia-space/CEV-Eris/tree/7ff8f28ea4de734f3cc3cb70f2d4e4b4263a988d, by way of projectiles.rsi. Frames retimed to fade out within the beam's life, and the plain white line that opened the red beam removed.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "muzzle_laser",
+      "delays": [
+        [
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "beam",
+      "delays": [
+        [
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "impact_laser",
+      "delays": [
+        [
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "muzzle_xray",
+      "delays": [
+        [
+          0.03,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.5
+        ]
+      ]
+    },
+    {
+      "name": "xray",
+      "delays": [
+        [
+          0.03,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.5
+        ]
+      ]
+    },
+    {
+      "name": "impact_xray",
+      "delays": [
+        [
+          0.03,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.5
+        ]
+      ]
+    }
+  ]
+}

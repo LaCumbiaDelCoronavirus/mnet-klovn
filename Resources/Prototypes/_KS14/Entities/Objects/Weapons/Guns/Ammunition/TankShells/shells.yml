@@ -32,6 +32,7 @@
   - type: CartridgeAmmo
     proto: KsBulletTankShellHE
     deleteOnSpawn: true
+    muzzleFlash: KsMuzzleFlashCannon
 
 - type: entity
   parent: KsTankShellBase
@@ -45,6 +46,7 @@
   - type: CartridgeAmmo
     proto: KsBulletTankShellAP
     deleteOnSpawn: true
+    muzzleFlash: KsMuzzleFlashCannon
 
 # Bursts on the first thing it touches: a blast of about two tiles' radius that breaks no more than a tile of floor.
 - type: entity

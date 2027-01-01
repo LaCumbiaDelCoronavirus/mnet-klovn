@@ -1,0 +1,115 @@
+# The light laser beams cast, and for those drawn from the slow strips of projectiles.rsi (red, x-ray) a copy retimed to
+#   burn out within the beam's life; the red one opened on a tenth of a second of plain white line.
+- type: !PartialOnly entity
+  id: BasicHitscan
+  components:
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: _KS14/Objects/Weapons/Guns/Projectiles/laser_beams.rsi
+    travelFlash:
+      sprite: _KS14/Objects/Weapons/Guns/Projectiles/laser_beams.rsi
+    impactFlash:
+      sprite: _KS14/Objects/Weapons/Guns/Projectiles/laser_beams.rsi
+  - type: KsHitscanLights
+    muzzle:
+      color: "#ff4a3d"
+      radius: 2.5
+      energy: 4
+      duration: 0.25
+    beam:
+      color: "#ff4a3d"
+      radius: 2.5
+      energy: 2
+      duration: 0.25
+    impact:
+      color: "#ff4a3d"
+      radius: 3
+      energy: 5
+      duration: 0.25
+
+- type: !PartialOnly entity
+  id: XrayLaser
+  components:
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: _KS14/Objects/Weapons/Guns/Projectiles/laser_beams.rsi
+    travelFlash:
+      sprite: _KS14/Objects/Weapons/Guns/Projectiles/laser_beams.rsi
+    impactFlash:
+      sprite: _KS14/Objects/Weapons/Guns/Projectiles/laser_beams.rsi
+  - type: KsHitscanLights
+    muzzle:
+      color: "#4fe6e0"
+      radius: 2.5
+      energy: 4
+      duration: 0.25
+    beam:
+      color: "#4fe6e0"
+      radius: 2.5
+      energy: 2
+      duration: 0.25
+    impact:
+      color: "#4fe6e0"
+      radius: 3
+      energy: 5
+      duration: 0.25
+
+- type: !PartialOnly entity
+  id: Pulse
+  components:
+  - type: KsHitscanLights
+    muzzle:
+      color: "#4f9cff"
+      radius: 3.5
+      energy: 6
+      duration: 0.25
+    beam:
+      color: "#4f9cff"
+      radius: 3
+      energy: 3
+      duration: 0.25
+    impact:
+      color: "#4f9cff"
+      radius: 4.5
+      energy: 8
+      duration: 0.25
+
+- type: !PartialOnly entity
+  id: RedHeavyLaser
+  components:
+  - type: KsHitscanLights
+    muzzle:
+      color: "#ff5a30"
+      radius: 3.5
+      energy: 6
+      duration: 0.25
+    beam:
+      color: "#ff5a30"
+      radius: 3
+      energy: 3
+      duration: 0.25
+    impact:
+      color: "#ff5a30"
+      radius: 4.5
+      energy: 8
+      duration: 0.25
+
+- type: !PartialOnly entity
+  id: RedShuttleLaser
+  components:
+  - type: KsHitscanLights
+    muzzle:
+      color: "#ff5a30"
+      radius: 3.5
+      energy: 6
+      duration: 0.25
+    beam:
+      color: "#ff5a30"
+      radius: 3
+      energy: 3
+      duration: 0.25
+    impact:
+      color: "#ff5a30"
+      radius: 4.5
+      energy: 8
+      duration: 0.25
