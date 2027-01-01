@@ -24,7 +24,7 @@ public partial class AmmoComponent : Component, IShootable
 /// <summary>
 /// Spawns another prototype to be shot instead of itself.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true, raiseAfterAutoHandleState: true /* KS14: added, for the client's casing flight */)]
 public sealed partial class CartridgeAmmoComponent : AmmoComponent
 {
     /// <summary>

@@ -77,4 +77,9 @@ public enum KsSpriteFrameOffset : byte
     ///     Something leaving or arriving somewhere (<c>KsSpriteTransitionSystem</c>).
     /// </summary>
     Transition,
+
+    /// <summary>
+    ///     A casing flying out of the gun that fired it (<c>KsCasingFlightSystem</c>).
+    /// </summary>
+    CasingFlight,
 }

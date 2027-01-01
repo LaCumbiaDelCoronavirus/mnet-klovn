@@ -802,6 +802,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         // <Trauma> - use random from params
         var offsetPos = rand.NextAngle().RotateVec(new Vector2(rand.NextFloat(0, EjectOffset), 0));
         var xform = Transform(entity);
+        var ksEjectedFrom = TransformSystem.GetWorldPosition(xform); // KS14
 
         var coordinates = xform.Coordinates;
         coordinates = coordinates.Offset(offsetPos);
@@ -825,6 +826,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
 
         // KS14 start
+        KsMarkEjected(entity, ksEjectedFrom);
+
         if (TryComp<_KS14.NightVision.PhosphorNightVisionGlowComponent>(entity, out var glowComponent))
         {
             glowComponent.StartTime = Timing.CurTime;
