@@ -11,11 +11,12 @@ using Robust.Shared.Timing;
 namespace Content.Client._KS14.SurfaceMarks;
 
 /// <summary>
-///     Keeps the marks hits leave on surfaces: makes them, fades them out, and drops the oldest when a surface, or this
+///     Keeps the marks hits leave on surfaces: makes them, takes them away with age, and drops the oldest when a surface, or this
 ///         client, has too many.
 /// </summary>
 /// <remarks>
 ///     Each mark is a layer of the surface's own sprite, so it moves, is lit, is hidden and goes with the surface.
+///         <see cref="KsSurfaceMarkFadingSystem"/> says how much of each is seen.
 /// </remarks>
 public sealed partial class KsSurfaceMarksSystem : EntitySystem
 {
@@ -30,9 +31,9 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
     private const float FadeShare = 0.25f;
 
     /// <summary>
-    ///     Marks fade over a minute or so, so there is no need to do it every frame.
+    ///     How often marks that have faded out are taken away.
     /// </summary>
-    private static readonly TimeSpan FadeInterval = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan ExpiryInterval = TimeSpan.FromSeconds(0.5);
 
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
@@ -44,7 +45,7 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
 
     private int _maxMarks;
     private TimeSpan _lifetime;
-    private TimeSpan _nextFade;
+    private TimeSpan _nextExpiry;
 
     public override void Initialize()
     {
@@ -58,16 +59,16 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (_gameTiming.CurTime < _nextFade)
+        if (_gameTiming.CurTime < _nextExpiry)
             return;
 
-        _nextFade = _gameTiming.CurTime + FadeInterval;
+        _nextExpiry = _gameTiming.CurTime + ExpiryInterval;
 
         var query = AllEntityQuery<KsSurfaceMarksComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var marksComponent, out var spriteComponent))
         {
             if (marksComponent.LifeStage <= ComponentLifeStage.Running)
-                FadeMarks((uid, marksComponent, spriteComponent));
+                RemoveExpired((uid, marksComponent, spriteComponent));
         }
     }
 
@@ -85,7 +86,7 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
         if (_maxMarks <= 0 ||
             !_spriteQuery.TryComp(surfaceUid, out var spriteComponent) ||
             !ProtoMan.TryIndex(markId, out var mark) ||
-            !_layerSystem.TryAddLayer((surfaceUid, spriteComponent), mark, entry, worldDirection, damageShare, out var layerIndex))
+            !_layerSystem.TryAddLayer((surfaceUid, spriteComponent), mark, entry, worldDirection, damageShare, out var layerIndex, out var face))
             return;
 
         var marksComponent = EnsureComp<KsSurfaceMarksComponent>(surfaceUid);
@@ -96,7 +97,7 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
         var layerKey = $"ks-surface-mark-{marksComponent.NextKey++}";
         _spriteSystem.LayerMapSet((surfaceUid, spriteComponent), layerKey, layerIndex);
         _spriteSystem.LayerSetVisible((surfaceUid, spriteComponent), layerIndex, !marksComponent.Hidden);
-        marksComponent.Marks.Add(new KsSurfaceMark(layerKey, _gameTiming.CurTime));
+        marksComponent.Marks.Add(new KsSurfaceMark(layerKey, _gameTiming.CurTime, face));
 
         if (marksComponent.Marks.Count > MaxPerSurface)
             RemoveOldest(surface);
@@ -106,22 +107,24 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
 
     #region Ageing and limits
 
-    private void FadeMarks(Entity<KsSurfaceMarksComponent, SpriteComponent> surface)
+    /// <summary>
+    ///     How much of a mark its age leaves to be seen, from 0 to 1.
+    /// </summary>
+    public float GetAgeAlpha(KsSurfaceMark mark)
+    {
+        if (_lifetime <= TimeSpan.Zero)
+            return 0f;
+
+        var remaining = 1f - (float)((_gameTiming.CurTime - mark.Time) / _lifetime);
+        return Math.Clamp(remaining / FadeShare, 0f, 1f);
+    }
+
+    private void RemoveExpired(Entity<KsSurfaceMarksComponent, SpriteComponent> surface)
     {
         var marks = surface.Comp1.Marks;
         while (marks.Count > 0 && _gameTiming.CurTime - marks[0].Time >= _lifetime)
         {
             RemoveOldest(surface);
-        }
-
-        foreach (var mark in marks)
-        {
-            var remaining = 1f - (float)((_gameTiming.CurTime - mark.Time) / _lifetime);
-            // The rest are newer still.
-            if (remaining >= FadeShare)
-                break;
-
-            _spriteSystem.LayerSetColor((surface, surface.Comp2), mark.LayerKey, Color.White.WithAlpha(remaining / FadeShare));
         }
     }
 

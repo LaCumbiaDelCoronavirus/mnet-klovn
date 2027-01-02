@@ -63,6 +63,16 @@ public sealed partial class ArcVisibilitySystem : EntitySystem
     }
 
     /// <summary>
+    ///     <see cref="TryGetEyeState"/> for a viewport where the far side of things is hidden at all. With FOV or lighting
+    ///         off you can see everything anyway, so nothing should be faded there.
+    /// </summary>
+    public bool TryGetFadingEyeState(IClydeViewport viewport, out ArcVisibilityEyeState eyeState)
+    {
+        eyeState = default;
+        return viewport.Eye is { DrawFov: true, DrawLight: true } && TryGetEyeState(viewport, out eyeState);
+    }
+
+    /// <summary>
     ///     Is the tile an entity sits on blocking sight? Nothing mounted on something you can see straight through
     ///         has a hidden side, so there is no reason to fade it out at all.
     /// </summary>

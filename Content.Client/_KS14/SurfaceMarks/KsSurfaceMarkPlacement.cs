@@ -44,6 +44,28 @@ public static class KsSurfaceMarkPlacement
     }
 
     /// <summary>
+    ///     Which way the face of <paramref name="bounds"/> nearest to <paramref name="entry"/> looks. Zero is south.
+    /// </summary>
+    public static Angle GetFace(Box2 bounds, Vector2 entry)
+    {
+        var face = Direction.South;
+        var farthestOut = bounds.Bottom - entry.Y;
+        Consider(Direction.East, entry.X - bounds.Right);
+        Consider(Direction.North, entry.Y - bounds.Top);
+        Consider(Direction.West, bounds.Left - entry.X);
+        return face.ToAngle();
+
+        void Consider(Direction other, float distanceOut)
+        {
+            if (distanceOut <= farthestOut)
+                return;
+
+            face = other;
+            farthestOut = distanceOut;
+        }
+    }
+
+    /// <summary>
     ///     The place nearest to <paramref name="wanted"/> where all of the mark is on what is drawn of the surface, or, on
     ///         something too small for it, where the most of it is.
     /// </summary>

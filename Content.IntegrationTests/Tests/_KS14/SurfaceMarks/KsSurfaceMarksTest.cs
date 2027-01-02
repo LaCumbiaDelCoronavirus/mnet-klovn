@@ -374,9 +374,11 @@ public sealed class KsSurfaceMarksTest : InteractionTest
         await Shoot(PiercingDamage);
 
         await RunSeconds(lifetime / 2);
+        await FadeMarks();
         Assert.That(MarkLayers().Single().Color.A, Is.EqualTo(1f), "it should stay whole for most of its life");
 
         await RunSeconds(lifetime * 0.4f);
+        await FadeMarks();
         Assert.That(MarkLayers().Single().Color.A, Is.InRange(0.01f, 0.9f), "it should be fading near its end");
 
         await RunSeconds(lifetime * 0.2f);
@@ -442,6 +444,18 @@ public sealed class KsSurfaceMarksTest : InteractionTest
             var targetUid = CTarget!.Value;
             CEntMan.System<KsImpactSurfaceSystem>()
                 .PlayImpact(targetUid, CEntMan.GetComponent<TransformComponent>(targetUid).Coordinates, direction ?? Vector2.UnitY, damage, dealtDamage, outcome);
+        });
+    }
+
+    /// <summary>
+    ///     Fades the target's marks as drawing them does, for an eye that sees every side.
+    /// </summary>
+    private async Task FadeMarks()
+    {
+        await Client.WaitPost(() =>
+        {
+            var target = CEntMan.System<SharedTransformSystem>().GetMapCoordinates(CTarget!.Value);
+            CEntMan.System<KsSurfaceMarkFadingSystem>().FadeMarks(target.MapId, Box2.CenteredAround(target.Position, Vector2.One), eyeState: null);
         });
     }
 

@@ -27,4 +27,5 @@ public sealed partial class KsSurfaceMarksComponent : Component
 
 /// <param name="LayerKey">The key of the sprite layer that draws it.</param>
 /// <param name="Time">When it was made.</param>
-public readonly record struct KsSurfaceMark(string LayerKey, TimeSpan Time);
+/// <param name="Face">Which way the face it is on looks, in the surface's own frame. Zero is south.</param>
+public readonly record struct KsSurfaceMark(string LayerKey, TimeSpan Time, Angle Face);

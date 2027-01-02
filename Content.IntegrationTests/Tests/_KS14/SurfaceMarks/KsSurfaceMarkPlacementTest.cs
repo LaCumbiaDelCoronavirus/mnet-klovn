@@ -30,6 +30,18 @@ public sealed class KsSurfaceMarkPlacementTest
         Assert.That(position, Is.EqualTo(new Vector2(-0.125f, -0.25f)));
     }
 
+    /// <summary>
+    ///     By where the hit was, not which way it went: a slanting one is still on the face it met.
+    /// </summary>
+    [TestCase(0.45f, -0.55f, Direction.South)]
+    [TestCase(0.55f, 0.45f, Direction.East)]
+    [TestCase(-0.45f, 0.55f, Direction.North)]
+    [TestCase(-0.55f, -0.45f, Direction.West)]
+    public void IsOnTheNearestFace(float x, float y, Direction face)
+    {
+        Assert.That(KsSurfaceMarkPlacement.GetFace(Wall, new Vector2(x, y)).GetCardinalDir(), Is.EqualTo(face));
+    }
+
     [Test]
     public void MovesNoFurtherThanItMustToFit()
     {

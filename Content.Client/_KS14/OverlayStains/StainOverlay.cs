@@ -168,10 +168,7 @@ public sealed partial class StainOverlay : Overlay
         var curTime = _gameTiming.CurTime;
 
         // stains sit on the same surfaces directional wallmounts do, so they fade with the eye the same way.
-        // with FOV or lighting off you can see everything anyway, so there is nothing to hide and we skip it entirely
-        var eyeState = default(ArcVisibilityEyeState);
-        var fadeStains = viewport.Eye is { DrawFov: true, DrawLight: true }
-            && _arcVisibilitySystem.TryGetEyeState(viewport, out eyeState);
+        var fadeStains = _arcVisibilitySystem.TryGetFadingEyeState(viewport, out var eyeState);
 
         var stainedEnumerator = _entityManager.KsEntitiesOnMap<StainedComponent>(mapId);
         while (stainedEnumerator.MoveNext(out _, out var stainedComponent, out var transformComponent))

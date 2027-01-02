@@ -29,10 +29,12 @@ public sealed partial class KsSurfaceMarkLayerSystem : EntitySystem
     /// <summary>
     ///     Adds a mark's layer to a surface's sprite. <see cref="KsSurfaceMarksSystem.AddMark"/> says what the rest is.
     /// </summary>
+    /// <param name="face">Which way the face the mark is on looks, in the surface's own frame. Zero is south.</param>
     /// <returns>False if nothing is drawn of the surface where the mark would go.</returns>
-    public bool TryAddLayer(Entity<SpriteComponent> surface, KsSurfaceMarkPrototype mark, EntityCoordinates entry, Vector2 worldDirection, float? damageShare, out int layerIndex)
+    public bool TryAddLayer(Entity<SpriteComponent> surface, KsSurfaceMarkPrototype mark, EntityCoordinates entry, Vector2 worldDirection, float? damageShare, out int layerIndex, out Angle face)
     {
         layerIndex = default;
+        face = default;
 
         // A layer is placed in its sprite's frame, and some sprites are offset from their entity (trees).
         if (!Matrix3x2.Invert(surface.Comp.LocalMatrix, out var inverseSpriteMatrix))
@@ -40,8 +42,10 @@ public sealed partial class KsSurfaceMarkLayerSystem : EntitySystem
 
         var localEntry = Vector2.Transform(_transformSystem.ToMapCoordinates(entry).Position, _transformSystem.GetInvWorldMatrix(surface));
         var localDirection = (-_transformSystem.GetWorldRotation(surface)).RotateVec(worldDirection);
+        var bounds = _entityLookupSystem.GetAABBNoContainer(surface, Vector2.Zero, Angle.Zero);
+        face = KsSurfaceMarkPlacement.GetFace(bounds, localEntry);
         var position = KsSurfaceMarkPlacement.GetPosition(
-            _entityLookupSystem.GetAABBNoContainer(surface, Vector2.Zero, Angle.Zero),
+            bounds,
             localEntry,
             localDirection,
             _random.NextFloat(mark.MaxDepth),
