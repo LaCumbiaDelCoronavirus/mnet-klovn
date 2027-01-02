@@ -8,6 +8,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 using static Robust.Client.GameObjects.SpriteComponent;
 
 namespace Content.Client._KS14.SurfaceMarks;
@@ -80,7 +81,11 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
     /// </summary>
     /// <param name="entry">Where the hit met the surface.</param>
     /// <param name="worldDirection">Which way the hit was going. Needn't be normalised.</param>
-    public void AddMark(EntityUid surfaceUid, ProtoId<KsSurfaceMarkPrototype> markId, EntityCoordinates entry, Vector2 worldDirection)
+    /// <param name="damageShare">
+    ///     The damage the hit dealt over the damage that destroys the surface, which picks the mark's size; null for a
+    ///         mark with one size.
+    /// </param>
+    public void AddMark(EntityUid surfaceUid, ProtoId<KsSurfaceMarkPrototype> markId, EntityCoordinates entry, Vector2 worldDirection, float? damageShare = null)
     {
         if (_maxMarks <= 0 ||
             !_spriteQuery.TryComp(surfaceUid, out var spriteComponent) ||
@@ -93,7 +98,7 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
             marksComponent.Hidden = IsOpenDoor(surfaceUid);
 
         var layerKey = $"ks-surface-mark-{marksComponent.NextKey++}";
-        AddLayer(surface, mark, layerKey, entry, worldDirection);
+        AddLayer(surface, mark, layerKey, entry, worldDirection, damageShare);
         marksComponent.Marks.Add(new KsSurfaceMark(layerKey, _gameTiming.CurTime));
 
         if (marksComponent.Marks.Count > MaxPerSurface)
@@ -107,8 +112,10 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
         KsSurfaceMarkPrototype mark,
         string layerKey,
         EntityCoordinates entry,
-        Vector2 worldDirection)
+        Vector2 worldDirection,
+        float? damageShare)
     {
+        var (sprites, margin) = GetSize(mark, damageShare);
         var localEntry = Vector2.Transform(_transformSystem.ToMapCoordinates(entry).Position, _transformSystem.GetInvWorldMatrix(surface));
         var localDirection = (-_transformSystem.GetWorldRotation(surface)).RotateVec(worldDirection);
         var position = KsSurfaceMarkPlacement.GetPosition(
@@ -117,14 +124,14 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
             localDirection,
             _random.NextFloat(mark.MaxDepth),
             _random.NextFloat(-mark.Scatter, mark.Scatter),
-            mark.Margin);
+            margin);
 
         // A layer is placed in its sprite's frame, and some sprites are offset from their entity (trees).
         if (Matrix3x2.Invert(surface.Comp2.LocalMatrix, out var inverseSpriteMatrix))
             position = Vector2.Transform(position, inverseSpriteMatrix);
 
         Entity<SpriteComponent?> sprite = (surface, surface.Comp2);
-        var layerIndex = _spriteSystem.AddLayer(sprite, _random.Pick(mark.Sprites));
+        var layerIndex = _spriteSystem.AddLayer(sprite, _random.Pick(sprites));
         _spriteSystem.LayerMapSet(sprite, layerKey, layerIndex);
         _spriteSystem.LayerSetOffset(sprite, layerIndex, position);
         _spriteSystem.LayerSetRotation(sprite, layerIndex, GetRotation(mark.Orientation, localDirection));
@@ -133,6 +140,20 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
         // Many walls and doors are drawn upright whichever way the camera is turned. A mark stays on the side that was hit.
         _spriteSystem.SetGranularLayersRendering(sprite, true);
         _spriteSystem.LayerSetRenderingStrategy(sprite, layerIndex, LayerRenderingStrategy.Default);
+    }
+
+    private static (List<SpriteSpecifier.Rsi> Sprites, float Margin) GetSize(KsSurfaceMarkPrototype mark, float? damageShare)
+    {
+        if (damageShare is { } share)
+        {
+            if (mark.Small is { } small && share < small.Share)
+                return (small.Sprites, small.Margin);
+
+            if (mark.Large is { } large && share >= large.Share)
+                return (large.Sprites, large.Margin);
+        }
+
+        return (mark.Sprites, mark.Margin);
     }
 
     private Angle GetRotation(KsSurfaceMarkOrientation orientation, Vector2 direction)

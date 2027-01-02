@@ -11,10 +11,12 @@ namespace Content.Shared._KS14.Impacts;
 /// <param name="Coordinates">Where the shot met the target.</param>
 /// <param name="Direction">Which way the shot was flying, in the world. Not normalised.</param>
 /// <param name="RawDamage">The shot's damage before anything resisted it.</param>
+/// <param name="DealtDamage">The damage the hit dealt, if any.</param>
 [ByRefEvent]
 public readonly record struct KsImpactPlayedEvent(
     EntityUid Target,
     ProtoId<KsImpactMaterialPrototype> Material,
     EntityCoordinates Coordinates,
     Vector2 Direction,
-    DamageSpecifier? RawDamage);
+    DamageSpecifier? RawDamage,
+    DamageSpecifier? DealtDamage);

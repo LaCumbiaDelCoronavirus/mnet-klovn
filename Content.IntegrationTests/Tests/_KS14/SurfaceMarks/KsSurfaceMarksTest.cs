@@ -37,6 +37,11 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     private const string HoleState = "hole_1";
     private const string ScorchState = "scorch_1";
     private const string SlashState = "slash_1";
+    private const string SmallHoleState = "hole_small_1";
+    private const string LargeHoleState = "hole_large_1";
+
+    private const string SizedWall = "KsTestMarksSizedWall";
+    private const string EndlessWall = "KsTestMarksEndlessWall";
 
     private static readonly ProtoId<DamageTypePrototype> PiercingDamage = "Piercing";
     private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
@@ -108,6 +113,48 @@ public sealed class KsSurfaceMarksTest : InteractionTest
   components:
   - type: Appearance
 
+- type: ksSurfaceMark
+  id: KsTestSizedHoleMark
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: {HoleState}
+  small:
+    share: 0.1
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: {SmallHoleState}
+  large:
+    share: 0.5
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: {LargeHoleState}
+
+- type: ksImpactMaterial
+  id: KsTestSizedMarksMaterial
+  smoke: null
+  holeMark: KsTestSizedHoleMark
+
+- type: entity
+  parent: {Wall}
+  id: {EndlessWall}
+  components:
+  - type: KsImpactSurface
+    material: KsTestSizedMarksMaterial
+
+# The higher threshold comes first, as on real walls and windows.
+- type: entity
+  parent: {EndlessWall}
+  id: {SizedWall}
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+
 - type: entity
   id: {SlashWeapon}
   components:
@@ -129,6 +176,27 @@ public sealed class KsSurfaceMarksTest : InteractionTest
         await Shoot(PiercingDamage);
         await Shoot(HeatDamage);
         Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, ScorchState }));
+    }
+
+    /// <summary>
+    ///     A hole is sized by the damage the shot dealt, not what it carried, over the damage that destroys the surface;
+    ///         one that nothing destroys is measured as <see cref="KsSurfaceMarkHitsSystem.FallbackDestroyDamage"/>.
+    /// </summary>
+    [Test]
+    public async Task HoleSizeFollowsTheShareOfDestroyDamage()
+    {
+        await SpawnTarget(SizedWall);
+        await Shoot(PiercingDamage, dealt: 5);
+        await Shoot(PiercingDamage, dealt: 20);
+        await Shoot(PiercingDamage, dealt: 60);
+        Assert.That(MarkStates(), Is.EqualTo(new[] { SmallHoleState, HoleState, LargeHoleState }));
+
+        await SpawnTarget(EndlessWall);
+        const int fallback = (int)KsSurfaceMarkHitsSystem.FallbackDestroyDamage;
+        await Shoot(PiercingDamage, dealt: fallback / 20);
+        await Shoot(PiercingDamage, dealt: fallback / 4);
+        await Shoot(PiercingDamage, dealt: fallback);
+        Assert.That(MarkStates(), Is.EqualTo(new[] { SmallHoleState, HoleState, LargeHoleState }));
     }
 
     [Test]
@@ -269,15 +337,18 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     /// <summary>
     ///     Plays a shot into the middle of the target's face on this client, as a bullet's or a hitscan's hit does.
     /// </summary>
-    private async Task Shoot(ProtoId<DamageTypePrototype> damageType, Vector2? direction = null)
+    /// <param name="dealt">How much of it got through, if not all.</param>
+    private async Task Shoot(ProtoId<DamageTypePrototype> damageType, Vector2? direction = null, int? dealt = null)
     {
         var damage = new DamageSpecifier();
         damage.DamageDict[damageType] = 10;
+        var dealtDamage = new DamageSpecifier();
+        dealtDamage.DamageDict[damageType] = dealt ?? 10;
         await Client.WaitPost(() =>
         {
             var targetUid = CTarget!.Value;
             CEntMan.System<KsImpactSurfaceSystem>()
-                .PlayImpact(targetUid, CEntMan.GetComponent<TransformComponent>(targetUid).Coordinates, direction ?? Vector2.UnitY, damage, damage);
+                .PlayImpact(targetUid, CEntMan.GetComponent<TransformComponent>(targetUid).Coordinates, direction ?? Vector2.UnitY, damage, dealtDamage);
         });
     }
 

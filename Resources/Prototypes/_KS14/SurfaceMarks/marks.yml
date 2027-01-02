@@ -1,6 +1,9 @@
 # What hits leave on walls and other hard surfaces. Resources/Prototypes/_KS14/Impacts/materials.yml says which surface
 # gets which. Most of the sprites are only see-through black and white, for the surface's own colour to show through.
 
+# A shot's hole comes in three sizes, by the damage it dealt over the damage that destroys what it hit (a surface no
+# damage destroys counts as a plain wall): below small.share the small one, from large.share the large one, else the
+# middle one. A pistol on a wall (3%) is small, on a window (22%) middling; a magnum on a window (70%) large.
 - type: ksSurfaceMark
   id: KsBulletHole
   sprites:
@@ -16,6 +19,29 @@
     state: hole_5
   - sprite: _KS14/Effects/surface_marks.rsi
     state: hole_6
+  small:
+    share: 0.08
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_small_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_small_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_small_3
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_small_4
+  large:
+    share: 0.35
+    margin: 0.18
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_large_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_large_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_large_3
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: hole_large_4
 
 - type: ksSurfaceMark
   id: KsBulletHoleRock
@@ -29,6 +55,25 @@
     state: rock_3
   - sprite: _KS14/Effects/surface_marks.rsi
     state: rock_4
+  small:
+    share: 0.08
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: rock_small_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: rock_small_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: rock_small_3
+  large:
+    share: 0.35
+    margin: 0.22
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: rock_large_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: rock_large_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: rock_large_3
 
 - type: ksSurfaceMark
   id: KsBulletHoleWood
@@ -41,6 +86,25 @@
     state: wood_3
   - sprite: _KS14/Effects/surface_marks.rsi
     state: wood_4
+  small:
+    share: 0.08
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: wood_small_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: wood_small_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: wood_small_3
+  large:
+    share: 0.35
+    margin: 0.18
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: wood_large_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: wood_large_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: wood_large_3
 
 - type: ksSurfaceMark
   id: KsBulletHoleGlass
@@ -53,6 +117,25 @@
     state: glass_2
   - sprite: _KS14/Effects/surface_marks.rsi
     state: glass_3
+  small:
+    share: 0.08
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: glass_small_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: glass_small_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: glass_small_3
+  large:
+    share: 0.35
+    margin: 0.25
+    sprites:
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: glass_large_1
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: glass_large_2
+    - sprite: _KS14/Effects/surface_marks.rsi
+      state: glass_large_3
 
 - type: ksSurfaceMark
   id: KsScorch

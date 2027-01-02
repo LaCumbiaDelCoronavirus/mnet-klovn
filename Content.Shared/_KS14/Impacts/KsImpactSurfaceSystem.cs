@@ -141,7 +141,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
             return hitsArmor;
 
         coordinates = GetEntryPoint(target, coordinates, worldDirection);
-        var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage);
+        var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage, dealtDamage);
         RaiseLocalEvent(ref playedEvent);
 
         SpawnImpactEffects(material, coordinates, worldDirection, rawDamage, ballistic);

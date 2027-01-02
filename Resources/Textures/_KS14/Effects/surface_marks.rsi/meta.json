@@ -120,6 +120,84 @@
     },
     {
       "name": "scratch_4"
+    },
+    {
+      "name": "hole_small_1"
+    },
+    {
+      "name": "hole_small_2"
+    },
+    {
+      "name": "hole_small_3"
+    },
+    {
+      "name": "hole_small_4"
+    },
+    {
+      "name": "hole_large_1"
+    },
+    {
+      "name": "hole_large_2"
+    },
+    {
+      "name": "hole_large_3"
+    },
+    {
+      "name": "hole_large_4"
+    },
+    {
+      "name": "rock_small_1"
+    },
+    {
+      "name": "rock_small_2"
+    },
+    {
+      "name": "rock_small_3"
+    },
+    {
+      "name": "rock_large_1"
+    },
+    {
+      "name": "rock_large_2"
+    },
+    {
+      "name": "rock_large_3"
+    },
+    {
+      "name": "wood_small_1"
+    },
+    {
+      "name": "wood_small_2"
+    },
+    {
+      "name": "wood_small_3"
+    },
+    {
+      "name": "wood_large_1"
+    },
+    {
+      "name": "wood_large_2"
+    },
+    {
+      "name": "wood_large_3"
+    },
+    {
+      "name": "glass_small_1"
+    },
+    {
+      "name": "glass_small_2"
+    },
+    {
+      "name": "glass_small_3"
+    },
+    {
+      "name": "glass_large_1"
+    },
+    {
+      "name": "glass_large_2"
+    },
+    {
+      "name": "glass_large_3"
     }
   ]
 }
