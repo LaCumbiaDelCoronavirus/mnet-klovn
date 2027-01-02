@@ -26,6 +26,12 @@ public sealed partial class KsShockwaveComponent : Component
     public float PushedRadius;
 
     /// <summary>
+    ///     The emitter of the dust it raises, once it has raised some.
+    /// </summary>
+    [ViewVariables]
+    public EntityUid? DustUid;
+
+    /// <summary>
     ///     Tells this wave from the others.
     /// </summary>
     [ViewVariables]

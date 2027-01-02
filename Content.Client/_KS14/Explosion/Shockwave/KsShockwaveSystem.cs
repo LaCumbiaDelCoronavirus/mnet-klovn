@@ -15,6 +15,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private KsShockwaveReachSystem _reachSystem = default!;
     [Dependency] private KsParticlesSystem _particlesSystem = default!;
+    [Dependency] private KsShockwaveDustSystem _dustSystem = default!;
     [Dependency] private EntityQuery<KsShockwaveComponent> _shockwaveQuery = default!;
 
     /// <summary>
@@ -76,7 +77,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
             return;
 
         component.Reach ??= MeasureReach(effect.Owner, component.Curve);
-        PushThings((effect.Owner, component), component.Reach, effect.Comp.Age);
+        Sweep(effect, component, component.Reach);
 
         // Smoke can go on for seconds after this.
         if (effect.Comp.Age >= component.Curve.Duration)
@@ -84,19 +85,20 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Shoves aside what the wave ran over since the last time.
+    ///     What the wave does to what it ran over since the last time: shoves the smoke aside and raises dust.
     /// </summary>
-    private void PushThings(Entity<KsShockwaveComponent> wave, KsShockwaveReach reach, float age)
+    private void Sweep(Entity<KsExplosionEffectComponent> effect, KsShockwaveComponent component, KsShockwaveReach reach)
     {
-        var component = wave.Comp;
+        var age = effect.Comp.Age;
         var radius = component.Curve.Evaluate(age).Radius;
         if (radius <= component.PushedRadius)
             return;
 
-        var coordinates = _transformSystem.GetMapCoordinates(wave.Owner);
-        var front = new KsShockwaveFront(coordinates.Position, GetRotation(wave.Owner), reach, component.Curve, component.PushedRadius, radius);
+        var coordinates = _transformSystem.GetMapCoordinates(effect.Owner);
+        var front = new KsShockwaveFront(coordinates.Position, GetRotation(effect.Owner), reach, component.Curve, component.PushedRadius, radius);
         component.PushedRadius = radius;
         _particlesSystem.Push(coordinates.MapId, front, component.Serial, age);
+        _dustSystem.Raise(effect, coordinates.MapId, front, ref component.DustUid);
     }
 
     private KsShockwaveReach MeasureReach(EntityUid uid, KsShockwaveCurve curve)

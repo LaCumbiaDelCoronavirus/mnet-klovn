@@ -82,6 +82,12 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     public bool Shockwave = true;
 
     /// <summary>
+    ///     What that wave knocks off the floor and walls it passes. Null for nothing.
+    /// </summary>
+    [DataField]
+    public KsShockwaveDust? ShockwaveDust;
+
+    /// <summary>
     ///     Multiplies how hard it shakes the camera.
     /// </summary>
     [DataField]
@@ -177,6 +183,39 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
                 yield return changed;
         }
     }
+}
+
+/// <summary>
+///     The dust a shockwave raises as it goes, tinted and thinned by the ground it is raised from
+///         (<see cref="KsExplosionMaterial.Dust"/>).
+/// </summary>
+[DataDefinition]
+public sealed partial class KsShockwaveDust
+{
+    /// <summary>
+    ///     A <see cref="KsParticleSpace.Local"/> effect that spawns nothing of its own. Its count is the most that one
+    ///         wave raises at a time.
+    /// </summary>
+    [DataField(required: true)]
+    public ProtoId<KsParticlesPrototype> Particles;
+
+    /// <summary>
+    ///     Particles for each square metre of floor the wave passes, at full strength.
+    /// </summary>
+    [DataField]
+    public float FloorDensity = 0.7f;
+
+    /// <summary>
+    ///     Particles for each metre of wall it hits, at full strength.
+    /// </summary>
+    [DataField]
+    public float WallDensity = 3f;
+
+    /// <summary>
+    ///     How fast the dust leaves: along the floor with the wave, and back off a wall. Metres a second.
+    /// </summary>
+    [DataField]
+    public float Speed = 3f;
 }
 
 /// <summary>

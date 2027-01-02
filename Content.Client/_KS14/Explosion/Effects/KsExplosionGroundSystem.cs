@@ -60,7 +60,12 @@ public sealed partial class KsExplosionGroundSystem : EntitySystem
     /// </summary>
     public KsExplosionGround Read(EntityUid uid)
     {
-        var coordinates = _transformSystem.GetMapCoordinates(uid);
+        return Read(_transformSystem.GetMapCoordinates(uid));
+    }
+
+    /// <inheritdoc cref="Read(EntityUid)"/>
+    public KsExplosionGround Read(MapCoordinates coordinates)
+    {
         if (!_mapSystem.TryFindGridAt(coordinates, out var gridUid, out var gridComponent))
             return InSpace();
 

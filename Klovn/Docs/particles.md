@@ -308,6 +308,10 @@ prototype (`Resources/Prototypes/_KS14/Explosion/Surfaces/surfaces.yml`, where i
 tile, a `ksGroundEffect`, or a `KsExplosionSurfaceSource` on something anchored. An explosion's visuals scale what the
 ground throws with `groundThrow`.
 
+The shockwave acts on what it passes, as far as walls let it (`KsShockwaveFront`): it shoves particles that were already
+in the air (`shockwavePush`, not those of its own blast) and raises dust off floor and walls (`shockwaveDust` on the
+explosion's visuals).
+
 ## Trying it in game
 
 `ksparticles KsSmoke` attaches an emitter to you; `ksparticles KsEmbers 1234` to net entity 1234;

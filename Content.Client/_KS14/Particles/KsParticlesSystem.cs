@@ -532,41 +532,6 @@ public sealed partial class KsParticlesSystem : KsSharedParticlesSystem
     }
 
     /// <summary>
-    ///     Spawns <paramref name="count"/> particles of a <see cref="KsParticleSpace.World"/> emitter, whatever its
-    ///         spawning rate says, spread evenly along the segment <paramref name="from"/> to <paramref name="to"/> (map
-    ///         coordinates), the prototype's generators applied around each point. Honours the emitter's count, the
-    ///         density cvar and the global alive budget. For an effect fed from outside, frame by frame: dust where a
-    ///         wheel rolled since the last frame, so a fast one at a low frame rate leaves a continuous wake. A
-    ///         <see cref="KsParticleSpace.Local"/> emitter spawns nothing.
-    /// </summary>
-    /// <param name="inheritedVelocity">Added to each particle's velocity, map frame, metres per second.</param>
-    /// <param name="speedScale">Multiplies the prototype's velocity, on top of the component's speed.</param>
-    /// <param name="tint">Multiplied into each particle's colour, unless the prototype has a gradient.</param>
-    /// <returns>How many spawned.</returns>
-    public int Emit(Entity<KsParticlesComponent, KsParticleEmitterComponent> emitter, Vector2 from, Vector2 to, Vector2 inheritedVelocity, float speedScale, Color tint, int count)
-    {
-        var particlesComponent = emitter.Comp1;
-        var emitterComponent = emitter.Comp2;
-        if (!_enabled || count <= 0 || emitterComponent.Prototype is not { } prototype)
-            return 0;
-
-        // A local emitter's particles are in its own frame, which a map position means nothing in.
-        if (prototype.Space != KsParticleSpace.World)
-            return 0;
-
-        var extraVelocity = new Vector3(inheritedVelocity, 0f);
-        var speed = particlesComponent.Speed * speedScale;
-        var spawned = Reserve(particlesComponent, emitterComponent, prototype, count, exact: false);
-        for (var i = 0; i < spawned; i++)
-        {
-            var origin = Vector2.Lerp(from, to, (i + 0.5f) / count);
-            SpawnParticle(particlesComponent, emitterComponent, prototype, origin, extraVelocity, speed, tint);
-        }
-
-        return spawned;
-    }
-
-    /// <summary>
     ///     Kills every live particle of an emitter at once: its effect moved to another map, or jumped.
     /// </summary>
     public void Clear(Entity<KsParticleEmitterComponent?> emitter)
@@ -607,8 +572,10 @@ public sealed partial class KsParticlesSystem : KsSharedParticlesSystem
     private void SpawnBatch(KsParticlesComponent particlesComponent, KsParticleEmitterComponent emitterComponent, KsParticlesPrototype prototype, int requested, bool exact)
     {
         var count = Reserve(particlesComponent, emitterComponent, prototype, requested, exact);
+        // A local particle is about the emitter already, wherever that is on the map.
+        var origin = prototype.Space == KsParticleSpace.World ? emitterComponent.Origin : Vector2.Zero;
         for (var i = 0; i < count; i++)
-            SpawnParticle(particlesComponent, emitterComponent, prototype, emitterComponent.Origin, Vector3.Zero, particlesComponent.Speed, Color.White);
+            SpawnParticle(particlesComponent, emitterComponent, prototype, origin, Vector3.Zero, particlesComponent.Speed, Color.White);
     }
 
     /// <returns>How many of <paramref name="requested"/> fit the emitter's count and the global budget; room for them is
@@ -647,11 +614,14 @@ public sealed partial class KsParticlesSystem : KsSharedParticlesSystem
         var grow = prototype.Grow.SampleVector2(random);
         if (world)
         {
-            position = ToEmitter(position, particlesComponent, emitterComponent) + new Vector3(origin, 0f);
-            velocity = ToEmitter(velocity, particlesComponent, emitterComponent) + extraVelocity;
+            position = ToEmitter(position, particlesComponent, emitterComponent);
+            velocity = ToEmitter(velocity, particlesComponent, emitterComponent);
             scale *= particlesComponent.Scale;
             grow *= particlesComponent.Scale;
         }
+
+        position += new Vector3(origin, 0f);
+        velocity += extraVelocity;
 
         particle.Position = position;
         particle.PrevPosition = position;

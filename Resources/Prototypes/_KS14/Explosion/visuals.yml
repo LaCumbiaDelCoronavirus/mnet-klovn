@@ -3,6 +3,11 @@
 
 - type: ksExplosionVisuals
   id: KsExplosionFire
+  shockwaveDust:
+    particles: KsShockwaveDust
+    floorDensity: 0.7 # per square metre the ring passes
+    wallDensity: 3 # per metre of wall it hits
+    speed: 3
   fireSprite:
     sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
     state: fireball

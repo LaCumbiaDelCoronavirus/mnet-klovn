@@ -17,7 +17,8 @@ namespace Content.Client._KS14.Explosion.Effects;
     typeof(KsExplosionFireSystem),
     typeof(KsExplosionLightSystem),
     typeof(KsExplosionSoundSystem),
-    typeof(KsShockwaveSystem))]
+    typeof(KsShockwaveSystem),
+    typeof(KsShockwaveDustSystem))]
 public sealed partial class KsExplosionEffectComponent : Component
 {
     /// <summary>
