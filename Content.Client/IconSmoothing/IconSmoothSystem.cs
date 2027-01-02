@@ -363,6 +363,11 @@ namespace Content.Client.IconSmoothing
                 directions |= DirectionFlag.West;
 
             CalculateEdge(sprite, directions, sprite);
+
+            // KS14 start: for what is drawn by how it joined
+            var ksSmoothedEvent = new Content.Client._KS14.IconSmoothing.KsIconSmoothedEvent();
+            RaiseLocalEvent(sprite, ref ksSmoothedEvent);
+            // KS14 end
         }
 
         // KS14 Start

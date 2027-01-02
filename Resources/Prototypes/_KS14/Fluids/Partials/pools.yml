@@ -1,0 +1,29 @@
+# A puddle of blood lies in a round pool that widens as it fills (KsPuddlePoolSystem).
+- type: !PartialOnly entity
+  id: Puddle
+  components:
+  - type: KsPuddlePoolVisuals
+    sprite: /Textures/_KS14/Fluids/blood_pools.rsi
+    shapes: 3
+    stages: 16
+
+# What runs in the veins of any species. The other kinds of blood inherit from Blood.
+- type: !PartialOnly reagent
+  id: Blood
+  ksPools: true
+
+- type: !PartialOnly reagent
+  id: Slime
+  ksPools: true
+
+- type: !PartialOnly reagent
+  id: Sap
+  ksPools: true
+
+- type: !PartialOnly reagent
+  id: ZombieBlood
+  ksPools: true
+
+- type: !PartialOnly reagent
+  id: Ichor
+  ksPools: true
