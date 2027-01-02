@@ -4,7 +4,8 @@
 #   component on something anchored over a tile.
 # Tints darken the particles, which are pale on a built floor. What is in `throws` has the tint of its `material`.
 
-# The two that the code names: every tile that has no surface, and no tile at all.
+# The two that the code names: every tile that has no surface, and no floor at all where the map has no gravity. Where it
+#   has, no floor is KsExplosionSurfaceFloor too.
 - type: ksExplosionSurface
   id: KsExplosionSurfaceFloor
   materials:

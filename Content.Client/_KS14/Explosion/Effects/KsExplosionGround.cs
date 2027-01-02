@@ -6,7 +6,7 @@ namespace Content.Client._KS14.Explosion.Effects;
 /// <summary>
 ///     What was under an explosion's centre as it went off.
 /// </summary>
-/// <param name="Exists">False in open space.</param>
+/// <param name="Exists">False where there is no floor: over space and lattice, whether or not there is gravity.</param>
 /// <param name="Layers">From the top down: a puddle, then the tile under it.</param>
 public readonly record struct KsExplosionGround(bool Exists, IReadOnlyList<KsExplosionGroundLayer> Layers)
 {
