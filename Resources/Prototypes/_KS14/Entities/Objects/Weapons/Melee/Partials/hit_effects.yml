@@ -1,0 +1,10 @@
+# The hit effects of KsMeleeHitEffects, for upstream's weapons that are special enough for them.
+- type: !PartialOnly entity
+  id: Mjollnir
+  components:
+  - type: KsMeleeHitEffects
+
+- type: !PartialOnly entity
+  id: SingularityHammer
+  components:
+  - type: KsMeleeHitEffects
