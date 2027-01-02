@@ -674,6 +674,7 @@ public sealed partial class KsParticlesSystem : KsSharedParticlesSystem
         particle.Friction = Math.Clamp(prototype.Friction.SampleFloat(random), 0f, 1f);
         particle.Sprite = emitterComponent.Sprites?.Pick(random) ?? -1;
         particle.Stuck = false;
+        particle.PushedBy = 0;
 
         if (prototype.Gradient is { } gradient)
         {

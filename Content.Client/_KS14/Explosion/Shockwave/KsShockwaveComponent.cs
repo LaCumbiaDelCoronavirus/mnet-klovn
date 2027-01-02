@@ -20,6 +20,18 @@ public sealed partial class KsShockwaveComponent : Component
     public KsShockwaveReach? Reach;
 
     /// <summary>
+    ///     How far out it was when it last pushed things.
+    /// </summary>
+    [ViewVariables]
+    public float PushedRadius;
+
+    /// <summary>
+    ///     Tells this wave from the others.
+    /// </summary>
+    [ViewVariables]
+    public int Serial;
+
+    /// <summary>
     ///     Whether it bends the view. Not for a player who asked for less motion.
     /// </summary>
     [ViewVariables]

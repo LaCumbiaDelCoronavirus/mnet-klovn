@@ -133,6 +133,7 @@
   position: { kind: circle, a: 0.2, b: 0.6 }
   velocity: { kind: circle, a: 0.4, b: 4 }
   friction: 0.998
+  shockwavePush: 18
   gravity: 0.06, 0.2
   scale: { kind: num, a: 0.1, b: 0.22 }
   grow: { kind: num, a: 0.06, b: 0.14 }

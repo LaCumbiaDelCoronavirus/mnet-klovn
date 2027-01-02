@@ -322,5 +322,12 @@ public sealed partial class KsParticlesPrototype : IPrototype, IInheritingProtot
     [DataField]
     public KsParticleDriftMode DriftMode = KsParticleDriftMode.Offset;
 
+    /// <summary>
+    ///     How fast a particle is sent away by an explosion's shockwave passing it at full strength, metres a second; 0
+    ///         to leave it be. Friction wears the speed down again, so the more of that, the shorter the way it goes.
+    /// </summary>
+    [DataField]
+    public float ShockwavePush;
+
     #endregion
 }

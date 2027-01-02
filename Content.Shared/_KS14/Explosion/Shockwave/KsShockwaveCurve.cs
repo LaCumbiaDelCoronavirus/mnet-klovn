@@ -33,6 +33,16 @@ public readonly record struct KsShockwaveCurve(int Rings)
     /// </summary>
     public float Duration => Reach / Speed;
 
+    /// <summary>
+    ///     How hard the wave hits at a distance: 1 near a blast of five rings, up to 1.5 for a bigger one, and nothing
+    ///         where it ends.
+    /// </summary>
+    public float GetStrength(float distance)
+    {
+        var travelled = Math.Clamp(distance / Reach, 0f, 1f);
+        return Math.Clamp(Rings / 5f, 0.5f, 1.5f) * (1f - travelled * travelled);
+    }
+
     public Sample Evaluate(float age)
     {
         var progress = Math.Clamp(age / Duration, 0f, 1f);

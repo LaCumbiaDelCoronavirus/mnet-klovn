@@ -1,4 +1,5 @@
 using Content.Client._KS14.Explosion.Effects;
+using Content.Client._KS14.Particles;
 using Content.Shared._KS14.Explosion.Shockwave;
 using Content.Shared.CCVar;
 using Robust.Shared.Configuration;
@@ -13,6 +14,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private KsShockwaveReachSystem _reachSystem = default!;
+    [Dependency] private KsParticlesSystem _particlesSystem = default!;
     [Dependency] private EntityQuery<KsShockwaveComponent> _shockwaveQuery = default!;
 
     /// <summary>
@@ -21,6 +23,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     public const int MaxShockwaves = 4;
 
     private bool _reducedMotion;
+    private int _lastSerial;
 
     public override void Initialize()
     {
@@ -42,6 +45,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
         var component = AddComp<KsShockwaveComponent>(effect.Owner);
         component.Curve = new KsShockwaveCurve(effect.Comp.Rings);
         component.Distorts = !_reducedMotion;
+        component.Serial = ++_lastSerial;
         effect.Comp.LastUntil(component.Curve.Duration);
     }
 
@@ -72,10 +76,27 @@ public sealed partial class KsShockwaveSystem : EntitySystem
             return;
 
         component.Reach ??= MeasureReach(effect.Owner, component.Curve);
+        PushThings((effect.Owner, component), component.Reach, effect.Comp.Age);
 
         // Smoke can go on for seconds after this.
         if (effect.Comp.Age >= component.Curve.Duration)
             RemComp(effect.Owner, component);
+    }
+
+    /// <summary>
+    ///     Shoves aside what the wave ran over since the last time.
+    /// </summary>
+    private void PushThings(Entity<KsShockwaveComponent> wave, KsShockwaveReach reach, float age)
+    {
+        var component = wave.Comp;
+        var radius = component.Curve.Evaluate(age).Radius;
+        if (radius <= component.PushedRadius)
+            return;
+
+        var coordinates = _transformSystem.GetMapCoordinates(wave.Owner);
+        var front = new KsShockwaveFront(coordinates.Position, GetRotation(wave.Owner), reach, component.Curve, component.PushedRadius, radius);
+        component.PushedRadius = radius;
+        _particlesSystem.Push(coordinates.MapId, front, component.Serial, age);
     }
 
     private KsShockwaveReach MeasureReach(EntityUid uid, KsShockwaveCurve curve)

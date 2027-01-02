@@ -50,4 +50,7 @@ public struct KsParticle
     ///         longer moves in its own frame.
     /// </summary>
     public bool Stuck;
+
+    /// <summary>The last shockwave that pushed it, or 0.</summary>
+    public int PushedBy;
 }

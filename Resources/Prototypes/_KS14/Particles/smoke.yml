@@ -28,6 +28,7 @@
     b: 0.0625
     dist: normal
   friction: 0.89
+  shockwavePush: 6
   gravity: 0, 2.97
   grow: 0.5
 
@@ -191,6 +192,7 @@
   - sprite:
       sprite: /Textures/_KS14/Effects/Particles/smoke.rsi
       state: chill_3
+  shockwavePush: 3
 
 - type: ksParticles
   id: KsHotspringSteam
@@ -238,4 +240,5 @@
     dist: normal
   gravity: 0.15625, 0.875
   friction: 0.972
+  shockwavePush: 3
   grow: 0.37

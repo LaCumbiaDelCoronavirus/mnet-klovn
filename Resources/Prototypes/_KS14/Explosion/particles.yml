@@ -101,6 +101,7 @@
   # Per metre.
   velocity: { kind: circle, a: 1, b: 2.6 }
   friction: 0.95
+  shockwavePush: 10
   scale: { kind: box, a: [ 0.12, 0.12 ], b: [ 0.34, 0.26 ] }
   grow: { kind: num, a: 0.25, b: 0.5 }
   rotation: { kind: num, a: 0, b: 360 }
@@ -130,6 +131,7 @@
   # Thrown out fast and stopped almost at once: it fills the blast and then hangs there.
   velocity: { kind: circle, a: 0.5, b: 8 }
   friction: 0.97
+  shockwavePush: 11
   gravity: 0.25, 0.7
   scale: { kind: box, a: [ 0.2, 0.16 ], b: [ 0.55, 0.5 ] }
   grow: { kind: num, a: 0.12, b: 0.35 }
@@ -210,6 +212,7 @@
   gravity: 0, -3.5
   scale: { kind: vector, a: 0.5, b: 0.9 }
   grow: [ 0, 0.3 ]
+  shockwavePush: 1
 
 - type: ksParticles
   id: KsExplosionEmbers
@@ -261,6 +264,7 @@
   grow: { kind: num, a: 0.1, b: 0.22 }
   rotation: { kind: num, a: 0, b: 360 }
   spin: { kind: num, a: -40, b: 40 }
+  shockwavePush: 1
 
 # The Large tier smoulders longer as well as thicker, which `amount` alone cannot do. Taken at amount 1.
 - type: ksParticles

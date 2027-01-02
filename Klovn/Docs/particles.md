@@ -133,6 +133,7 @@ Emitter-wide, no generators (BYOND's "affect entire set" group):
 | `layer` | `Effects` | `Floor`, `BelowMobs`, `Effects`, `Top`: where it sits among sprites. |
 | `unshaded` | false | Ignore lighting (sparks, embers). |
 | `blend` | `Mix` | `Additive`: added to what is behind, weighted by alpha, never lit (fire, flashes, sparks). Drawn after the layer's other particles. |
+| `shockwavePush` | 0 | m/s given to a particle, once, as an explosion's shockwave passes it at full strength: less further out, nothing past a wall. Friction wears it down, so high friction needs a high number; with none, keep it near 1. |
 | `stretch` | 0 | Seconds of motion a particle is drawn over: its sprite's +x axis turns along the velocity, in place of `rotation`, and gets speed × this longer. Streaks for sparks and shrapnel. |
 | `animated` | true | Play an animated sprite from the particle's birth. |
 | `interpolate` | true | Draw between steps. Off, particles move in steps, as BYOND's do. |

@@ -68,6 +68,7 @@
   colorChange: 0.8
   velocity: { kind: circle, a: 0.5, b: 8.5 }
   friction: 0.9998
+  shockwavePush: 24
   gravity: 0.03, 0.08
   scale: { kind: num, a: 0.1, b: 0.24 }
   grow: { kind: num, a: 0.04, b: 0.1 }
