@@ -353,6 +353,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         var visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
         KsSetExplosionLook(visualEnt, queued.KsLook); // KS14: added
+        _ksShockwavePushSystem.Start(Comp<ExplosionVisualsComponent>(visualEnt)); // KS14: added
 
         // camera shake
         CameraShake(iterationIntensity.Count * 4f, pos, queued.TotalIntensity);

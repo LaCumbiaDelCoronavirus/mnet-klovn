@@ -103,8 +103,8 @@ public sealed partial class KsExplosionEffectSystem : EntitySystem
         _soundSystem.Start(effect);
         _shakeSystem.Shake(effect);
 
-        if (visuals.Shockwave && component.Tier > KsExplosionTier.Tiny && crowd <= ShockwaveMaxCrowd)
-            _shockwaveSystem.Start(effect);
+        if (visuals.SendsShockwave(rings) && crowd <= ShockwaveMaxCrowd)
+            _shockwaveSystem.Start(effect, source.Comp);
     }
 
     /// <summary>

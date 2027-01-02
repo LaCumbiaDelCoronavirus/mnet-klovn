@@ -310,7 +310,8 @@ ground throws with `groundThrow`.
 
 The shockwave acts on what it passes, as far as walls let it (`KsShockwaveFront`): it shoves particles that were already
 in the air (`shockwavePush`, not those of its own blast) and raises dust off floor and walls (`shockwaveDust` on the
-explosion's visuals).
+explosion's visuals). Just outside the blast it also jolts mobs, which is only drawn, and the server nudges loose items in
+step with it (`KsShockwavePushSystem`, `klovn.explosion.shockwave_push*`).
 
 ## Trying it in game
 

@@ -23,6 +23,11 @@ public readonly record struct KsShockwaveCurve(int Rings)
     public float Thickness => Math.Clamp(0.6f + 0.06f * Rings, 0.8f, 1.5f);
 
     /// <summary>
+    ///     How far out the ring's outer edge is when it ends.
+    /// </summary>
+    public float OuterReach => Reach + Thickness / 2f;
+
+    /// <summary>
     ///     How far the view is shifted at the start, in the middle of the ring. Much more than a third of the thickness
     ///         would show things twice.
     /// </summary>
@@ -37,9 +42,14 @@ public readonly record struct KsShockwaveCurve(int Rings)
     ///     How hard the wave hits at a distance: 1 near a blast of five rings, up to 1.5 for a bigger one, and nothing
     ///         where it ends.
     /// </summary>
-    public float GetStrength(float distance)
+    public float GetStrength(float distance) => GetStrength(distance, Reach);
+
+    /// <summary>
+    ///     How hard it hits something that it only moves as far out as <paramref name="reach"/>.
+    /// </summary>
+    public float GetStrength(float distance, float reach)
     {
-        var travelled = Math.Clamp(distance / Reach, 0f, 1f);
+        var travelled = Math.Clamp(distance / reach, 0f, 1f);
         return Math.Clamp(Rings / 5f, 0.5f, 1.5f) * (1f - travelled * travelled);
     }
 

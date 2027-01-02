@@ -8,7 +8,7 @@ namespace Content.Shared._KS14.Explosion.Visuals;
 
 /// <summary>
 ///     How an explosion looks and how hard it shakes the camera, and what is heard after the blast itself, named by <see cref="ExplosionPrototype.KsVisuals"/>.
-///         Only <see cref="ScorchTag"/> is the server's; none of it changes what the explosion does.
+///         The server reads only <see cref="ScorchTag"/> and <see cref="Shockwave"/>; none of it changes the damage.
 /// </summary>
 [Prototype]
 public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritingPrototype
@@ -83,7 +83,8 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     #endregion
 
     /// <summary>
-    ///     Whether a wave of distorted air runs out from it.
+    ///     Whether a wave of distorted air runs out from it, which also nudges loose items just beyond the blast. Never from
+    ///         a <see cref="KsExplosionTier.Tiny"/> one.
     /// </summary>
     [DataField]
     public bool Shockwave = true;
@@ -170,6 +171,11 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
 
         return best;
     }
+
+    /// <summary>
+    ///     Whether an explosion that spreads over <paramref name="rings"/> rings of tiles sends out a shockwave.
+    /// </summary>
+    public bool SendsShockwave(int rings) => Shockwave && GetTier(rings) > KsExplosionTier.Tiny;
 
     /// <summary>
     ///     What an explosion of <paramref name="tier"/> throws out, with <see cref="StageChanges"/> made.

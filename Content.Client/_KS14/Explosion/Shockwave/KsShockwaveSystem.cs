@@ -2,6 +2,7 @@ using Content.Client._KS14.Explosion.Effects;
 using Content.Client._KS14.Particles;
 using Content.Shared._KS14.Explosion.Shockwave;
 using Content.Shared.CCVar;
+using Content.Shared.Explosion.Components;
 using Robust.Shared.Configuration;
 
 namespace Content.Client._KS14.Explosion.Shockwave;
@@ -16,6 +17,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     [Dependency] private KsShockwaveReachSystem _reachSystem = default!;
     [Dependency] private KsParticlesSystem _particlesSystem = default!;
     [Dependency] private KsShockwaveDustSystem _dustSystem = default!;
+    [Dependency] private KsShockwaveJoltSystem _joltSystem = default!;
     [Dependency] private EntityQuery<KsShockwaveComponent> _shockwaveQuery = default!;
 
     /// <summary>
@@ -36,7 +38,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     /// <summary>
     ///     Sends out an explosion's wave.
     /// </summary>
-    public void Start(Entity<KsExplosionEffectComponent> effect)
+    public void Start(Entity<KsExplosionEffectComponent> effect, ExplosionVisualsComponent explosion)
     {
         if (effect.Comp.Rings == 0)
             return;
@@ -45,6 +47,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
 
         var component = AddComp<KsShockwaveComponent>(effect.Owner);
         component.Curve = new KsShockwaveCurve(effect.Comp.Rings);
+        component.BlastArea = new KsBlastArea(explosion);
         component.Distorts = !_reducedMotion;
         component.Serial = ++_lastSerial;
         effect.Comp.LastUntil(component.Curve.Duration);
@@ -76,7 +79,13 @@ public sealed partial class KsShockwaveSystem : EntitySystem
         if (!_shockwaveQuery.TryComp(effect.Owner, out var component))
             return;
 
-        component.Reach ??= MeasureReach(effect.Owner, component.Curve);
+        if (component.Reach == null)
+        {
+            var epicenter = _transformSystem.GetMapCoordinates(effect.Owner);
+            component.Reach = _reachSystem.Measure(epicenter, GetRotation(effect.Owner), component.Curve.OuterReach);
+            component.Mobs = _joltSystem.FindMobs(epicenter, component.Curve, component.BlastArea);
+        }
+
         Sweep(effect, component, component.Reach);
 
         // Smoke can go on for seconds after this.
@@ -85,7 +94,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
     }
 
     /// <summary>
-    ///     What the wave does to what it ran over since the last time: shoves the smoke aside and raises dust.
+    ///     What the wave does to what it ran over since the last time: shoves the smoke aside, raises dust and jolts mobs.
     /// </summary>
     private void Sweep(Entity<KsExplosionEffectComponent> effect, KsShockwaveComponent component, KsShockwaveReach reach)
     {
@@ -99,12 +108,7 @@ public sealed partial class KsShockwaveSystem : EntitySystem
         component.PushedRadius = radius;
         _particlesSystem.Push(coordinates.MapId, front, component.Serial, age);
         _dustSystem.Raise(effect, coordinates.MapId, front, ref component.DustUid);
-    }
-
-    private KsShockwaveReach MeasureReach(EntityUid uid, KsShockwaveCurve curve)
-    {
-        // To the outer edge of the ring where it ends.
-        return _reachSystem.Measure(_transformSystem.GetMapCoordinates(uid), GetRotation(uid), curve.Reach + curve.Thickness / 2f);
+        _joltSystem.Jolt(component.Mobs, coordinates.MapId, front);
     }
 
     /// <summary>

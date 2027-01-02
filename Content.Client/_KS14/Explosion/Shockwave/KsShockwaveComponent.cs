@@ -20,6 +20,17 @@ public sealed partial class KsShockwaveComponent : Component
     public KsShockwaveReach? Reach;
 
     /// <summary>
+    ///     What the blast itself reaches. Read at the start, as the server soon deletes the explosion.
+    /// </summary>
+    public KsBlastArea BlastArea = default!;
+
+    /// <summary>
+    ///     The mobs it may jolt, found along with <see cref="Reach"/>.
+    /// </summary>
+    [ViewVariables]
+    public List<EntityUid> Mobs = [];
+
+    /// <summary>
     ///     How far out it was when it last pushed things.
     /// </summary>
     [ViewVariables]
