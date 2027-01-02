@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Content.Client._KS14.SurfaceMarks;
 using NUnit.Framework;
+using Robust.Client.Graphics;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._KS14.SurfaceMarks;
@@ -9,25 +13,51 @@ namespace Content.IntegrationTests.Tests._KS14.SurfaceMarks;
 public sealed class KsSurfaceMarkPlacementTest
 {
     private static readonly Box2 Wall = Box2.CenteredAround(Vector2.Zero, Vector2.One);
-    private static readonly Box2 ThinWindow = new(-0.5f, -0.5f, 0.5f, -0.375f);
+
+    /// <summary>
+    ///     A mark four pixels square in the middle of a sprite eight across.
+    /// </summary>
+    private static readonly Vector2i SpriteSize = new(8, 8);
+    private static readonly List<KsSurfaceMarkPlacement.MarkPixel> Mark = (
+        from x in Enumerable.Range(2, 4)
+        from y in Enumerable.Range(2, 4)
+        select new KsSurfaceMarkPlacement.MarkPixel(new Vector2i(x, y), new Vector2(x - 3.5f, 3.5f - y) / EyeManager.PixelsPerMeter)).ToList();
 
     [Test]
     public void GoesInFromTheFaceThatWasHit()
     {
-        var position = KsSurfaceMarkPlacement.GetPosition(Wall, new Vector2(0f, -0.5f), new Vector2(0f, 3f), depth: 0.25f, sideways: 0.125f, margin: 0.1f);
+        var position = KsSurfaceMarkPlacement.GetPosition(Wall, new Vector2(0f, -0.5f), new Vector2(0f, 3f), depth: 0.25f, sideways: 0.125f);
         Assert.That(position, Is.EqualTo(new Vector2(-0.125f, -0.25f)));
     }
 
     [Test]
-    public void StaysInsideTheSurface()
+    public void MovesNoFurtherThanItMustToFit()
     {
-        var corner = KsSurfaceMarkPlacement.GetPosition(Wall, new Vector2(0.55f, 0.55f), new Vector2(-1f, 0f), depth: 0f, sideways: 0f, margin: 0.125f);
-        var thin = KsSurfaceMarkPlacement.GetPosition(ThinWindow, new Vector2(0f, -0.5f), Vector2.UnitY, depth: 0.3f, sideways: 0f, margin: 0.25f);
+        // Drawn on a tile, less a corner.
+        bool IsDrawn(Vector2i pixel) => pixel is { X: >= -16 and < 16, Y: >= -16 and < 16 } && pixel.X + pixel.Y < 28;
+
+        var middle = KsSurfaceMarkPlacement.Fit(Mark, Vector2.Zero, IsDrawn);
+        var edge = KsSurfaceMarkPlacement.Fit(Mark, new Vector2(-0.5f, 0f), IsDrawn);
+        var corner = KsSurfaceMarkPlacement.Fit(Mark, new Vector2(0.5f, 0.5f), IsDrawn);
 
         Assert.Multiple(() =>
         {
-            Assert.That(corner, Is.EqualTo(new Vector2(0.375f, 0.375f)));
-            Assert.That(thin.Y, Is.InRange(ThinWindow.Bottom, ThinWindow.Top), "a mark missed a surface thinner than its margins");
+            Assert.That(middle, Is.EqualTo(Vector2.Zero));
+            Assert.That(edge, Is.EqualTo(new Vector2(-14f, 0f) / EyeManager.PixelsPerMeter));
+            Assert.That(KsSurfaceMarkPlacement.Crop(Mark, corner, SpriteSize, IsDrawn), Is.EqualTo(new Box2i(Vector2i.Zero, SpriteSize)), "all of it should be in the corner");
         });
+    }
+
+    [Test]
+    public void WhatIsTooBigIsCutDown()
+    {
+        // Two pixels high.
+        Func<Vector2i, bool> isDrawn = pixel => pixel.Y is 10 or 11;
+        var position = KsSurfaceMarkPlacement.Fit(Mark, Vector2.Zero, isDrawn);
+        var crop = KsSurfaceMarkPlacement.Crop(Mark, position, SpriteSize, isDrawn);
+
+        Assert.That(crop, Is.Not.Null);
+        Assert.That(Mark.Count(pixel => pixel.Source.Y >= crop!.Value.Bottom && pixel.Source.Y < crop.Value.Top), Is.EqualTo(8), "two of its four rows should be left");
+        Assert.That(KsSurfaceMarkPlacement.Crop(Mark, position, SpriteSize, _ => false), Is.Null);
     }
 }

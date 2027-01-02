@@ -42,7 +42,6 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     private const string SmallHoleState = "hole_small_1";
     private const string LargeHoleState = "hole_large_1";
 
-    private const string EmbedState = "hole_embed_mid_1";
     private const string EntryState = "hole_entry_mid_1";
     private const string ExitState = "hole_exit_mid_1";
 
@@ -94,6 +93,10 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     anchored: true
   - type: Sprite
     offset: 0, 0.5
+    layers:
+    - sprite: Structures/Walls/solid.rsi
+      state: full
+      offset: 0, -0.5
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -152,12 +155,6 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     material: KsTestSizedMarksMaterial
 
 - type: ksSurfaceMark
-  id: KsTestEmbedMark
-  sprites:
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: {EmbedState}
-
-- type: ksSurfaceMark
   id: KsTestEntryMark
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
@@ -183,7 +180,6 @@ public sealed class KsSurfaceMarksTest : InteractionTest
   exitDebris:
   - {ExitDebris}
   holeMark: KsTestHoleMark
-  embedMark: KsTestEmbedMark
   entryMark: KsTestEntryMark
   exitMark: KsTestExitMark
 
@@ -304,8 +300,8 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     }
 
     /// <summary>
-    ///     A round that stays is seen in its hole. One that goes through leaves a hole in either face, and throws debris out
-    ///         of the far one. What is no round leaves the plain hole.
+    ///     A round that stays leaves the plain hole, as what is no round does. One that goes through leaves others, one in
+    ///         either face, and throws debris out of the far one.
     /// </summary>
     [Test]
     public async Task RoundMarksTheFacesItWentThrough()
@@ -313,11 +309,11 @@ public sealed class KsSurfaceMarksTest : InteractionTest
         await SpawnTarget(RoundWall);
         await Shoot(PiercingDamage);
         await Shoot(PiercingDamage, outcome: KsRoundOutcome.Embedded);
-        Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, EmbedState }));
+        Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, HoleState }));
         Assert.That(ExitDebrisOffsets(), Is.Empty, "nothing came out of the far side");
 
         await Shoot(PiercingDamage, Vector2.UnitX, outcome: KsRoundOutcome.Exited);
-        Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, EmbedState, EntryState, ExitState }));
+        Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, HoleState, EntryState, ExitState }));
 
         var positions = await MarkPositions();
         Assert.Multiple(() =>

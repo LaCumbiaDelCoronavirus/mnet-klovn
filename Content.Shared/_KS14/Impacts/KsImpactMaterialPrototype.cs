@@ -75,16 +75,10 @@ public sealed partial class KsImpactMaterialPrototype : IPrototype
     public float LightSpeed = 0.4f;
 
     /// <summary>
-    ///     Left where a bullet or a pointed weapon went in.
+    ///     Left where a bullet or a pointed weapon went in, and did not come out again.
     /// </summary>
     [DataField]
     public ProtoId<KsSurfaceMarkPrototype>? HoleMark;
-
-    /// <summary>
-    ///     Left where a round went in and stayed: a hole with the round in it. Without one, <see cref="HoleMark"/>.
-    /// </summary>
-    [DataField]
-    public ProtoId<KsSurfaceMarkPrototype>? EmbedMark;
 
     /// <summary>
     ///     Left where a round that went through came in. Without one, <see cref="HoleMark"/>.

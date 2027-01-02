@@ -1,60 +1,25 @@
-# What a round leaves on a surface: a hole with the round in it where it stayed (Embedded), or a hole punched clean where it
-# came in (Entry) and a larger torn one on the far face (Exit) where it went through. Sized as marks.yml's holes are.
+# What a round that goes through a surface leaves on it: a hole punched clean where it came in (Entry) and a larger torn one
+# on the far face (Exit). One that stays leaves marks.yml's holes, and these are sized as those are.
 # Resources/Prototypes/_KS14/Impacts/materials.yml says which surface gets which.
 
 - type: ksSurfaceMark
-  id: KsRoundEmbedded
-  margin: 0.1
-  sprites:
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: hole_embed_mid_1
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: hole_embed_mid_2
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: hole_embed_mid_3
-  small:
-    share: 0.08
-    margin: 0.1
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: hole_embed_small_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: hole_embed_small_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: hole_embed_small_3
-  large:
-    share: 0.35
-    margin: 0.18
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: hole_embed_large_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: hole_embed_large_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: hole_embed_large_3
-
-- type: ksSurfaceMark
   id: KsRoundEntry
-  margin: 0.1
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: hole_entry_mid_1
   small:
     share: 0.08
-    margin: 0.08
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: hole_entry_small_1
   large:
     share: 0.35
-    margin: 0.14
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: hole_entry_large_1
 
 - type: ksSurfaceMark
   id: KsRoundExit
-  margin: 0.15
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: hole_exit_mid_1
@@ -64,7 +29,6 @@
     state: hole_exit_mid_3
   small:
     share: 0.08
-    margin: 0.1
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: hole_exit_small_1
@@ -74,7 +38,6 @@
       state: hole_exit_small_3
   large:
     share: 0.35
-    margin: 0.25
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: hole_exit_large_1
@@ -84,58 +47,23 @@
       state: hole_exit_large_3
 
 - type: ksSurfaceMark
-  id: KsRoundEmbeddedRock
-  margin: 0.15
-  sprites:
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: rock_embed_mid_1
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: rock_embed_mid_2
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: rock_embed_mid_3
-  small:
-    share: 0.08
-    margin: 0.1
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: rock_embed_small_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: rock_embed_small_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: rock_embed_small_3
-  large:
-    share: 0.35
-    margin: 0.22
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: rock_embed_large_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: rock_embed_large_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: rock_embed_large_3
-
-- type: ksSurfaceMark
   id: KsRoundEntryRock
-  margin: 0.1
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: rock_entry_mid_1
   small:
     share: 0.08
-    margin: 0.08
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: rock_entry_small_1
   large:
     share: 0.35
-    margin: 0.14
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: rock_entry_large_1
 
 - type: ksSurfaceMark
   id: KsRoundExitRock
-  margin: 0.18
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: rock_exit_mid_1
@@ -145,7 +73,6 @@
     state: rock_exit_mid_3
   small:
     share: 0.08
-    margin: 0.12
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: rock_exit_small_1
@@ -155,7 +82,6 @@
       state: rock_exit_small_3
   large:
     share: 0.35
-    margin: 0.28
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: rock_exit_large_1
@@ -165,58 +91,23 @@
       state: rock_exit_large_3
 
 - type: ksSurfaceMark
-  id: KsRoundEmbeddedWood
-  margin: 0.1
-  sprites:
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: wood_embed_mid_1
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: wood_embed_mid_2
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: wood_embed_mid_3
-  small:
-    share: 0.08
-    margin: 0.1
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: wood_embed_small_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: wood_embed_small_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: wood_embed_small_3
-  large:
-    share: 0.35
-    margin: 0.18
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: wood_embed_large_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: wood_embed_large_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: wood_embed_large_3
-
-- type: ksSurfaceMark
   id: KsRoundEntryWood
-  margin: 0.1
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: wood_entry_mid_1
   small:
     share: 0.08
-    margin: 0.08
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: wood_entry_small_1
   large:
     share: 0.35
-    margin: 0.14
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: wood_entry_large_1
 
 - type: ksSurfaceMark
   id: KsRoundExitWood
-  margin: 0.2
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: wood_exit_mid_1
@@ -226,7 +117,6 @@
     state: wood_exit_mid_3
   small:
     share: 0.08
-    margin: 0.14
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: wood_exit_small_1
@@ -236,7 +126,6 @@
       state: wood_exit_small_3
   large:
     share: 0.35
-    margin: 0.3
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: wood_exit_large_1
@@ -246,41 +135,8 @@
       state: wood_exit_large_3
 
 - type: ksSurfaceMark
-  id: KsRoundEmbeddedGlass
-  orientation: Random
-  margin: 0.15
-  sprites:
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: glass_embed_mid_1
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: glass_embed_mid_2
-  - sprite: _KS14/Effects/surface_marks.rsi
-    state: glass_embed_mid_3
-  small:
-    share: 0.08
-    margin: 0.1
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: glass_embed_small_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: glass_embed_small_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: glass_embed_small_3
-  large:
-    share: 0.35
-    margin: 0.25
-    sprites:
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: glass_embed_large_1
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: glass_embed_large_2
-    - sprite: _KS14/Effects/surface_marks.rsi
-      state: glass_embed_large_3
-
-- type: ksSurfaceMark
   id: KsRoundEntryGlass
   orientation: Random
-  margin: 0.1
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: glass_entry_mid_1
@@ -288,7 +144,6 @@
     state: glass_entry_mid_2
   small:
     share: 0.08
-    margin: 0.08
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: glass_entry_small_1
@@ -296,7 +151,6 @@
       state: glass_entry_small_2
   large:
     share: 0.35
-    margin: 0.14
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: glass_entry_large_1
@@ -306,7 +160,6 @@
 - type: ksSurfaceMark
   id: KsRoundExitGlass
   orientation: Random
-  margin: 0.18
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: glass_exit_mid_1
@@ -316,7 +169,6 @@
     state: glass_exit_mid_3
   small:
     share: 0.08
-    margin: 0.12
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: glass_exit_small_1
@@ -326,7 +178,6 @@
       state: glass_exit_small_3
   large:
     share: 0.35
-    margin: 0.3
     sprites:
     - sprite: _KS14/Effects/surface_marks.rsi
       state: glass_exit_large_1

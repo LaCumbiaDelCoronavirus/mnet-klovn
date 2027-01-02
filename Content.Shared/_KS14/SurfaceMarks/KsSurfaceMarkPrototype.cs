@@ -15,7 +15,7 @@ public sealed partial class KsSurfaceMarkPrototype : IPrototype
 
     /// <summary>
     ///     What it can look like, one picked at random for each mark. With <see cref="Small"/> or <see cref="Large"/>,
-    ///         the size between them.
+    ///         the size between them. Anything in one fainter than a tenth opaque is not kept on the surface.
     /// </summary>
     [DataField(required: true)]
     public List<SpriteSpecifier.Rsi> Sprites = new();
@@ -34,12 +34,6 @@ public sealed partial class KsSurfaceMarkPrototype : IPrototype
     /// </summary>
     [DataField]
     public float Scatter = 0.04f;
-
-    /// <summary>
-    ///     How far its middle stays from the surface's edges, in metres: about half its own size.
-    /// </summary>
-    [DataField]
-    public float Margin = 0.1f;
 
     /// <summary>
     ///     Left instead by a shot whose damage share is below its <see cref="KsSurfaceMarkSize.Share"/>. A shot's share is
@@ -69,10 +63,6 @@ public sealed partial class KsSurfaceMarkSize
 
     [DataField(required: true)]
     public List<SpriteSpecifier.Rsi> Sprites = new();
-
-    /// <inheritdoc cref="KsSurfaceMarkPrototype.Margin"/>
-    [DataField]
-    public float Margin = 0.1f;
 }
 
 public enum KsSurfaceMarkOrientation : byte

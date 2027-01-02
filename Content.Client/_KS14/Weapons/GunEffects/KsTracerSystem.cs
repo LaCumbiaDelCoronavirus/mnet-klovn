@@ -1,6 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Client._KS14.Graphics;
 using Content.Shared._KS14.IoC;
+using Content.Shared._KS14.PredictedSpawning;
 using Content.Shared._KS14.Weapons.GunEffects;
 using Content.Shared.Projectiles;
 using Robust.Client.GameObjects;
@@ -16,9 +18,11 @@ public sealed partial class KsTracerSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private SystemCollectionHookManager _hookManager = default!;
+    [Dependency] private KsSharedPredictedSpawnSystem _predictedSpawnSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
     [Dependency] private EntityQuery<EmbeddableProjectileComponent> _embeddableQuery = default!;
+    [Dependency] private EntityQuery<ProjectileComponent> _projectileQuery = default!;
 
     private readonly List<KsTracerStreak> _streaks = new();
 
@@ -56,23 +60,34 @@ public sealed partial class KsTracerSystem : EntitySystem
     }
 
     /// <summary>
-    ///     A projectile is gone in the tick it hits, usually before it was ever drawn where it did. Its streak goes all the
-    ///         way there.
+    ///     A projectile hits between two frames, so it was never drawn where it did. Its streak goes all the way there.
     /// </summary>
+    [SubscribeLocalEvent]
+    private void OnProjectileHit(Entity<KsTracerComponent> entity, ref ProjectileHitEvent args)
+    {
+        // A tick that is predicted again makes its hits again
+        if (_predictedSpawnSystem.IsFirstTimePredicted(entity) && TryGetStreak(entity, out var streak))
+            ExtendTo(streak, _transformSystem.GetWorldPosition(entity));
+    }
+
     [SubscribeLocalEvent]
     private void OnTerminating(Entity<KsTracerComponent> entity, ref EntityTerminatingEvent args)
     {
-        foreach (var streak in _streaks)
-        {
-            if (streak.Projectile != entity.Owner)
-                continue;
+        if (!TryGetStreak(entity, out var streak))
+            return;
 
-            var transformComponent = Transform(entity);
-            if (streak.Points.Count > 0 && streak.Frame == transformComponent.ParentUid)
-                streak.Extend(transformComponent.LocalPosition);
+        // The tick a round is spent in still moves it on, by more than a tile, before it is gone: its streak ended at the hit
+        var spent = _projectileQuery.TryComp(entity, out var projectileComponent) && projectileComponent.ProjectileSpent;
+        if (!spent && Transform(entity).ParentUid == streak.Frame)
+            ExtendTo(streak, _transformSystem.GetWorldPosition(entity));
 
-            streak.Projectile = null;
-        }
+        streak.Projectile = null;
+    }
+
+    private bool TryGetStreak(EntityUid projectileUid, [NotNullWhen(true)] out KsTracerStreak? streak)
+    {
+        streak = _streaks.Find(candidate => candidate.Projectile == projectileUid);
+        return streak != null;
     }
 
     public override void FrameUpdate(float frameTime)
@@ -121,14 +136,18 @@ public sealed partial class KsTracerSystem : EntitySystem
     /// </summary>
     private void StopAt(KsTracerStreak streak, EntityUid projectileUid)
     {
-        // In the frame it already has: the tail shouldn't move and turn with whatever was hit.
-        if (streak.Points.Count > 0 && !Deleted(streak.Frame))
-        {
-            var position = _transformSystem.GetWorldPosition(projectileUid);
-            streak.Extend(Vector2.Transform(position, _transformSystem.GetInvWorldMatrix(streak.Frame)));
-        }
-
+        ExtendTo(streak, _transformSystem.GetWorldPosition(projectileUid));
         streak.Projectile = null;
+    }
+
+    /// <summary>
+    ///     Draws a streak out to a place in the world, in the frame it already has: the tail shouldn't move and turn with
+    ///         whatever was hit. One that was never drawn stays so.
+    /// </summary>
+    private void ExtendTo(KsTracerStreak streak, Vector2 worldPosition)
+    {
+        if (streak.Points.Count > 0 && !Deleted(streak.Frame))
+            streak.Extend(Vector2.Transform(worldPosition, _transformSystem.GetInvWorldMatrix(streak.Frame)));
     }
 
     private void ChangeFrame(KsTracerStreak streak, EntityUid frameUid)

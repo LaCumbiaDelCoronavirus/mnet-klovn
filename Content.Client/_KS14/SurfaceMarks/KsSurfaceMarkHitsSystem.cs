@@ -14,8 +14,8 @@ namespace Content.Client._KS14.SurfaceMarks;
 
 /// <summary>
 ///     Decides which hits leave a mark, and which one: shots that pierce leave holes, hot ones scorches, blades slashes
-///         and points holes again. Blunt hits leave none. A round that stays in the surface is seen in its hole, and one that
-///         goes through leaves a hole on either face. A shot's mark is sized by how near its damage came to destroying what
+///         and points holes again. Blunt hits leave none. A round that goes through a surface leaves a hole on either face,
+///         neither of them like that of one that stays in it. A shot's mark is sized by how near its damage came to destroying what
 ///         it hit. <see cref="KsSurfaceMarksSystem"/> makes and keeps the marks.
 /// </summary>
 public sealed partial class KsSurfaceMarkHitsSystem : EntitySystem
@@ -116,12 +116,8 @@ public sealed partial class KsSurfaceMarkHitsSystem : EntitySystem
     {
         if (Pierces(damage))
         {
-            return outcome switch
-            {
-                KsRoundOutcome.Embedded => material.EmbedMark ?? material.HoleMark,
-                KsRoundOutcome.Exited => material.EntryMark ?? material.HoleMark,
-                _ => material.HoleMark,
-            };
+            // One that stays spends itself on the surface and craters it. One that goes through punches a clean hole
+            return outcome == KsRoundOutcome.Exited ? material.EntryMark ?? material.HoleMark : material.HoleMark;
         }
 
         return HasDamage(damage, HeatDamage) ? material.ScorchMark : null;
