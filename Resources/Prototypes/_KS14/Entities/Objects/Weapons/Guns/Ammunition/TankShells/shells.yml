@@ -91,6 +91,7 @@
   name: AP shell
   description: An armour-piercing cannon shell in flight.
   components:
+  - type: KsExitsBodies
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:

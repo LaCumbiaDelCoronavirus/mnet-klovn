@@ -45,7 +45,7 @@ public sealed class KsImpactSurfaceTest : InteractionTest
     private readonly EntProtoId _testBullet = "KsImpactTestBullet";
     private static readonly EntProtoId BulletImpactEffect = "BulletImpactEffect";
     private static readonly ProtoId<KsParticlesPrototype> BloodMist = "KsBloodSplatterMist";
-    private static readonly ProtoId<KsParticlesPrototype> ExitWoundMist = "KsExitWoundMist";
+    private static readonly ProtoId<KsParticlesPrototype> ArmorWoundMist = "KsArmorWoundMist";
     private readonly EntProtoId _testDenseWall = "KsImpactTestDenseWall";
     private readonly EntProtoId _testUndamageableWall = "KsImpactTestUndamageableWall";
     private readonly EntProtoId _testShelf = "KsImpactTestShelf";
@@ -939,7 +939,7 @@ public sealed class KsImpactSurfaceTest : InteractionTest
     }
 
     /// <summary>
-    ///     A hit the armour soaked still lets a little blood out of the exit wound, along the shot; one it stopped
+    ///     A hit the armour soaked still lets a little blood out, back at the shooter rather than through the victim; one it stopped
     ///         entirely lets none out.
     /// </summary>
     [Test]
@@ -959,7 +959,7 @@ public sealed class KsImpactSurfaceTest : InteractionTest
             var coordinates = CEntMan.System<SharedTransformSystem>().ToCoordinates(SpaceCoordinates(5.4f));
             CEntMan.System<KsImpactSurfaceSystem>().PlayImpact(CEntMan.GetEntity(mobNetEntity), coordinates, new Vector2(1f, 0f), raw, soaked);
 
-            var mist = ClientEmitters([ExitWoundMist]);
+            var mist = ClientEmitters([ArmorWoundMist]);
             if (!anyGotThrough)
             {
                 Assert.That(mist, Is.Empty, "a hit the armour stopped entirely let blood out");
@@ -969,7 +969,7 @@ public sealed class KsImpactSurfaceTest : InteractionTest
             Assert.That(mist, Has.Count.EqualTo(1), "a hit the armour soaked let no blood out");
             foreach (var (uid, _) in mist)
             {
-                Assert.That(Vector2.Dot(ClientTravel(uid), new Vector2(1f, 0f)), Is.GreaterThan(0.99f), "the blood does not leave by the exit wound");
+                Assert.That(Vector2.Dot(ClientTravel(uid), new Vector2(-1f, 0f)), Is.GreaterThan(0.99f), "the blood of a hit the armour soaked does not come back out of the entry wound");
                 Assert.That(CEntMan.GetComponent<KsParticlesComponent>(uid).Amount, Is.EqualTo(Content.Shared._KS14.BloodSpray.BloodSpraySystem.MinSprayAmount), "more than a little blood");
             }
         });
@@ -1043,11 +1043,11 @@ public sealed class KsImpactSurfaceTest : InteractionTest
     }
 
     /// <summary>
-    ///     A hit the armour mostly soaked can still bleed, and its spray and the exit wound's puff come in the same tick
+    ///     A hit the armour mostly soaked can still bleed, and its spray and the armour's puff of blood come in the same tick
     ///         from the same mob: both show, neither taken for a re-prediction of the other.
     /// </summary>
     [Test]
-    public async Task ExitWoundMistKeepsTheHitsSpray()
+    public async Task ArmourWoundMistKeepsTheHitsSpray()
     {
         NetEntity mobNetEntity = default;
         await Server.WaitPost(() => mobNetEntity = SEntMan.GetNetEntity(SEntMan.SpawnEntity(_testBleedingMob, SpaceCoordinates(6f))));
@@ -1070,7 +1070,7 @@ public sealed class KsImpactSurfaceTest : InteractionTest
 
             Assert.That(CEntMan.System<KsImpactSurfaceSystem>().PlayImpact(mobUid, coordinates, new Vector2(1f, 0f), raw, soaked),
                 "the hit did not ring off the armour, so this proves nothing");
-            Assert.That(ClientEmitters([BloodMist, ExitWoundMist]), Has.Count.EqualTo(2), "the exit wound's puff and the hit's spray did not both show");
+            Assert.That(ClientEmitters([BloodMist, ArmorWoundMist]), Has.Count.EqualTo(2), "the armour's puff of blood and the hit's spray did not both show");
         });
     }
 

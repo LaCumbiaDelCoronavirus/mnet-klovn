@@ -158,8 +158,19 @@
   parent: KsDismemberGibSplatter
   id: KsHeavyHitGibSplatter
 
-# The little that gets through armour, out of the exit wound (BloodSpraySystem.SpawnExitWoundMist). Its own id, so it
-#   does not take the place of the hit's own spray, the same prototype from the same mob on the same tick.
+# Out of the entry wound of a round, back at whoever fired it: all the blood of one that stays in the victim, and a little
+#   beside the spray of one that goes through. Shorter and finer than that spray.
 - type: ksParticles
   parent: KsBloodSplatterMist
-  id: KsExitWoundMist
+  id: KsBackSpatterMist
+  count: 5
+  burst: 5
+  lifespan: { kind: num, a: 0.25, b: 0.4 }
+  scale: { kind: num, a: 0.07, b: 0.18 }
+  velocity: { kind: box, a: [ -1.5, -5 ], b: [ 1.5, -1 ] }
+
+# The little that gets through armour, out of the entry wound too (BloodSpraySystem.SpawnArmorWoundMist). Its own id, so
+#   it does not take the place of the hit's own back-spatter, the same prototype from the same mob on the same tick.
+- type: ksParticles
+  parent: KsBackSpatterMist
+  id: KsArmorWoundMist

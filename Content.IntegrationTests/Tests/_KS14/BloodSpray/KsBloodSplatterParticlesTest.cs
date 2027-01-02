@@ -6,6 +6,7 @@ using Content.Client._KS14.Particles;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._KS14.BloodSpray;
 using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
@@ -38,6 +39,7 @@ public sealed class KsBloodSplatterParticlesTest : GameTest
 
     private static readonly ProtoId<KsParticlesPrototype> SplatterMist = "KsBloodSplatterMist";
     private static readonly ProtoId<KsParticlesPrototype> SplatterSprite = "KsBloodSplatterSprite";
+    private static readonly ProtoId<KsParticlesPrototype> BackSpatterMist = "KsBackSpatterMist";
     private static readonly ProtoId<KsParticlesPrototype> GibExplosion = "KsBloodExplosion";
     private static readonly ProtoId<KsParticlesPrototype> GibSplatter = "KsGibSplatter";
     private static readonly ProtoId<KsParticlesPrototype> DismemberExplosion = "KsDismemberBloodExplosion";
@@ -589,6 +591,50 @@ public sealed class KsBloodSplatterParticlesTest : GameTest
                         SEntMan.DeleteEntity(emitterUid);
                     SEntMan.DeleteEntity(mobUid);
                 }
+            });
+        });
+    }
+
+    /// <summary>
+    ///     A round that stays in throws a little blood back and nothing out of the far side, however hard it hit. One that goes
+    ///         through throws less back, and out of the far side what any other hit does, with a bigger splatter.
+    /// </summary>
+    [Test]
+    public async Task RoundsSpatterBackAndOnlySomeSprayBeyond([Values] KsRoundOutcome outcome)
+    {
+        var testMap = await Pair.CreateTestMap();
+        const float damage = BloodSpraySystem.HeavyHitDamage;
+        const float sprayAmount = damage / BloodSpraySystem.ReferenceSprayDamage;
+        var shotDirection = Vector2.UnitX;
+
+        await Server.WaitAssertion(() =>
+        {
+            var mobUid = SEntMan.SpawnEntity(_mob, new MapCoordinates(Vector2.Zero, testMap.MapId));
+            var bloodSpraySystem = SEntMan.System<BloodSpraySystem>();
+            using (bloodSpraySystem.BeginHit(seed: 1, kept: false, outcome: outcome))
+                bloodSpraySystem.HandleBleedEffects((mobUid, SEntMan.GetComponent<BloodstreamComponent>(mobUid)), 20f, shotDirection, damage: damage);
+
+            var emitters = ServerEmitters();
+            Assert.Multiple(() =>
+            {
+                Assert.That(emitters.Remove(BackSpatterMist.Id, out var backUid), Is.EqualTo(outcome != KsRoundOutcome.None), "a round, and only a round, spatters back");
+                if (outcome != KsRoundOutcome.None)
+                {
+                    var expectedAmount = outcome == KsRoundOutcome.Exited ? sprayAmount * BloodSpraySystem.EntryWoundAmount : sprayAmount;
+                    Assert.That(Vector2.Dot(ServerTravel(backUid), shotDirection), Is.LessThan(-0.99f), "the back-spatter does not fly at the shooter");
+                    Assert.That(SEntMan.GetComponent<KsParticlesComponent>(backUid).Amount, Is.EqualTo(expectedAmount).Within(0.001f));
+                }
+
+                if (outcome == KsRoundOutcome.Embedded)
+                {
+                    Assert.That(emitters, Is.Empty, "a round that stayed in sprayed more than a back-spatter");
+                    return;
+                }
+
+                Assert.That(emitters.Keys, Is.EquivalentTo(new[] { SplatterMist.Id, SplatterSprite.Id, HeavyHitExplosion.Id, HeavyHitSplatter.Id }));
+                Assert.That(emitters.Values.All(uid => Vector2.Dot(ServerTravel(uid), shotDirection) > 0.99f), "the spray does not leave by the far side");
+                Assert.That(SEntMan.GetComponent<KsParticlesComponent>(emitters[SplatterSprite.Id]).Scale,
+                    Is.EqualTo(MathF.Sqrt(sprayAmount) * (outcome == KsRoundOutcome.Exited ? BloodSpraySystem.ExitSplatterScale : 1f)).Within(0.001f));
             });
         });
     }

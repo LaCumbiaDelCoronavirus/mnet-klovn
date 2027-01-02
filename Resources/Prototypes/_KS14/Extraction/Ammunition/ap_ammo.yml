@@ -18,6 +18,7 @@
   categories: [ HideSpawnMenu ]
   name: bullet (.20 rifle armor-piercing)
   components:
+  - type: KsExitsBodies
   - type: Projectile
     damage:
       types:

@@ -153,7 +153,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     }
 
     /// <summary>
-    ///     What a hit on <paramref name="target"/> is made of, playing the armour's sound and the exit wound of a hit that
+    ///     What a hit on <paramref name="target"/> is made of, playing the armour's sound and the little blood of a hit that
     ///         armour soaked. False if the hit shows nothing: flesh, which has the blood spray instead.
     /// </summary>
     private bool TryPickHitMaterial(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection, DamageSpecifier? rawDamage, DamageSpecifier? dealtDamage, out ProtoId<KsImpactMaterialPrototype> materialId, out bool hitsArmor)
@@ -167,9 +167,9 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
             if (HitsArmor(target, rawDamage, dealtDamage))
             {
                 PlayHere(ArmorSound, coordinates, null);
-                // What little got through comes out the far side; none, if the armour stopped it all.
+                // What little got through spatters back; none, if the armour stopped it all.
                 if (dealtDamage != null && dealtDamage.GetTotal() > 0)
-                    _bloodSpraySystem.SpawnExitWoundMist(target, worldDirection);
+                    _bloodSpraySystem.SpawnArmorWoundMist(target, worldDirection);
 
                 materialId = ArmorMaterial;
                 hitsArmor = true;

@@ -21,6 +21,11 @@ public enum KsBloodPatternShape : byte
     ///     A blot under the victim, if anything: a fist, a club.
     /// </summary>
     Blot,
+
+    /// <summary>
+    ///     A few fine drops thrown a little way back at the attacker, out of the entry wound: a bullet that stayed in.
+    /// </summary>
+    BackSpatter,
 }
 
 public enum KsBloodDropKind : byte
@@ -49,7 +54,7 @@ public enum KsBloodDropKind : byte
 /// <summary>
 ///     One mark of a <see cref="KsBloodPatterns">pattern</see>.
 /// </summary>
-/// <param name="Position">Where it is from the victim, in metres: x along the hit's direction, y to the left of it.</param>
-/// <param name="Rotation">Its turn from the hit's direction.</param>
+/// <param name="Position">Where it is from the victim, in metres: x the way the blood flies, y to the left of it.</param>
+/// <param name="Rotation">Its turn from the way the blood flies.</param>
 /// <param name="Alpha">How thick the blood is, from 0 to 1.</param>
 public readonly record struct KsBloodDrop(KsBloodDropKind Kind, Vector2 Position, Angle Rotation, float Alpha);

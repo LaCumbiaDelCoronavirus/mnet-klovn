@@ -6,6 +6,7 @@
   categories: [ HideSpawnMenu ]
   name: pulse
   components:
+  - type: KsExitsBodies
   - type: Sprite
     sprite: _Battlefield14/Objects/Weapons/Guns/Projectiles/ballistic.rsi
     layers:

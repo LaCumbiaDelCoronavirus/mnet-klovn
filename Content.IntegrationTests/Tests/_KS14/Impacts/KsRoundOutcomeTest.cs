@@ -20,6 +20,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Manager.Attributes;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._KS14.Impacts;
@@ -37,6 +38,10 @@ public sealed class KsRoundOutcomeTest : InteractionTest
     private const string PenetratorGun = "KsRoundOutcomeTestPenetratorGun";
     private const string ArrowGun = "KsRoundOutcomeTestArrowGun";
     private const string HotGun = "KsRoundOutcomeTestHotGun";
+    private const string ExitingGun = "KsRoundOutcomeTestExitingGun";
+    private const string PlainGun = "KsRoundOutcomeTestPlainGun";
+    private const string Body = "KsRoundOutcomeTestBody";
+    private const string ArmouredBody = "KsRoundOutcomeTestArmouredBody";
 
     private readonly EntProtoId _wall = Wall;
 
@@ -92,6 +97,51 @@ public sealed class KsRoundOutcomeTest : InteractionTest
 
 - type: entity
   parent: BaseBullet
+  id: KsRoundOutcomeTestPlain
+
+- type: entity
+  parent: BaseBullet
+  id: KsRoundOutcomeTestExiting
+  components:
+  - type: KsExitsBodies
+
+- type: entity
+  id: {Body}
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        layer:
+        - MobLayer
+        mask:
+        - MobMask
+  - type: MobState
+  - type: Damageable
+  - type: Injurable
+  - type: SolutionContainerManager
+  - type: Bloodstream
+    bloodlossDamage:
+      types:
+        Bloodloss: 1
+    bloodlossHealDamage:
+      types:
+        Bloodloss: -1
+  - type: KsRoundOutcomeProbe
+
+- type: entity
+  parent: {Body}
+  id: {ArmouredBody}
+  components:
+  - type: KsRoundOutcomeProbe
+    taken: 0.5
+
+- type: entity
+  parent: BaseBullet
   id: KsRoundOutcomeTestArrow
   components:
   - type: EmbeddableProjectile
@@ -141,6 +191,24 @@ public sealed class KsRoundOutcomeTest : InteractionTest
   components:
   - type: BasicEntityAmmoProvider
     proto: KsRoundOutcomeTestHot
+    capacity: 1
+    count: 1
+
+- type: entity
+  parent: {PenetratorGun}
+  id: {ExitingGun}
+  components:
+  - type: BasicEntityAmmoProvider
+    proto: KsRoundOutcomeTestExiting
+    capacity: 1
+    count: 1
+
+- type: entity
+  parent: {PenetratorGun}
+  id: {PlainGun}
+  components:
+  - type: BasicEntityAmmoProvider
+    proto: KsRoundOutcomeTestPlain
     capacity: 1
     count: 1
 ";
@@ -196,6 +264,44 @@ public sealed class KsRoundOutcomeTest : InteractionTest
     }
 
     /// <summary>
+    ///     A round looks like it goes through a body if it is made to, unless armour soaked it; any other, and whatever sticks
+    ///         in what it hits, looks like it stays. Both sides say so as the blood is sprayed.
+    /// </summary>
+    [Test]
+    [TestCase(ExitingGun, Body, KsRoundOutcome.Exited)]
+    [TestCase(ExitingGun, ArmouredBody, KsRoundOutcome.Embedded)]
+    [TestCase(PlainGun, Body, KsRoundOutcome.Embedded)]
+    [TestCase(ArrowGun, Body, KsRoundOutcome.Embedded)]
+    [TestCase(HotGun, Body, KsRoundOutcome.None)]
+    public async Task BodiesAreExitedByAmmunition(string gun, string body, KsRoundOutcome expected)
+    {
+        var bodyUid = EntityUid.Invalid;
+        await Server.WaitPost(() => bodyUid = SEntMan.SpawnEntity(body, FromPlayer(5f)));
+        await RunTicks(5);
+        ClearProbes();
+        await Fire(gun, ownShot: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(SEntMan.System<KsRoundOutcomeProbeSystem>().Foreseen, Is.EqualTo(new[] { (bodyUid, expected) }), "on the server");
+            Assert.That(CEntMan.System<KsRoundOutcomeProbeSystem>().Foreseen, Is.EqualTo(new[] { (ToClient(bodyUid), expected) }), "on the shooter's client");
+        });
+    }
+
+    /// <summary>
+    ///     A round that looks like it goes through people still stays in a wall it doesn't penetrate.
+    /// </summary>
+    [Test]
+    public async Task ExitingBodiesIsNotPenetration()
+    {
+        var (near, _) = await SpawnWalls();
+        await Fire(ExitingGun, ownShot: true);
+
+        Assert.That(CEntMan.System<KsRoundOutcomeProbeSystem>().Played.Select(hit => (hit.Target, hit.Outcome)),
+            Is.EqualTo(new[] { (ToClient(near), KsRoundOutcome.Embedded) }));
+    }
+
+    /// <summary>
     ///     A client, which isn't told what damage thresholds do, still knows what destroys everything the server does.
     /// </summary>
     [Test]
@@ -240,10 +346,17 @@ public sealed class KsRoundOutcomeTest : InteractionTest
         });
         await RunTicks(5);
 
-        // The pair, and so these systems, may have served another test.
+        ClearProbes();
+        return (near, far);
+    }
+
+    /// <summary>
+    ///     The pair, and so these systems, may have served another test.
+    /// </summary>
+    private void ClearProbes()
+    {
         SEntMan.System<KsRoundOutcomeProbeSystem>().Clear();
         CEntMan.System<KsRoundOutcomeProbeSystem>().Clear();
-        return (near, far);
     }
 
     /// <summary>
@@ -289,7 +402,14 @@ public sealed class KsRoundOutcomeTest : InteractionTest
 ///     Marks what <see cref="KsRoundOutcomeProbeSystem"/> listens to the hits on.
 /// </summary>
 [RegisterComponent]
-public sealed partial class KsRoundOutcomeProbeComponent : Component;
+public sealed partial class KsRoundOutcomeProbeComponent : Component
+{
+    /// <summary>
+    ///     How much of a hit's damage gets through to it, as through armour.
+    /// </summary>
+    [DataField]
+    public float Taken = 1f;
+}
 
 /// <summary>
 ///     Notes what each side makes of the rounds that hit anything with a <see cref="KsRoundOutcomeProbeComponent"/>.
@@ -329,6 +449,12 @@ public sealed partial class KsRoundOutcomeProbeSystem : EntitySystem
         // Not the server's damage reaching a client by a state.
         if (!_gameTiming.ApplyingState)
             Foreseen.Add((uid, _bloodSpraySystem.HitOutcome));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnDamageModify(EntityUid uid, KsRoundOutcomeProbeComponent component, DamageModifyEvent args)
+    {
+        args.Damage *= component.Taken;
     }
 
     [SubscribeLocalEvent]

@@ -59,8 +59,8 @@ public sealed partial class BloodSpraySystem : EntitySystem
     private int HitSeed => _hit.Seed ?? (int)_gameTiming.CurTick.Value;
 
     /// <summary>
-    ///     What is to become of the round whose hit's blood is sprayed now: whether it stays in the target or goes on through
-    ///         it. None outside a round's <see cref="BeginHit"/>.
+    ///     What the round whose hit's blood is sprayed now looks like it does: stays in the target, or goes on through it.
+    ///         None outside a round's <see cref="BeginHit"/>.
     /// </summary>
     public KsRoundOutcome HitOutcome => _hit.Outcome;
 
@@ -133,7 +133,8 @@ public sealed partial class BloodSpraySystem : EntitySystem
 
     /// <summary>
     ///     Sprays blood from <paramref name="entity"/> along <paramref name="worldDeltaUnit"/>, marking the floor and
-    ///         staining whatever wall stops the spray.
+    ///         staining whatever wall stops the spray. Of a round that stays in (<see cref="HitOutcome"/>), only a little,
+    ///         the other way.
     /// </summary>
     /// <param name="damage">
     ///     The damage the hit dealt, which sizes the spray of particles. Null sizes it by <paramref name="bloodloss"/>.
@@ -157,7 +158,14 @@ public sealed partial class BloodSpraySystem : EntitySystem
         if (sprays)
         {
             var sprayAmount = Math.Clamp((damage ?? bloodloss) / ReferenceSprayDamage, MinSprayAmount, MaxSprayAmount) / (crowdedOrdinal + 1);
-            SpawnSplatterParticles(entity.Owner, origin, bloodColor, localDeltaUnit, sprayAmount, damage ?? 0f);
+            SpawnHitParticles(entity.Owner, origin, bloodColor, localDeltaUnit, sprayAmount, damage ?? 0f);
+        }
+
+        // A round that stayed in throws nothing out behind the victim, only a little back at whoever fired it.
+        if (HitOutcome == KsRoundOutcome.Embedded && shape != KsBloodPatternShape.Blot)
+        {
+            shape = KsBloodPatternShape.BackSpatter;
+            localDeltaUnit = -localDeltaUnit;
         }
 
         // Blood thrown no way at all (a victim's own hand) just falls.

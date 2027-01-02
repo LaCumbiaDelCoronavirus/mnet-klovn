@@ -21,7 +21,8 @@ public sealed partial class PredictedProjectileSystem
 
     /// <summary>
     ///     What is to become of a round, asked before its damage is dealt, as the blood that damage sprays depends on it.
-    ///         It spends and changes nothing.
+    ///         It spends and changes nothing. Of a round that hits something with blood in it, it is what the round looks
+    ///         like it does (<see cref="KsGetBodyOutcome"/>).
     /// </summary>
     /// <remarks>
     ///     Says <see cref="KsRoundOutcome.Exited"/> of one that something it goes through then takes elsewhere
@@ -29,14 +30,30 @@ public sealed partial class PredictedProjectileSystem
     /// </remarks>
     private KsRoundOutcome KsForeseeOutcome(Entity<ProjectileComponent> projectile, Entity<DamageableComponent?> target, DamageSpecifier damageToDeal, FixedPoint2 damageRequired, DamageSpecifier hitDamage)
     {
-        // Hardly any round penetrates, and only for those is there something to work out.
-        var exits = projectile.Comp.PenetrationThreshold > 0 &&
-                    TryPenetrate(projectile,
-                        _damageable.PreviewDamage(target, damageToDeal, ignoreResistances: projectile.Comp.IgnoreResistances, origin: projectile.Comp.Shooter),
-                        damageRequired,
-                        hitDamage.GetTotal(),
-                        foresee: true);
+        var bleeds = _ksBloodstreamQuery.HasComp(target);
+        var mayPenetrate = projectile.Comp.PenetrationThreshold > 0;
+        var mayLookExited = bleeds && _ksExitsBodiesQuery.HasComp(projectile);
 
-        return KsGetOutcome(projectile, hitDamage, exits);
+        // Most rounds do neither, and only for those that may is there something to work out.
+        DamageSpecifier? foreseenDamage = null;
+        if (mayPenetrate || mayLookExited)
+            foreseenDamage = _damageable.PreviewDamage(target, damageToDeal, ignoreResistances: projectile.Comp.IgnoreResistances, origin: projectile.Comp.Shooter);
+
+        var penetrates = mayPenetrate && TryPenetrate(projectile, foreseenDamage!, damageRequired, hitDamage.GetTotal(), foresee: true);
+        return bleeds
+            ? KsGetBodyOutcome(projectile, hitDamage, penetrates || mayLookExited && !_ksImpactSurfaceSystem.HitsArmor(target, hitDamage, foreseenDamage))
+            : KsGetOutcome(projectile, hitDamage, penetrates);
+    }
+
+    /// <summary>
+    ///     What a round looks like it did to a body: what it is made to look like (<see cref="KsExitsBodiesComponent"/>),
+    ///         unless armour soaked it, as hardly any round really goes through one. Unlike on a surface, whatever sticks
+    ///         in what it hits (an arrow, a shard of glass) counts as a round that stayed.
+    /// </summary>
+    private KsRoundOutcome KsGetBodyOutcome(EntityUid projectileUid, DamageSpecifier hitDamage, bool exited)
+    {
+        return _ksEmbeddableQuery.HasComp(projectileUid)
+            ? KsRoundOutcome.Embedded
+            : KsGetOutcome(projectileUid, hitDamage, exited);
     }
 }

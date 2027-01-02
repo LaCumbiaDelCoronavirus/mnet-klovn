@@ -270,8 +270,16 @@ sparks (`ShowsProjectileImpactEffect`); a silicon mob takes the `Silicon` materi
 or blunt) that dealt under `ArmorSoakFraction` (0.8) of what the mob's own species resistances leave of it rang off
 its armour (`HitsArmor`): it plays the `Armor` material (grey chips, and sparks through `extraDebris`) and TGMC's
 armour sound in place of the hit's flesh sound, which is why `PlayImpact` returns whether it did. What little got
-through puffs `KsExitWoundMist` out of the far side, its own prototype so it does not take the place of the hit's
-own spray; nothing, when nothing got through.
+through puffs `KsArmorWoundMist` back out of the entry wound, its own prototype so it does not take the place of the
+hit's own back-spatter; nothing, when nothing got through.
+
+A round that hits a body looks as if it goes through or stays in (`BloodSpraySystem.HitOutcome`), by its ammunition:
+`KsExitsBodies` on the projectile makes it the former (`Weapons/Guns/Partials/exiting_rounds.yml` for upstream's
+rounds), and anything else stays in. So does one that armour soaked, whatever its ammunition, and anything that sticks
+in what it hits. A round that stays in only throws `KsBackSpatterMist`, and a drop or two on the floor, back at the
+shooter. One that goes through throws less of that, and the spray, floor marks and wall stain past the victim. It is
+only a look: surfaces go by whether the round really penetrates, and so does where it ends up. Melee, hitscan and
+energy bolts are no rounds, and spray past the victim.
 
 A hit of `BloodSpraySystem.HeavyHitDamage` (38) or more sprays its mist faster, up to 1.8x, and punches a share of a
 lost limb's gore out of the exit wound (`KsHeavyHitBloodExplosion`, `KsHeavyHitGibSplatter`), more the harder the hit,

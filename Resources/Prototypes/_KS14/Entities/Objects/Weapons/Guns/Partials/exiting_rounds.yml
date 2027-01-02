@@ -1,0 +1,89 @@
+# The rounds that look as if they go through whoever they hit. Every other looks as if it stays in them: pistol and SMG
+# rounds, shotgun pellets, shrapnel, and whatever is not meant to kill. A new round is the latter until it gets this.
+
+# .20 rifle.
+- type: !PartialOnly entity
+  id: BulletRifle
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletRifleIncendiary
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletRifleUranium
+  components:
+  - type: KsExitsBodies
+
+# .30 rifle, and the light machine guns that fire it.
+- type: !PartialOnly entity
+  id: BulletLightRifle
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletLightRifleIncendiary
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletLightRifleUranium
+  components:
+  - type: KsExitsBodies
+
+# Caseless and heavy rifle; the minigun's is a heavy rifle round.
+- type: !PartialOnly entity
+  id: BulletCaselessRifle
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletHeavyRifle
+  components:
+  - type: KsExitsBodies
+
+# Sniper.
+- type: !PartialOnly entity
+  id: BulletAntiMateriel
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletAntiMaterielAP
+  components:
+  - type: KsExitsBodies
+
+# Magnum.
+- type: !PartialOnly entity
+  id: BulletMagnum
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletMagnumAP
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletMagnumIncendiary
+  components:
+  - type: KsExitsBodies
+
+- type: !PartialOnly entity
+  id: BulletMagnumUranium
+  components:
+  - type: KsExitsBodies
+
+# One heavy slug, not pellets.
+- type: !PartialOnly entity
+  id: PelletShotgunSlug
+  components:
+  - type: KsExitsBodies
+
+# Magic.
+- type: !PartialOnly entity
+  id: BulletInstakillMagic
+  components:
+  - type: KsExitsBodies

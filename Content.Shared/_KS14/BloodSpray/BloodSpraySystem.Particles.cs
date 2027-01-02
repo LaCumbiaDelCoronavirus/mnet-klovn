@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Body.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -14,7 +15,8 @@ public sealed partial class BloodSpraySystem
     [Dependency] private KsSharedParticlesSystem _particlesSystem = default!;
 
     private static readonly ProtoId<KsParticlesPrototype> SplatterMistParticles = "KsBloodSplatterMist";
-    private static readonly ProtoId<KsParticlesPrototype> ExitWoundMistParticles = "KsExitWoundMist";
+    private static readonly ProtoId<KsParticlesPrototype> BackSpatterMistParticles = "KsBackSpatterMist";
+    private static readonly ProtoId<KsParticlesPrototype> ArmorWoundMistParticles = "KsArmorWoundMist";
     private static readonly ProtoId<KsParticlesPrototype> SplatterSpriteParticles = "KsBloodSplatterSprite";
     private static readonly ProtoId<KsParticlesPrototype> GibExplosionParticles = "KsBloodExplosion";
     private static readonly ProtoId<KsParticlesPrototype> GibSplatterParticles = "KsGibSplatter";
@@ -56,6 +58,16 @@ public sealed partial class BloodSpraySystem
     public const float MaxHeavySpraySpeed = 1.8f;
 
     /// <summary>
+    ///     How much of the back-spatter of a round that stays in comes out of the entry wound of one that goes through.
+    /// </summary>
+    public const float EntryWoundAmount = 0.4f;
+
+    /// <summary>
+    ///     How much bigger than any other hit's the splatter out of a round's exit wound is.
+    /// </summary>
+    public const float ExitSplatterScale = 1.35f;
+
+    /// <summary>
     ///     A heavy hit's gore burst (<c>KsHeavyHitBloodExplosion</c>, <c>KsHeavyHitGibSplatter</c>), as a share of the
     ///         lost limb's it is made from: this much per damage, between the min and the max. Their own prototypes,
     ///         so a hit that also takes a limb off in the same tick still shows both (predicted effects are told apart
@@ -67,13 +79,31 @@ public sealed partial class BloodSpraySystem
     public const float MaxHeavyGoreAmount = 0.3f;
 
     /// <summary>
+    ///     A hit's blood in the air, for a hit along <paramref name="localDeltaUnit"/>: a round that stays in the victim
+    ///         only spatters a little back, one that goes through a little less than that, and out of the far side the
+    ///         spray any other hit gives, with a bigger splatter.
+    /// </summary>
+    private void SpawnHitParticles(EntityUid uid, EntityCoordinates coordinates, Color bloodColor, Vector2 localDeltaUnit, float amount, float damage)
+    {
+        var outcome = HitOutcome;
+        if (outcome != KsRoundOutcome.None)
+        {
+            var entryAmount = outcome == KsRoundOutcome.Exited ? amount * EntryWoundAmount : amount;
+            SpawnBloodParticles(BackSpatterMistParticles, uid, coordinates, bloodColor, Angle.FromWorldVec(-localDeltaUnit), speed: 1f, amount: entryAmount);
+        }
+
+        if (outcome != KsRoundOutcome.Embedded)
+            SpawnSplatterParticles(uid, coordinates, bloodColor, localDeltaUnit, amount, damage, splatterScale: outcome == KsRoundOutcome.Exited ? ExitSplatterScale : 1f);
+    }
+
+    /// <summary>
     ///     A hit's spray of blood, TGMC's bloodsplatter: a puff of mist and a splatter at <paramref name="coordinates"/>,
     ///         both flying out along <paramref name="localDeltaUnit"/>, a direction in the frame of the coordinates'
     ///         parent. Predicted: the client that predicted the hit shows its own at once. <paramref name="amount"/>
-    ///         multiplies the mist; the single splatter grows with its square root. A hit of
+    ///         multiplies the mist; the single splatter grows with its square root, and <paramref name="splatterScale"/>. A hit of
     ///         <see cref="HeavyHitDamage"/> or more (<paramref name="damage"/>) sprays faster and throws gore too.
     /// </summary>
-    private void SpawnSplatterParticles(EntityUid uid, EntityCoordinates coordinates, Color bloodColor, Vector2 localDeltaUnit, float amount, float damage)
+    private void SpawnSplatterParticles(EntityUid uid, EntityCoordinates coordinates, Color bloodColor, Vector2 localDeltaUnit, float amount, float damage, float splatterScale)
     {
         // The prototypes spray along their emitter's -y, which FromWorldVec turns onto the direction.
         var localRotation = Angle.FromWorldVec(localDeltaUnit);
@@ -81,7 +111,7 @@ public sealed partial class BloodSpraySystem
             ? Math.Min(1f + (damage - HeavyHitDamage) * HeavySpraySpeedPerDamage, MaxHeavySpraySpeed)
             : 1f;
         SpawnBloodParticles(SplatterMistParticles, uid, coordinates, bloodColor, localRotation, speed: mistSpeed, amount: amount);
-        SpawnBloodParticles(SplatterSpriteParticles, uid, coordinates, bloodColor, localRotation, speed: 1f, scale: MathF.Sqrt(amount));
+        SpawnBloodParticles(SplatterSpriteParticles, uid, coordinates, bloodColor, localRotation, speed: 1f, scale: MathF.Sqrt(amount) * splatterScale);
 
         if (damage < HeavyHitDamage)
             return;
@@ -107,20 +137,21 @@ public sealed partial class BloodSpraySystem
     }
 
     /// <summary>
-    ///     A small puff of blood mist out of the exit wound of a hit <paramref name="entity"/>'s armour mostly
-    ///         stopped, along <paramref name="worldDirection"/>: what little got through.
+    ///     A small puff of blood mist out of the entry wound of a hit <paramref name="entity"/>'s armour mostly stopped,
+    ///         back against <paramref name="worldDirection"/>, the way the shot flew: nothing armour soaks comes out of the
+    ///         far side.
     /// </summary>
-    public void SpawnExitWoundMist(Entity<BloodstreamComponent?> entity, Vector2 worldDirection)
+    public void SpawnArmorWoundMist(Entity<BloodstreamComponent?> entity, Vector2 worldDirection)
     {
         if (worldDirection.LengthSquared() <= float.Epsilon || !TryGetBloodColor(entity, out var bloodColor))
             return;
 
         var transformComponent = Transform(entity.Owner);
         var parentRotation = transformComponent.ParentUid.IsValid() ? _transformSystem.GetWorldRotation(transformComponent.ParentUid) : Angle.Zero;
-        var localRotation = Angle.FromWorldVec(Vector2.Normalize(worldDirection)) - parentRotation;
-        // Its own prototype: the hit's own spray is the splatter mist from this mob this tick, and a predicted effect is
+        var localRotation = Angle.FromWorldVec(-Vector2.Normalize(worldDirection)) - parentRotation;
+        // Its own prototype: the hit's own spray may be a back-spatter from this mob this tick, and a predicted effect is
         //      told apart by those three, so the same one would be dropped as a re-prediction of the other.
-        SpawnBloodParticles(ExitWoundMistParticles, entity.Owner, transformComponent.Coordinates, bloodColor, localRotation, speed: 1f, amount: MinSprayAmount);
+        SpawnBloodParticles(ArmorWoundMistParticles, entity.Owner, transformComponent.Coordinates, bloodColor, localRotation, speed: 1f, amount: MinSprayAmount);
     }
 
     /// <summary>

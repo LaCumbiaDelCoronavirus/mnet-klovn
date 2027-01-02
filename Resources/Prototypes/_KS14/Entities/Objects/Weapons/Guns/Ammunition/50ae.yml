@@ -9,6 +9,7 @@
   categories: [ HideSpawnMenu ]
   name: bullet (.50 AE)
   components:
+  - type: KsExitsBodies
   - type: Projectile
     damage:
       types:
@@ -20,6 +21,7 @@
   categories: [ HideSpawnMenu ]
   name: bullet (.50 AE reaper)
   components:
+  - type: KsExitsBodies
   - type: Projectile
     damage:
       types:
