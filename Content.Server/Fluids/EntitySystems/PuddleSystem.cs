@@ -82,7 +82,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             foreach (var neighbor in args.NeighborFreeTiles)
             {
                 var split = overflow.SplitSolution(spillAmount);
-                TrySpillAt(_map.GridTileToLocal(neighbor.Tile.GridUid, neighbor.Grid, neighbor.Tile.GridIndices), split, out _, false);
+                TrySpillAt(KsGetOverflowCoordinates(entity, (neighbor.Tile.GridUid, neighbor.Grid), neighbor.Tile.GridIndices) /* KS14: was _map.GridTileToLocal(...), the middle of the tile */, split, out _, false);
                 args.Updates--;
 
                 if (args.Updates <= 0)
@@ -466,7 +466,13 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             return false;
         }
 
-        return TrySpillAt(_map.GetTileRef(gridUid.Value, mapGrid, coordinates), solution, out puddleUid, sound);
+        // KS14 start: remember where on the tile it started
+        if (!TrySpillAt(_map.GetTileRef(gridUid.Value, mapGrid, coordinates), solution, out puddleUid, sound))
+            return false;
+
+        KsRecordOrigin(puddleUid, (gridUid.Value, mapGrid), coordinates);
+        return true;
+        // KS14 end
     }
 
     /// <inheritdoc/>

@@ -1,0 +1,7 @@
+light_mode unshaded;
+
+// Where there is liquid and its colour, without the shading of the sprite. MODULATE is the colour.
+void fragment()
+{
+    COLOR = vec4(1.0, 1.0, 1.0, texture2D(TEXTURE, UV).a > 0.5 ? 1.0 : 0.0);
+}

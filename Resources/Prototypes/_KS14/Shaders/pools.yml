@@ -1,0 +1,41 @@
+# Puddles of blood drawn as one body of liquid (KsPuddlePoolOverlay). The layers' own, hidden while the overlay draws them.
+- type: shader
+  id: KsPuddlePoolLayer
+  kind: source
+  path: "/Textures/_KS14/Shaders/Pools/layer.swsl"
+  params:
+    hidden: 0.0
+
+- type: shader
+  id: KsPuddlePoolColour
+  kind: source
+  path: "/Textures/_KS14/Shaders/Pools/colour.swsl"
+
+- type: shader
+  id: KsPuddlePoolDetail
+  kind: source
+  path: "/Textures/_KS14/Shaders/Pools/detail.swsl"
+
+# Takes out what would lie in space.
+- type: shader
+  id: KsPuddlePoolErase
+  kind: canvas
+  light_mode: unshaded
+  blend_mode: None
+
+- type: shader
+  id: KsPuddlePoolMerge
+  kind: source
+  path: "/Textures/_KS14/Shaders/Pools/merge.swsl"
+  params:
+    threshold: 0.47
+
+# The shades are those of puddle.rsi (174, 202 and 232), linear.
+- type: shader
+  id: KsPuddlePoolComposite
+  kind: source
+  path: "/Textures/_KS14/Shaders/Pools/composite.swsl"
+  params:
+    bodyShade: 0.423
+    rimShade: 0.591
+    shineShade: 0.807

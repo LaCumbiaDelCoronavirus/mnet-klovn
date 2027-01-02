@@ -1,0 +1,35 @@
+// Draws what merge.swsl made, lit, with the shading of puddle.rsi: that of the sprites where it is kept, and everywhere else a
+//      light rim with a broken line of shine, on the sides that the sprites have it on.
+uniform sampler2D detail;
+uniform highp float bodyShade;
+uniform highp float rimShade;
+uniform highp float shineShade;
+// The corner of the texture on the grid, in pixels, so that the shine stays where it is.
+uniform highp vec2 corner;
+
+highp float liquidAt(highp vec2 pixel)
+{
+    return texture2D(TEXTURE, pixel * TEXTURE_PIXEL_SIZE).a > 0.0 ? 1.0 : 0.0;
+}
+
+void fragment()
+{
+    highp vec2 pixel = floor(UV / TEXTURE_PIXEL_SIZE) + 0.5;
+    highp vec4 liquid = zTexture(pixel * TEXTURE_PIXEL_SIZE);
+    highp vec4 kept = zTextureSpec(detail, pixel * TEXTURE_PIXEL_SIZE);
+
+    highp float west = liquidAt(pixel + vec2(-1.0, 0.0));
+    highp float south = liquidAt(pixel + vec2(0.0, -1.0));
+    highp float enclosed = west * south * liquidAt(pixel + vec2(1.0, 0.0)) * liquidAt(pixel + vec2(0.0, 1.0));
+    highp float shineEnclosed = liquidAt(pixel + vec2(-2.0, 0.0)) * liquidAt(pixel + vec2(0.0, -2.0));
+
+    highp float shade = bodyShade;
+    if (kept.g > 0.5)
+        shade = kept.r;
+    else if (zNoise((pixel + corner) * 0.17) > 0.5 && west * south * shineEnclosed < 0.5)
+        shade = shineShade;
+    else if (enclosed < 0.5)
+        shade = rimShade;
+
+    COLOR = vec4(liquid.rgb * shade, liquid.a);
+}

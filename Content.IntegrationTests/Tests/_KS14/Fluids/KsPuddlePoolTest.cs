@@ -1,6 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.Client._KS14.Fluids.Pools;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
@@ -22,7 +23,7 @@ using Robust.Shared.Timing;
 namespace Content.IntegrationTests.Tests._KS14.Fluids;
 
 /// <summary>
-///     Puddles of blood drawn as pools that widen as they fill, until they join the puddles next to them.
+///     Puddles of blood drawn as pools that widen as they fill, from where they started, with the puddles they join.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(KsPuddlePoolSystem))]
@@ -164,26 +165,89 @@ public sealed class KsPuddlePoolTest : GameTest
     }
 
     [Test]
-    public async Task APoolGivesWayToThePuddlesItJoins()
+    public async Task APuddleShowsWithItsPoolOnceItJoinsAnother()
     {
         var grid = await SpawnFloor();
         await Server.WaitPost(() => SEntMan.SpawnEntity(WallPrototype, SEntMan.System<SharedMapSystem>().GridTileToLocal(grid, grid, Middle + Vector2i.Down)));
 
         var puddleUid = await Spill(grid, Middle, _poolingReagent, 0.9f);
-        Assert.That((await Drawn(puddleUid)).Pool, Is.Not.Null, "it gave way to a wall");
+        Assert.That((await Drawn(puddleUid)).Puddle, Is.False, "it joined a wall");
 
         var otherUid = await Spill(grid, Middle + Vector2i.Right, _poolingReagent, 0.2f);
-        Assert.That((await Drawn(puddleUid)).Pool, Is.Not.Null, "it gave way to a puddle too small to join");
+        Assert.That((await Drawn(puddleUid)).Puddle, Is.False, "it joined a puddle too small to");
 
         await Spill(grid, Middle + Vector2i.Right, _poolingReagent, 0.6f);
-        Assert.That(await Drawn(puddleUid), Is.EqualTo(PuddleOnly), "the joined puddle is still a pool");
-        Assert.That(await Drawn(otherUid), Is.EqualTo(PuddleOnly), "the one that grew into it is still a pool");
+        foreach (var uid in new[] { puddleUid, otherUid })
+        {
+            var (pool, puddle) = await Drawn(uid);
+            Assert.That(puddle, "it isn't drawn joined");
+            Assert.That(pool, Is.Not.Null, "it lost its pool");
+        }
 
         await Server.WaitPost(() => SEntMan.DeleteEntity(otherUid));
         await RunTicksSync(SettleTicks);
         var left = await Drawn(puddleUid);
-        Assert.That(left.Pool, Is.Not.Null, "the one that is left didn't become a pool again");
-        Assert.That(left.Puddle, Is.False);
+        Assert.That(left.Pool, Is.Not.Null);
+        Assert.That(left.Puddle, Is.False, "the one that is left is still drawn joined");
+    }
+
+    /// <summary>
+    ///     Where the client draws the pool, from the middle of its tile. Null without one.
+    /// </summary>
+    private async Task<Vector2?> PoolOffset(EntityUid serverPuddleUid)
+    {
+        Vector2? offset = null;
+        await Client.WaitPost(() =>
+        {
+            var puddleUid = CEntMan.GetEntity(SEntMan.GetNetEntity(serverPuddleUid));
+            var spriteComponent = CEntMan.GetComponent<SpriteComponent>(puddleUid);
+            if (CEntMan.System<SpriteSystem>().LayerMapTryGet((puddleUid, spriteComponent), KsPuddlePoolLayers.Pool, out var index, logMissing: false))
+                offset = spriteComponent.LayerData[index].Offset;
+        });
+        return offset;
+    }
+
+    [Test]
+    public async Task APoolLiesWhereItStarted()
+    {
+        var grid = await SpawnFloor();
+        var start = new Vector2(0.25f, -0.125f);
+        var puddleUid = EntityUid.Invalid;
+
+        async Task SpillAt(Vector2 offset, float fullness)
+        {
+            await Server.WaitAssertion(() =>
+            {
+                var solution = new Solution(_poolingReagent, new PuddleComponent().OverflowVolume * fullness);
+                var middle = SEntMan.System<SharedMapSystem>().GridTileToLocal(grid, grid, Middle);
+                Assert.That(SEntMan.System<PuddleSystem>().TrySpillAt(middle.Offset(offset), solution, out puddleUid, sound: false));
+            });
+            await RunTicksSync(SettleTicks);
+        }
+
+        await SpillAt(start, 0.3f);
+        Assert.That(await PoolOffset(puddleUid), Is.EqualTo(start), "it isn't where it was spilled");
+
+        await SpillAt(-start, 0.3f);
+        Assert.That(await PoolOffset(puddleUid), Is.EqualTo(start), "it moved to where more was spilled");
+
+        // More than the tile holds.
+        await SpillAt(start, 1.4f);
+        EntityUid? overflowUid = null;
+        await Server.WaitPost(() =>
+        {
+            var tile = SEntMan.System<SharedMapSystem>().GetTileRef(grid, grid, Middle + Vector2i.Right);
+            if (SEntMan.System<PuddleSystem>().TryGetPuddle(tile, out var uid))
+                overflowUid = uid;
+        });
+        Assert.That(overflowUid, Is.Not.Null, "it didn't overflow");
+        var overflowOffset = await PoolOffset(overflowUid!.Value);
+        Assert.That(overflowOffset, Is.Not.Null);
+        Assert.Multiple(() =>
+        {
+            Assert.That(overflowOffset!.Value.X, Is.LessThan(-0.4f), "what it overflowed onto doesn't start at the edge between them");
+            Assert.That(overflowOffset.Value.Y, Is.EqualTo(start.Y), "it starts beside where it came from");
+        });
     }
 
     /// <summary>

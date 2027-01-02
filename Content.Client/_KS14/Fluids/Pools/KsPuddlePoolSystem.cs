@@ -1,7 +1,10 @@
+using System.Numerics;
+using Content.Client._KS14.Graphics;
 using Content.Client._KS14.IconSmoothing;
 using Content.Client.Fluids;
 using Content.Client.IconSmoothing;
 using Content.Shared._KS14.Fluids.Pools;
+using Content.Shared._KS14.IoC;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -9,28 +12,50 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
 using Content.Shared.Fluids.Components;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._KS14.Fluids.Pools;
 
 /// <summary>
-///     Draws puddles of blood as pools that widen with what is in them (<see cref="KsPuddlePoolVisualsComponent"/>). The
-///         pool is a layer over the puddle's own, which is hidden meanwhile: a see-through liquid would show both. Once
-///         the puddle joins the ones next to it the pool fades away over it.
+///     Gives puddles of blood a pool that widens with what is in them (<see cref="KsPuddlePoolVisualsComponent"/>), where
+///         they started (<see cref="KsPuddleOriginComponent"/>). The pool is a layer over the puddle's own, which shows once
+///         the puddle joins the ones next to it. <see cref="KsPuddlePoolOverlay"/> draws both, merged with those of the
+///         puddles around; the sprite itself is for what else draws it, such as an examine window, and for clicking.
 /// </summary>
 public sealed partial class KsPuddlePoolSystem : EntitySystem
 {
+    [Dependency] private IOverlayManager _overlayManager = default!;
+    [Dependency] private SystemCollectionHookManager _systemCollectionHookManager = default!;
     [Dependency] private IconSmoothSystem _iconSmoothSystem = default!;
     [Dependency] private KsPredictedSpillSystem _predictedSpillSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private SpriteSystem _spriteSystem = default!;
     [Dependency] private EntityQuery<IconSmoothComponent> _iconSmoothQuery = default!;
     [Dependency] private EntityQuery<KsPuddlePoolComponent> _poolQuery = default!;
+    [Dependency] private EntityQuery<KsPuddleOriginComponent> _originQuery = default!;
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
     /// <summary>
     ///     The layer <see cref="PuddleSystem"/> and <see cref="IconSmoothSystem"/> draw a puddle with.
     /// </summary>
-    private const int PuddleLayer = 0;
+    public const int PuddleLayer = 0;
+
+    private static readonly ProtoId<ShaderPrototype> LayerShader = "KsPuddlePoolLayer";
+
+    /// <summary>
+    ///     On the layers of every pool, so that hiding them all at once is one uniform.
+    /// </summary>
+    private ShaderInstance _layerShader = default!;
+
+    /// <summary>
+    ///     Which pass of drawing the merged pools is under way, 0 when none is: between the overlay's drawing them and
+    ///         the end of the sprites of that viewport.
+    /// </summary>
+    private int _pass;
+
+    private int _lastPass;
 
     public override void Initialize()
     {
@@ -39,6 +64,54 @@ public sealed partial class KsPuddlePoolSystem : EntitySystem
         // So that a pool is first drawn with its surroundings known: it would fade away in view otherwise.
         UpdatesAfter.Add(typeof(AppearanceSystem));
         UpdatesAfter.Add(typeof(IconSmoothSystem));
+
+        _layerShader = ProtoMan.Index(LayerShader).InstanceUnique();
+        _systemCollectionHookManager.HookAction(OnDependenciesReady);
+    }
+
+    private void OnDependenciesReady(IDependencyCollection dependencyCollection)
+    {
+        var overlay = new KsPuddlePoolOverlay();
+        dependencyCollection.InjectDependencies(overlay, oneOff: true);
+        overlay.LoadShaders();
+        _overlayManager.AddOverlay(overlay);
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _overlayManager.KsRemoveAndDisposeOverlay<KsPuddlePoolOverlay>();
+        _layerShader.Dispose();
+    }
+
+    /// <summary>
+    ///     The overlay has drawn the pools of a viewport, whose sprites come next: those leave theirs out.
+    /// </summary>
+    internal void BeginPass()
+    {
+        _pass = ++_lastPass;
+        _layerShader.SetParameter("hidden", 1f);
+    }
+
+    /// <summary>
+    ///     How a pool has been drawn in this pass, for what is drawn later in it.
+    /// </summary>
+    internal void SetMerged(KsPuddlePoolComponent poolComponent, Texture texture, Box2 box, UIBox2 region)
+        => poolComponent.Merged = new KsMergedPool(_pass, texture, box, region);
+
+    internal bool TryGetMerged(KsPuddlePoolComponent poolComponent, out KsMergedPool merged)
+    {
+        merged = poolComponent.Merged;
+        return _pass != 0 && merged.Pass == _pass;
+    }
+
+    internal void EndPass()
+    {
+        if (_pass == 0)
+            return;
+
+        _pass = 0;
+        _layerShader.SetParameter("hidden", 0f);
     }
 
     // After it has settled whether the puddle is big enough to join others.
@@ -73,6 +146,14 @@ public sealed partial class KsPuddlePoolSystem : EntitySystem
             poolComponent.Joined = HasJoined(entity);
     }
 
+    // It arrives with the puddle, but not necessarily before the pool is added.
+    [SubscribeLocalEvent]
+    private void OnOriginState(Entity<KsPuddleOriginComponent> entity, ref AfterAutoHandleStateEvent args)
+    {
+        if (_poolQuery.HasComp(entity) && _spriteQuery.TryComp(entity, out var spriteComponent))
+            _spriteSystem.LayerSetOffset((entity.Owner, spriteComponent), KsPuddlePoolLayers.Pool, GetPoolOffset(entity));
+    }
+
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -80,20 +161,20 @@ public sealed partial class KsPuddlePoolSystem : EntitySystem
         var query = EntityQueryEnumerator<KsPuddlePoolComponent, KsPuddlePoolVisualsComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var poolComponent, out var visualsComponent, out var spriteComponent))
         {
-            var targetOpacity = poolComponent.Joined ? 0f : 1f;
-            if (poolComponent.Shown && poolComponent.Stage == poolComponent.TargetStage && poolComponent.Opacity == targetOpacity)
+            var targetJoining = poolComponent.Joined ? 1f : 0f;
+            if (poolComponent.Shown && poolComponent.Stage == poolComponent.TargetStage && poolComponent.Joining == targetJoining)
                 continue;
 
             if (poolComponent.Shown)
             {
                 poolComponent.Stage = MoveTowards(poolComponent.Stage, poolComponent.TargetStage, visualsComponent.StagesPerSecond * frameTime);
-                poolComponent.Opacity = MoveTowards(poolComponent.Opacity, targetOpacity, frameTime / (float)visualsComponent.FadeTime.TotalSeconds);
+                poolComponent.Joining = MoveTowards(poolComponent.Joining, targetJoining, frameTime / (float)visualsComponent.JoinTime.TotalSeconds);
             }
             else
             {
                 poolComponent.Shown = true;
                 poolComponent.Stage = poolComponent.TargetStage;
-                poolComponent.Opacity = targetOpacity;
+                poolComponent.Joining = targetJoining;
             }
 
             DrawPool((uid, poolComponent, spriteComponent));
@@ -105,9 +186,7 @@ public sealed partial class KsPuddlePoolSystem : EntitySystem
         var poolComponent = entity.Comp1;
         var sprite = (entity.Owner, entity.Comp2);
         _spriteSystem.LayerSetRsiState(sprite, KsPuddlePoolLayers.Pool, $"pool-{poolComponent.Shape}-{(int)MathF.Round(poolComponent.Stage)}");
-        _spriteSystem.LayerSetColor(sprite, KsPuddlePoolLayers.Pool, Color.White.WithAlpha(poolComponent.Opacity));
-        _spriteSystem.LayerSetVisible(sprite, KsPuddlePoolLayers.Pool, poolComponent.Opacity > 0f);
-        _spriteSystem.LayerSetVisible(sprite, PuddleLayer, poolComponent.Opacity < 1f);
+        _spriteSystem.LayerSetVisible(sprite, PuddleLayer, poolComponent.Joining > 0f);
     }
 
     private KsPuddlePoolComponent AddPool(Entity<KsPuddlePoolVisualsComponent> entity, SpriteComponent spriteComponent)
@@ -122,17 +201,28 @@ public sealed partial class KsPuddlePoolSystem : EntitySystem
         var layer = _spriteSystem.AddRsiLayer(sprite, $"pool-{poolComponent.Shape}-0", entity.Comp.Sprite);
         _spriteSystem.LayerMapSet(sprite, KsPuddlePoolLayers.Pool, layer);
         _spriteSystem.LayerSetRotation(sprite, layer, Angle.FromDegrees(90 * random.Next(4)));
-        _spriteSystem.LayerSetVisible(sprite, layer, false);
+        _spriteSystem.LayerSetOffset(sprite, layer, GetPoolOffset(entity));
+        spriteComponent.LayerSetShader(layer, _layerShader);
+        spriteComponent.LayerSetShader(PuddleLayer, _layerShader);
         return poolComponent;
     }
 
-    private void RemovePool(Entity<SpriteComponent?> sprite)
+    /// <summary>
+    ///     On whole pixels, for its own to line up with those of the puddles.
+    /// </summary>
+    private Vector2 GetPoolOffset(EntityUid puddleUid)
+        => _originQuery.TryComp(puddleUid, out var originComponent)
+            ? (originComponent.Offset * EyeManager.PixelsPerMeter).Rounded() / EyeManager.PixelsPerMeter
+            : Vector2.Zero;
+
+    private void RemovePool(Entity<SpriteComponent> sprite)
     {
         if (!RemComp<KsPuddlePoolComponent>(sprite))
             return;
 
-        _spriteSystem.RemoveLayer(sprite, KsPuddlePoolLayers.Pool);
-        _spriteSystem.LayerSetVisible(sprite, PuddleLayer, true);
+        _spriteSystem.RemoveLayer(sprite.AsNullable(), KsPuddlePoolLayers.Pool);
+        _spriteSystem.LayerSetVisible(sprite.AsNullable(), PuddleLayer, true);
+        sprite.Comp.LayerSetShader(PuddleLayer, (ShaderInstance?)null);
     }
 
     /// <summary>

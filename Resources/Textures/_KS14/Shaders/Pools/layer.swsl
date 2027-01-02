@@ -1,0 +1,9 @@
+// The layers of a puddle that KsPuddlePoolOverlay draws together with the ones around it. They stay there for what else
+//      draws or clicks the sprite, and are hidden only while the overlay stands in for them.
+uniform highp float hidden;
+
+void fragment()
+{
+    COLOR = zTexture(UV);
+    COLOR.a *= 1.0 - hidden;
+}

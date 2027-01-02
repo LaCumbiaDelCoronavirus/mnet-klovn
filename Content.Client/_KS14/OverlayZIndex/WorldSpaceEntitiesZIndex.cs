@@ -21,6 +21,12 @@ namespace Content.Client._KS14.OverlayZIndex;
 public enum WorldSpaceEntitiesZIndex
 {
     /// <summary>
+    ///     The merged pools of blood: over what is on or in the floor, and below every puddle's sprite and so below any
+    ///         other liquid next to them, as well as the floor's reflections, which are drawn by what this drew.
+    /// </summary>
+    PuddlePools = (int)DrawDepth.Puddles,
+
+    /// <summary>
     ///     Where an object on the floor would draw: drawn before every sprite at this depth or above, so mobs and items in
     ///         the fire cover it.
     /// </summary>

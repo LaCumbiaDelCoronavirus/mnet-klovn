@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._KS14.Fluids.Pools;
 using Content.Client.Clickable;
 using Content.Client.Graphics;
 using Content.Client.IconSmoothing;
@@ -73,8 +74,10 @@ public sealed partial class KsMirrorOverlay : Overlay
     [Dependency] private SpriteSystem _spriteSystem = default!;
     [Dependency] private SpriteTreeSystem _spriteTreeSystem = default!;
     [Dependency] private StealthSystem _stealthSystem = default!;
+    [Dependency] private KsPuddlePoolSystem _puddlePoolSystem = default!;
 
     [Dependency] private EntityQuery<KsMirrorReflectorComponent> _reflectorQuery = default!;
+    [Dependency] private EntityQuery<KsPuddlePoolComponent> _puddlePoolQuery = default!;
     [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
     [Dependency] private EntityQuery<IconSmoothComponent> _iconSmoothQuery = default!;
     [Dependency] private EntityQuery<OccluderComponent> _occluderQuery = default!;
@@ -296,7 +299,7 @@ public sealed partial class KsMirrorOverlay : Overlay
             if (!box.Intersects(viewBox))
                 continue;
 
-            _reflectors.Add(new Reflector(spriteComponent, position, rotation, box, level));
+            _reflectors.Add(new Reflector(spriteComponent, _puddlePoolQuery.CompOrNull(uid), position, rotation, box, level));
             _reflectorCells.Mark(box);
             covered = covered?.Union(box) ?? box;
         }
@@ -993,6 +996,14 @@ public sealed partial class KsMirrorOverlay : Overlay
 
     private void DrawMask(in Reflector reflector, in Matrix3x2 viewMatrix)
     {
+        // Where the shares of two overlap, the mask is only replaced.
+        if (reflector.Pool is { } poolComponent && _puddlePoolSystem.TryGetMerged(poolComponent, out var merged))
+        {
+            _worldHandle.SetTransform(Matrix3x2.Multiply(Matrix3Helpers.CreateTransform(reflector.Position, reflector.Rotation), viewMatrix));
+            _worldHandle.DrawTextureRectRegion(merged.Texture, merged.Box, subRegion: merged.Region);
+            return;
+        }
+
         var spriteComponent = reflector.Sprite;
         var layers = spriteComponent.LayerData;
         for (var i = 0; i < layers.Count; i++)
@@ -1088,8 +1099,9 @@ public sealed partial class KsMirrorOverlay : Overlay
         Angle Rotation,
         Matrix3x2 ViewMatrix);
 
+    /// <param name="Pool">Set if it is a pool, which is drawn merged with others rather than as its sprite.</param>
     /// <param name="Level">How strongly it reflects, from 1 to <see cref="Levels"/>.</param>
-    private readonly record struct Reflector(SpriteComponent Sprite, Vector2 Position, Angle Rotation, Box2 Box, int Level);
+    private readonly record struct Reflector(SpriteComponent Sprite, KsPuddlePoolComponent? Pool, Vector2 Position, Angle Rotation, Box2 Box, int Level);
 
     /// <summary>
     ///     A corner of a triangle of a reflection.

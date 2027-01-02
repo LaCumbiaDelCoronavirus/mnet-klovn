@@ -4,8 +4,9 @@ using Robust.Shared.Utility;
 namespace Content.Shared._KS14.Fluids.Pools;
 
 /// <summary>
-///     How a puddle is drawn for as long as it is mostly of what pools (<see cref="ReagentPrototype.KsPools"/>) and has
-///         not joined another: as a pool that widens with what is in it. Clients do all of it, by what the puddle holds.
+///     How a puddle is drawn for as long as it is mostly of what pools (<see cref="ReagentPrototype.KsPools"/>): as a pool
+///         that widens with what is in it and runs together with the ones around it. Clients do all of it, by what the
+///         puddle holds and where it started (<see cref="KsPuddleOriginComponent"/>).
 /// </summary>
 [RegisterComponent]
 public sealed partial class KsPuddlePoolVisualsComponent : Component
@@ -35,8 +36,8 @@ public sealed partial class KsPuddlePoolVisualsComponent : Component
     public float StagesPerSecond = 8f;
 
     /// <summary>
-    ///     How long it takes to give way to the joined puddles, and to come back.
+    ///     How long the pool takes to spread over the puddle's own sprite once that has joined another, and to draw back.
     /// </summary>
     [DataField]
-    public TimeSpan FadeTime = TimeSpan.FromSeconds(0.6);
+    public TimeSpan JoinTime = TimeSpan.FromSeconds(0.6);
 }

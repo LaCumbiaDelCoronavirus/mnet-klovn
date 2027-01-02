@@ -1,0 +1,41 @@
+light_mode unshaded;
+blend_mode none;
+
+// Joins what lies close together: a pixel is liquid if it was before, or if enough of what is around it is, which fills gaps
+//      and inner corners and leaves a straight edge where it was. Colours run into each other over the same distance.
+//      Alpha is how opaque the liquid is, 0 where there is none.
+uniform sampler2D detail;
+uniform highp float threshold;
+
+void fragment()
+{
+    highp vec3 colour = vec3(0.0);
+    highp float opacity = 0.0;
+    highp float covered = 0.0;
+    highp float total = 0.0;
+
+    for (int i = -3; i <= 3; i++)
+    {
+        for (int j = -3; j <= 3; j++)
+        {
+            highp vec2 offset = vec2(float(i), float(j));
+            highp float square = dot(offset, offset);
+            if (square < 10.5)
+            {
+                highp float weight = exp(-0.15 * square);
+                highp vec2 uv = UV + offset * 2.0 * TEXTURE_PIXEL_SIZE;
+                highp vec4 texel = zTexture(uv);
+                total += weight;
+                weight *= texel.a;
+                covered += weight;
+                colour += texel.rgb * weight;
+                opacity += zTextureSpec(detail, uv).b * weight;
+            }
+        }
+    }
+
+    if (texture2D(TEXTURE, UV).a > 0.5 || covered > threshold * total)
+        COLOR = vec4(colour / covered, opacity / covered);
+    else
+        COLOR = vec4(0.0);
+}

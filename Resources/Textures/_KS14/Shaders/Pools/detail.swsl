@@ -1,0 +1,9 @@
+light_mode unshaded;
+
+// What goes with colour.swsl at the same pixel: red is the sprite's shading, green whether it is to be kept, blue how opaque
+//      the liquid is. MODULATE has green and blue.
+void fragment()
+{
+    highp vec4 texel = zTexture(UV);
+    COLOR = vec4(texel.r, 1.0, 1.0, texel.a > 0.5 ? 1.0 : 0.0);
+}
