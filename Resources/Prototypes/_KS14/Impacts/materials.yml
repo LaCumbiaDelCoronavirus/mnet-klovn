@@ -95,7 +95,7 @@
   smoke: null
 
 # A mob's armour soaking most of a ballistic hit (KsImpactSurfaceSystem.ArmorMaterial): chips off the plate and a few
-# sparks, back at the shooter, and a little blood out of the exit wound (BloodSpraySystem.SpawnExitWoundMist). Its
+# sparks, back at the shooter, and a little blood with them (BloodSpraySystem.SpawnArmorWoundMist). Its
 # armour sound plays already.
 - type: ksImpactMaterial
   id: Armor

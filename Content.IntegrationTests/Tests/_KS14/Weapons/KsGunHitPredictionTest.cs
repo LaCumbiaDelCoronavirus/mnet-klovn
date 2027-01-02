@@ -61,6 +61,7 @@ public sealed class KsGunHitPredictionTest : InteractionTest
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private readonly EntProtoId _testBleeder = TestBleeder;
     private static readonly ProtoId<Content.Shared._KS14.Particles.KsParticlesPrototype> SplatterMist = "KsBloodSplatterMist";
+    private static readonly ProtoId<Content.Shared._KS14.Particles.KsParticlesPrototype> BackSpatterMist = "KsBackSpatterMist";
     private static readonly EntProtoId BulletPistol = "BulletPistol";
     private static readonly ProtoId<DamageTypePrototype> PiercingDamage = "Piercing";
 
@@ -655,7 +656,8 @@ public sealed class KsGunHitPredictionTest : InteractionTest
                 var query = CEntMan.AllEntityQueryEnumerator<Content.Shared._KS14.Particles.KsParticlesComponent>();
                 while (query.MoveNext(out var uid, out var particlesComponent))
                 {
-                    if (particlesComponent.Prototype == SplatterMist && CEntMan.IsClientSide(uid))
+                    // A bullet that stays in spatters back; a laser sprays past the target.
+                    if ((particlesComponent.Prototype == SplatterMist || particlesComponent.Prototype == BackSpatterMist) && CEntMan.IsClientSide(uid))
                         sprayTick = tick;
                 }
             });

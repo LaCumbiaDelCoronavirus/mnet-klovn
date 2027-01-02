@@ -28,6 +28,7 @@ public sealed class KsKeptWallStainTest : InteractionTest
     protected override string PlayerPrototype => "MobHuman"; // combat mode and hands, to fire a gun
 
     private const string TestGun = "KsKeptWallStainTestGun";
+    private const string TestBullet = "KsKeptWallStainTestBullet";
     private const string TestBleeder = "KsKeptWallStainTestBleeder";
     private const string TestWall = "KsKeptWallStainTestWall";
     private const string TestBleedSet = "KsKeptWallStainTestBleedSet";
@@ -49,9 +50,15 @@ public sealed class KsKeptWallStainTest : InteractionTest
     availableModes:
     - SemiAuto
   - type: BasicEntityAmmoProvider
-    proto: CartridgePistol
+    proto: {TestBullet}
     capacity: 10
     count: 10
+
+- type: entity
+  parent: BaseBullet
+  id: {TestBullet}
+  components:
+  - type: KsExitsBodies # or nothing reaches the walls behind
 
 - type: damageModifierSet
   id: {TestBleedSet}

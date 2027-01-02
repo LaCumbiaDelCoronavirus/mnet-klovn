@@ -6,6 +6,7 @@ using Content.Shared._KS14.Impacts;
 using Content.Shared._KS14.PredictedSpawning;
 using Content.Shared._KS14.Projectiles;
 using Content.Shared._KS14.RayCollision;
+using Content.Shared.Body.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Standing;
 using Robust.Shared.Configuration;
@@ -31,6 +32,8 @@ public sealed partial class PredictedProjectileSystem
     [Dependency] private KsDestroyedAtSystem _ksDestroyedAtSystem = default!;
 
     [Dependency] private EntityQuery<EmbeddableProjectileComponent> _ksEmbeddableQuery = default!;
+    [Dependency] private EntityQuery<KsExitsBodiesComponent> _ksExitsBodiesQuery = default!;
+    [Dependency] private EntityQuery<BloodstreamComponent> _ksBloodstreamQuery = default!;
 
     /// <seealso cref="KsCCVars.GunImpulseMultiplier"/>
     private float _gunImpulse = 0f;

@@ -53,6 +53,11 @@ public sealed partial class BloodSpraySystem
     private const float MaxReach = 1.75f;
 
     /// <summary>
+    ///     As <see cref="MaxReach"/>, for what is thrown back out of the entry wound.
+    /// </summary>
+    private const float MaxBackSpatterReach = 0.7f;
+
+    /// <summary>
     ///     How fast a hit's <see cref="GetStrength"/> nears 1 with the blood lost to it.
     /// </summary>
     private const float StrengthBloodloss = 7.8f;
@@ -78,7 +83,7 @@ public sealed partial class BloodSpraySystem
 
         // The pellets of a blast make one pattern between them, each after the first adding less to it.
         var share = 1f / (1f + shotOrdinal);
-        var reach = strength * MaxReach;
+        var reach = strength * (shape == KsBloodPatternShape.BackSpatter ? MaxBackSpatterReach : MaxReach);
         var wallDistance = float.PositiveInfinity;
 
         // Rolled whether or not a wall is there: the two sides may differ on that, and what is rolled after must not.
@@ -89,7 +94,7 @@ public sealed partial class BloodSpraySystem
             TryFindWall(origin, localDirection * reach, out var wallCoordinates))
         {
             wallDistance = Vector2.Distance(wallCoordinates.Position, origin.Position);
-            if (stainsWall)
+            if (stainsWall && shape != KsBloodPatternShape.BackSpatter) // too little of it
                 StainWalls(targetUid, wallCoordinates, bloodColor.WithAlpha(bloodColor.A * stainAlpha));
         }
 

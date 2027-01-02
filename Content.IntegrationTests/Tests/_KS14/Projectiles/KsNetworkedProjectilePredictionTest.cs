@@ -43,7 +43,7 @@ public sealed class KsNetworkedProjectilePredictionTest : InteractionTest
 
     private readonly EntProtoId _testTarget = TestTarget;
     private static readonly EntProtoId ImpactEffect = "BulletImpactEffect";
-    private static readonly ProtoId<KsParticlesPrototype> SplatterMist = "KsBloodSplatterMist";
+    private static readonly ProtoId<KsParticlesPrototype> BackSpatterMist = "KsBackSpatterMist";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -371,7 +371,7 @@ public sealed class KsNetworkedProjectilePredictionTest : InteractionTest
             var enumerator = CEntMan.AllEntityQueryEnumerator<KsParticlesComponent>();
             while (enumerator.MoveNext(out var uid, out var particlesComponent))
             {
-                if (particlesComponent.Prototype == SplatterMist && CEntMan.IsClientSide(uid))
+                if (particlesComponent.Prototype == BackSpatterMist && CEntMan.IsClientSide(uid))
                     sprays.Add(uid);
             }
         });

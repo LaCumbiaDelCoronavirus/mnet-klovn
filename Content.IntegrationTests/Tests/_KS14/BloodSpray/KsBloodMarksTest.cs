@@ -10,6 +10,7 @@ using Content.Shared._KS14.BloodSpray;
 using Content.Shared._KS14.CCVar;
 using Content.Shared._KS14.OverlayStains;
 using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -39,6 +40,7 @@ public sealed class KsBloodMarksTest : GameTest
 
     private readonly EntProtoId _mob = "KsBloodMarksTestMob";
     private readonly EntProtoId _wall = "KsBloodMarksTestWall";
+    private readonly EntProtoId _solidWall = "KsBloodMarksTestSolidWall";
 
     private static readonly Vector2 Middle = new(8f, 8f);
     private const int Rounds = 200;
@@ -61,6 +63,23 @@ public sealed class KsBloodMarksTest : GameTest
   id: KsBloodMarksTestWall
   components:
   - type: Stainable
+
+- type: entity
+  parent: KsBloodMarksTestWall
+  id: KsBloodMarksTestSolidWall
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: ""-0.5,-0.5,0.5,0.5""
+        layer:
+        - WallLayer
+        mask:
+        - FullTileMask
 ";
 
     private DamageSpecifier Damage(ProtoId<DamageTypePrototype> type, float amount) => new(SProtoMan.Index(type), amount);
@@ -193,6 +212,64 @@ public sealed class KsBloodMarksTest : GameTest
             Assert.That(marks, Is.Not.Empty, "a heavy blunt hit left no blot");
             Assert.That(marks.All(mark => FromMob(mark).Length() < 0.7f), "the blot is not under the victim");
             Assert.That(SEntMan.EntityQuery<KsParticlesComponent>(includePaused: true), Is.Empty, "a blot sprayed");
+        });
+    }
+
+    /// <summary>
+    ///     A round that stays in its victim leaves a little blood on the shooter's side and nothing past the victim. One that
+    ///         goes through leaves it all past the victim, as a hit that isn't a round's does.
+    /// </summary>
+    [Test]
+    public async Task OnlyARoundThatGoesThroughMarksBeyondTheVictim([Values] KsRoundOutcome outcome, [Values] bool blunt)
+    {
+        var (gridUid, mobUid) = await SpawnMobOnFloor();
+        await Server.WaitAssertion(() =>
+        {
+            var bloodSpraySystem = SEntMan.System<BloodSpraySystem>();
+            var attackerUid = SEntMan.SpawnEntity(null, new EntityCoordinates(gridUid, Middle - Vector2.UnitX * 3f));
+            for (var shot = 0; shot < 30; shot++)
+            {
+                using (bloodSpraySystem.BeginHit(seed: shot, kept: false, shotOrdinal: 0, outcome))
+                    bloodSpraySystem.HandleHit(mobUid, Damage(blunt ? Blunt : Piercing, 30f), bloodloss: 30f, attackerUid);
+            }
+
+            var marks = Marks(SEntMan).Select(FromMob).ToList();
+            Assert.That(marks, Is.Not.Empty);
+            if (blunt)
+                Assert.That(marks.All(mark => mark.Length() < 0.7f), "a blunt round's blot is not under the victim");
+            else if (outcome == KsRoundOutcome.Embedded)
+                Assert.That(marks.All(mark => mark.X < 0f && mark.Length() < 1f), "a round that stayed in left more than a little blood on the shooter's side");
+            else
+                Assert.That(marks.All(mark => mark.X > 0f), "the spray out of the far side left blood on the shooter's side");
+        });
+    }
+
+    /// <summary>
+    ///     A wall close behind the victim is stained by a round that goes through, and by none that stays in, nor is one
+    ///         close behind the shooter.
+    /// </summary>
+    [Test]
+    public async Task OnlyARoundThatGoesThroughStainsTheWall([Values] KsRoundOutcome outcome)
+    {
+        var (gridUid, mobUid) = await SpawnMobOnFloor();
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var side in new[] { -1f, 1f })
+                SEntMan.SpawnEntity(_solidWall, new EntityCoordinates(gridUid, Middle + new Vector2(side, 0f)));
+        });
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var bloodSpraySystem = SEntMan.System<BloodSpraySystem>();
+            var mobEntity = (mobUid, SEntMan.GetComponent<BloodstreamComponent>(mobUid));
+            for (var shot = 0; shot < 5; shot++)
+            {
+                using (bloodSpraySystem.BeginHit(seed: shot, kept: false, shotOrdinal: 0, outcome))
+                    bloodSpraySystem.HandleBleedEffects(mobEntity, 30f, Vector2.UnitX);
+            }
+
+            Assert.That(SEntMan.EntityQuery<StainedComponent>(includePaused: true).Any(stained => stained.Stains.Count > 0), Is.EqualTo(outcome != KsRoundOutcome.Embedded));
         });
     }
 

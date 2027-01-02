@@ -22,6 +22,8 @@ public static class KsBloodPatterns
     private const float MaxFanDrops = 4f;
     private const float MinArcDrops = 1.8f;
     private const float MaxArcDrops = 5f;
+    private const float MinBackSpatterDrops = 0.8f;
+    private const float MaxBackSpatterDrops = 2f;
 
     /// <summary>
     ///     How far behind the victim a fan begins, in metres.
@@ -32,6 +34,11 @@ public static class KsBloodPatterns
     ///     How far off the hit's direction most of a fan's drops stay (one standard deviation).
     /// </summary>
     private static readonly Angle FanSpread = Angle.FromDegrees(8);
+
+    /// <summary>
+    ///     As <see cref="FanSpread"/>, for a back-spatter: wider, as little is behind it.
+    /// </summary>
+    private static readonly Angle BackSpatterSpread = Angle.FromDegrees(18);
 
     private const float MinArcRadius = 0.6f;
     private const float MaxArcRadius = 1f;
@@ -81,6 +88,9 @@ public static class KsBloodPatterns
             case KsBloodPatternShape.Blot:
                 LayoutBlot(drops, random, strength * share);
                 break;
+            case KsBloodPatternShape.BackSpatter:
+                LayoutBackSpatter(drops, random, RollCount(random, MathHelper.Lerp(MinBackSpatterDrops, MaxBackSpatterDrops, strength), share), reach);
+                break;
             default:
                 LayoutFan(drops, random, RollCount(random, MathHelper.Lerp(MinFanDrops, MaxFanDrops, strength), share), reach);
                 break;
@@ -113,6 +123,18 @@ public static class KsBloodPatterns
             };
 
             drops.Add(new KsBloodDrop(kind, bearing.ToVec() * distance, bearing, MathHelper.Lerp(1f, 0.85f, thrown) * random.NextFloat(0.85f, 1f)));
+        }
+    }
+
+    private static void LayoutBackSpatter(List<KsBloodDrop> drops, System.Random random, int count, float reach)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var thrown = random.NextFloat();
+            Angle bearing = random.NextGaussian(0d, BackSpatterSpread.Theta);
+            var kind = random.NextFloat() < 0.75f ? KsBloodDropKind.Fine : KsBloodDropKind.Drop;
+
+            drops.Add(new KsBloodDrop(kind, bearing.ToVec() * MathHelper.Lerp(FanStart, MathF.Max(reach, FanStart), thrown), bearing, random.NextFloat(0.7f, 0.95f)));
         }
     }
 
