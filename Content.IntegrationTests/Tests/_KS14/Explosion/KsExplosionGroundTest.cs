@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -185,6 +186,37 @@ public sealed class KsExplosionGroundTest : GameTest
             var later = groundSystem.Read(probeUid).Layers.Select(layer => (ProtoId<KsExplosionSurfacePrototype>)layer.Surface.ID);
             Assert.That(later, Is.EqualTo(new[] { PuddleSurface, KsExplosionGroundSystem.FloorSurface }));
             CEntMan.DeleteEntity(probeUid);
+        });
+    }
+
+    /// <summary>
+    ///     A puddle sprays in its liquid's colour, over the cloud of any look: dark liquids such as blood were lost under it.
+    /// </summary>
+    [Test]
+    public async Task BloodSpraysOverTheCloud()
+    {
+        var coordinates = await PrepareAsync();
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<PuddleSystem>().TrySpillAt(coordinates, new Solution("Blood", 20), out _, sound: false)));
+        await Pair.RunTicksSync(5);
+
+        var seen = await ExplodeAsync(coordinates, _explosion);
+        await Client.WaitAssertion(() =>
+        {
+            var highestCloud = CProtoMan.EnumeratePrototypes<KsExplosionVisualsPrototype>()
+                .SelectMany(visuals => Enum.GetValues<KsExplosionTier>().SelectMany(visuals.GetStages))
+                .Where(stage => stage.Material is KsExplosionMaterial.Dust or KsExplosionMaterial.Smoke)
+                .Max(stage => CProtoMan.Index(stage.Particles).Layer);
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var stage in CProtoMan.Index(PuddleSurface).Throws)
+                {
+                    Assert.That(seen, Contains.Key(stage.Particles), "The puddle did not spray.");
+                    Assert.That(seen[stage.Particles].Color.R, Is.GreaterThan(seen[stage.Particles].Color.G), "The spray is not the blood's red.");
+                    Assert.That(CProtoMan.Index(stage.Particles).Layer, Is.GreaterThan(highestCloud), $"{stage.Particles} can be drawn under a cloud.");
+                }
+            }
         });
     }
 

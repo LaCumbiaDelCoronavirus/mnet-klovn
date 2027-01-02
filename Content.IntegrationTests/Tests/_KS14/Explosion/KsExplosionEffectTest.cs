@@ -55,6 +55,7 @@ public sealed class KsExplosionEffectTest : GameTest
 
 - type: ksExplosionVisuals
   id: KsTestExplosionVisuals
+  lightColor: '#00FF00'
   groundThrow: 0
   fireSprite:
     sprite: /Textures/Effects/explosion.rsi
@@ -110,6 +111,7 @@ public sealed class KsExplosionEffectTest : GameTest
     {
         public readonly Dictionary<ProtoId<KsParticlesPrototype>, float> Amounts = new();
         public readonly List<float> LightEnergies = [];
+        public readonly List<Color> LightFireColors = [];
         public int Effects;
         public int TicksWithoutSource;
         public bool FireWithFrames;
@@ -174,10 +176,11 @@ public sealed class KsExplosionEffectTest : GameTest
         }
 
         var lights = CEntMan.AllEntityQueryEnumerator<KsExplosionLightComponent, PointLightComponent>();
-        while (lights.MoveNext(out _, out _, out var pointLightComponent))
+        while (lights.MoveNext(out _, out var explosionLightComponent, out var pointLightComponent))
         {
             observations.Left++;
             observations.LightEnergies.Add(pointLightComponent.Energy);
+            observations.LightFireColors.Add(explosionLightComponent.Curve.FireColor);
         }
 
         var emitters = CEntMan.AllEntityQueryEnumerator<KsParticleEmitterComponent, KsParticlesComponent>();
@@ -210,6 +213,7 @@ public sealed class KsExplosionEffectTest : GameTest
                 "The effect ended with the server's visuals entity.");
             Assert.That(observations.FireWithFrames, Is.True, "No fire was laid out on the tiles.");
             Assert.That(observations.LightEnergies, Is.Not.Empty, "There was no light.");
+            Assert.That(observations.LightFireColors, Is.All.EqualTo(Color.Lime), "The visuals' light colour was not used.");
             Assert.That(observations.Left, Is.Zero, "The effect, its light or its particles never went away.");
         }
     }

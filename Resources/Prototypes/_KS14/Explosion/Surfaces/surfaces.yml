@@ -11,7 +11,8 @@
     Debris:
       tint: "#3C3835"
 
-# No air to hold up smoke, and nothing to make dust of: what gas there is flies apart.
+# No air to hold up smoke or slow anything down: the gas flies apart, and dust and pieces keep going out of sight. They have
+#   layers of their own here, in place of the looks' dust and debris.
 - type: ksExplosionSurface
   id: KsExplosionSurfaceSpace
   materials:
@@ -20,11 +21,14 @@
     Smoke:
       amount: 0
     Debris:
-      amount: 0.5
-      tint: "#3C3835"
+      amount: 0
   throws:
   - particles: KsExplosionVacuumPuff
     scalePerRadius: 1
+  - particles: KsExplosionVacuumDust
+    delay: 0.03
+  - particles: KsExplosionVacuumChips
+    delay: 0.03
 
 # Natural ground: jets of it, and clods that fall back down.
 - type: ksExplosionSurface
@@ -44,7 +48,7 @@
   id: KsExplosionSurfaceDirt
   materials:
     Dust:
-      tint: "#B08A64"
+      tint: "#B88A5A"
     Debris:
       tint: "#5C4028"
 
@@ -74,7 +78,7 @@
   throwTint: "#F0D49C"
   materials:
     Dust:
-      tint: "#FFE2A8"
+      tint: "#FFE298"
       amount: 0.3
     Debris:
       tint: "#C9AC74"
@@ -85,7 +89,7 @@
   throwTint: "#DC8260"
   materials:
     Dust:
-      tint: "#FF9C78"
+      tint: "#FF9C6C"
       amount: 0.3
     Debris:
       tint: "#9A5238"
@@ -103,7 +107,7 @@
   id: KsExplosionSurfaceGrass
   materials:
     Dust:
-      tint: "#A08A5C"
+      tint: "#A88A54"
       amount: 0.8
     Debris:
       tint: "#5E4C30"
@@ -122,9 +126,10 @@
 - type: ksExplosionSurface
   id: KsExplosionSurfacePuddle
   covers: false
+  # Wet, so less dust.
   materials:
     Dust:
-      amount: 0.7
+      amount: 0.5
   throws:
   - particles: KsExplosionSpray
     scalePerRadius: 1
@@ -153,7 +158,7 @@
   id: KsExplosionSurfaceWood
   materials:
     Dust:
-      tint: "#F2D2A8"
+      tint: "#FFD29A"
       amount: 0.8
     Debris:
       amount: 0.3

@@ -129,10 +129,11 @@
   rotation: { kind: num, a: 0, b: 360 }
   spin: { kind: num, a: -400, b: 400 }
 
-# Streaks of liquid. Per metre.
+# Streaks of liquid, over the cloud: dark ones such as blood would be lost in it. Per metre.
 - type: ksParticles
   id: KsExplosionSpray
   size: 4, 4
+  layer: Top
   count: 54
   burst: 54
   spawning: 0
@@ -155,6 +156,7 @@
 - type: ksParticles
   parent: KsExplosionGroundClods
   id: KsExplosionDrops
+  layer: Top
   count: 44
   burst: 44
   lifespan: { kind: num, a: 0.5, b: 1.1 }
@@ -172,6 +174,7 @@
 - type: ksParticles
   parent: KsExplosionSpray
   id: KsExplosionWaterCrown
+  layer: Effects
   count: 84
   burst: 84
   lifespan: { kind: num, a: 0.4, b: 1 }
@@ -285,8 +288,53 @@
   - sprite:
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
       state: smoke6
-  color: "#D8DCE470"
+  color: "#D4D8E060"
   velocity: { kind: circle, a: 1, b: 5 }
   scale: { kind: num, a: 0.08, b: 0.16 }
   grow: { kind: num, a: 0.3, b: 0.6 }
   rotation: { kind: num, a: 0, b: 360 }
+
+# Dust with no air to stop it: grains streaking away in straight lines, past the edge of the screen. Not per metre, as how
+#   far they get has nothing to do with the blast's size. Unshaded, as the light is out before they are far off.
+- type: ksParticles
+  id: KsExplosionVacuumDust
+  size: 30, 30
+  count: 110
+  burst: 110
+  spawning: 0
+  oneShot: true
+  tickRate: 40
+  unshaded: true
+  lifespan: { kind: num, a: 0.7, b: 1.8 }
+  fade: 0.7
+  stretch: 0.05
+  sprites:
+  - sprite:
+      sprite: /Textures/_KS14/Effects/Particles/impact_debris.rsi
+      state: snow
+  gradient:
+    colors: [ "#C0C3CAD0", "#8C8F96B0" ]
+  color: { kind: num, a: 0, b: 1 }
+  velocity: { kind: circle, a: 4, b: 26 }
+  scale: { kind: num, a: 0.8, b: 1.7 }
+  collision:
+    onHit: Bounce
+    bounce: 0.4
+    friction: 0.1
+    radius: 0.05
+
+# Pieces, tumbling away as they were thrown.
+- type: ksParticles
+  parent: KsExplosionVacuumDust
+  id: KsExplosionVacuumChips
+  count: 34
+  burst: 34
+  lifespan: { kind: num, a: 1.4, b: 3 }
+  fade: 0.6
+  stretch: 0
+  gradient:
+    colors: [ "#90939A", "#5C5E64" ]
+  velocity: { kind: circle, a: 3, b: 18 }
+  scale: { kind: box, a: [ 1.6, 1.2 ], b: [ 4, 2.8 ] }
+  rotation: { kind: num, a: 0, b: 360 }
+  spin: { kind: num, a: -540, b: 540 }
