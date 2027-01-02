@@ -16,9 +16,9 @@ public abstract partial class KsSharedBloodMarksSystem : EntitySystem
     [Dependency] private SharedDecalSystem _decalSystem = default!;
 
     /// <summary>
-    ///     From the middle of a decal to the corner its coordinates are of.
+    ///     From the corner a decal's coordinates are of to its middle, for one a tile wide.
     /// </summary>
-    private static readonly Vector2 DecalOffset = Vector2.One / 2;
+    protected static readonly Vector2 DecalOffset = Vector2.One / 2;
 
     /// <summary>
     ///     Marks the floor at <paramref name="coordinates"/> with blood just spilled, unless there is none there.
@@ -27,9 +27,11 @@ public abstract partial class KsSharedBloodMarksSystem : EntitySystem
     /// <param name="coordinates">The middle of the mark, relative to the grid it is on.</param>
     /// <param name="bloodColor">The blood's own colour. What it looks like follows from how dry it is.</param>
     /// <param name="kept">Whether this is for the hit of a client's kept copy of its own shot (<see cref="BloodSpraySystem.BeginHit"/>).</param>
-    public void AddMark(ProtoId<DecalPrototype> decalId, EntityCoordinates coordinates, Color bloodColor, Angle rotation, bool kept = false)
+    /// <param name="size">How wide the decal's sprite is, in tiles.</param>
+    /// <returns>The decal. Null if there is no floor there, or for a kept copy's.</returns>
+    public DecalIndex? AddMark(ProtoId<DecalPrototype> decalId, EntityCoordinates coordinates, Color bloodColor, Angle rotation, bool kept = false, float size = 1f)
     {
-        var decal = new Decal(coordinates.Position - DecalOffset, decalId, bloodColor, rotation, zIndex: 0, cleanable: true)
+        var decal = new Decal(coordinates.Position - DecalOffset * size, decalId, bloodColor, rotation, zIndex: 0, cleanable: true)
         {
             KsDrying = new KsBloodDrying(GameTiming.CurTime),
         };
@@ -37,9 +39,16 @@ public abstract partial class KsSharedBloodMarksSystem : EntitySystem
         // A kept copy's hit is never run again, so a decal written into the networked chunk would be gone with the
         //      next state: it is kept apart from it until the server's arrives.
         if (kept)
+        {
             _decalSystem.KsAddKeptPredictedDecal(decal, coordinates);
-        else if (_decalSystem.TryAddDecal(decal, coordinates, out var decalIndex))
-            OnMarkAdded(coordinates.EntityId, decalIndex);
+            return null;
+        }
+
+        if (!_decalSystem.TryAddDecal(decal, coordinates, out var decalIndex))
+            return null;
+
+        OnMarkAdded(coordinates.EntityId, decalIndex);
+        return decalIndex;
     }
 
     protected virtual void OnMarkAdded(EntityUid gridUid, DecalIndex decalIndex)

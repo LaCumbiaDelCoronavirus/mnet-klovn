@@ -147,7 +147,10 @@ public sealed partial class BloodSpraySystem
         SpawnBloodParticles(DismemberSplatterParticles, entity.Owner, transformComponent.Coordinates, bloodColor, localRotation, speed);
     }
 
-    private bool TryGetBloodColor(Entity<BloodstreamComponent?> entity, out Color bloodColor)
+    /// <summary>
+    ///     The colour of what is in <paramref name="entity"/>'s veins. Transparent if nothing is left in them.
+    /// </summary>
+    public bool TryGetBloodColor(Entity<BloodstreamComponent?> entity, out Color bloodColor)
     {
         bloodColor = default;
         if (!Resolve(entity, ref entity.Comp, logMissing: false) ||

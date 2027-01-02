@@ -28,13 +28,24 @@ public sealed partial class BloodSpraySystem
     private static readonly ProtoId<DecalPrototype>[] StreakDecals = ["KsBloodStreak0", "KsBloodStreak1", "KsBloodStreak2", "KsBloodStreak3", "KsBloodStreak4"];
     private static readonly ProtoId<DecalPrototype>[] BlotDecals = ["KsBloodBlot0", "KsBloodBlot1", "KsBloodBlot2", "KsBloodBlot3"];
 
+    private static readonly ResPath DropsRsi = new("/Textures/_KS14/Decals/blood_drops.rsi");
+
+    /// <summary>
+    ///     Mostly small, of the same drops as on the floor, and now and then a splatter as wide as the wall.
+    /// </summary>
     private static readonly SpriteSpecifier.Rsi[] WallTextures =
-    {
-        new(new ResPath("/Textures/Effects/crayondecals.rsi"), "splatter"),
-        new(new ResPath("/Textures/Fluids/splatter.rsi"), "splatter-0"),
+    [
+        new(DropsRsi, "fine-3"),
+        new(DropsRsi, "fine-4"),
+        new(DropsRsi, "fine-5"),
+        new(DropsRsi, "drop-2"),
+        new(DropsRsi, "drop-3"),
+        new(DropsRsi, "blot-0"),
+        new(DropsRsi, "blot-1"),
+        new(DropsRsi, "blot-3"),
         new(new ResPath("/Textures/Fluids/splatter.rsi"), "splatter-1"),
-        new(new ResPath("/Textures/Fluids/splatter.rsi"), "splatter-2")
-    };
+    ];
+
 
     /// <summary>
     ///     How far the hardest hit throws blood, in metres.
@@ -72,7 +83,7 @@ public sealed partial class BloodSpraySystem
 
         // Rolled whether or not a wall is there: the two sides may differ on that, and what is rolled after must not.
         var stainsWall = predictedRandom.NextFloat() < share;
-        var stainAlpha = predictedRandom.NextFloat(0.3f, 0.5f);
+        var stainAlpha = predictedRandom.NextFloat(0.5f, 0.8f);
 
         if (shape != KsBloodPatternShape.Blot &&
             TryFindWall(origin, localDirection * reach, out var wallCoordinates))

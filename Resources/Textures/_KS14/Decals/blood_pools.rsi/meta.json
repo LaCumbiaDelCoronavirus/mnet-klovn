@@ -1,0 +1,71 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Drawn for Klovnstation 14",
+    "size": {
+        "x": 48,
+        "y": 48
+    },
+    "states": [
+        {
+            "name": "pool-a-0"
+        },
+        {
+            "name": "pool-a-1"
+        },
+        {
+            "name": "pool-a-2"
+        },
+        {
+            "name": "pool-a-3"
+        },
+        {
+            "name": "pool-a-4"
+        },
+        {
+            "name": "pool-a-5"
+        },
+        {
+            "name": "pool-a-6"
+        },
+        {
+            "name": "pool-a-7"
+        },
+        {
+            "name": "pool-a-8"
+        },
+        {
+            "name": "pool-a-9"
+        },
+        {
+            "name": "pool-b-0"
+        },
+        {
+            "name": "pool-b-1"
+        },
+        {
+            "name": "pool-b-2"
+        },
+        {
+            "name": "pool-b-3"
+        },
+        {
+            "name": "pool-b-4"
+        },
+        {
+            "name": "pool-b-5"
+        },
+        {
+            "name": "pool-b-6"
+        },
+        {
+            "name": "pool-b-7"
+        },
+        {
+            "name": "pool-b-8"
+        },
+        {
+            "name": "pool-b-9"
+        }
+    ]
+}

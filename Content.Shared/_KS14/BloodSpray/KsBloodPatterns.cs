@@ -112,7 +112,7 @@ public static class KsBloodPatterns
                 _ => KsBloodDropKind.Streak,
             };
 
-            drops.Add(new KsBloodDrop(kind, bearing.ToVec() * distance, bearing, MathHelper.Lerp(0.9f, 0.55f, thrown) * random.NextFloat(0.8f, 1.1f)));
+            drops.Add(new KsBloodDrop(kind, bearing.ToVec() * distance, bearing, MathHelper.Lerp(1f, 0.85f, thrown) * random.NextFloat(0.85f, 1f)));
         }
     }
 
@@ -139,7 +139,7 @@ public static class KsBloodPatterns
 
             // Its tail lies along the swing, leaning outwards.
             var heading = bearing + side * Angle.FromDegrees(random.NextFloat(60f, 85f));
-            drops.Add(new KsBloodDrop(kind, position, heading, random.NextFloat(0.6f, 0.95f)));
+            drops.Add(new KsBloodDrop(kind, position, heading, random.NextFloat(0.8f, 1f)));
         }
     }
 
@@ -152,10 +152,10 @@ public static class KsBloodPatterns
             random.NextFloat() < 0.6f ? KsBloodDropKind.Blot : KsBloodDropKind.Drop,
             random.NextAngle().ToVec() * random.NextFloat(0f, 0.25f),
             random.NextAngle(),
-            random.NextFloat(0.6f, 0.9f)));
+            random.NextFloat(0.8f, 1f)));
 
         // And now and then a few specks out of it.
         if (random.NextFloat() < 0.5f)
-            drops.Add(new KsBloodDrop(KsBloodDropKind.Fine, random.NextAngle().ToVec() * random.NextFloat(0.3f, 0.6f), random.NextAngle(), random.NextFloat(0.5f, 0.8f)));
+            drops.Add(new KsBloodDrop(KsBloodDropKind.Fine, random.NextAngle().ToVec() * random.NextFloat(0.3f, 0.6f), random.NextAngle(), random.NextFloat(0.75f, 1f)));
     }
 }

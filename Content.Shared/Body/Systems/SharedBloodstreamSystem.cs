@@ -553,6 +553,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
             return false;
 
+        var ksOldBleedAmount = ent.Comp.BleedAmount; // KS14
         ent.Comp.BleedAmount += amount;
         ent.Comp.BleedAmount = Math.Clamp(ent.Comp.BleedAmount, 0, ent.Comp.MaxBleedAmount);
 
@@ -565,6 +566,14 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
             var severity = (short)Math.Clamp(Math.Round(ent.Comp.BleedAmount, MidpointRounding.ToZero), 0, 10);
             _alertsSystem.ShowAlert(ent.Owner, ent.Comp.BleedingAlert, severity);
         }
+
+        // KS14 start: what the blood it loses leaves on the floor follows from this
+        if (ent.Comp.BleedAmount != ksOldBleedAmount)
+        {
+            var ksEvent = new KsBleedAmountChangedEvent((ent.Owner, ent.Comp));
+            RaiseLocalEvent(ref ksEvent);
+        }
+        // KS14 end
 
         return true;
     }

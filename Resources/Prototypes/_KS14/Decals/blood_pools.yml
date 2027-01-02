@@ -1,0 +1,163 @@
+# The pool that spreads under a body that lies bleeding, a stage at a time (KsBloodPoolSystem).
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBaseBloodPool
+  abstract: true
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA0
+  ksGrowsInto: KsBloodPoolA1
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-0
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA1
+  ksGrowsInto: KsBloodPoolA2
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-1
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA2
+  ksGrowsInto: KsBloodPoolA3
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-2
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA3
+  ksGrowsInto: KsBloodPoolA4
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-3
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA4
+  ksGrowsInto: KsBloodPoolA5
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-4
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA5
+  ksGrowsInto: KsBloodPoolA6
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-5
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA6
+  ksGrowsInto: KsBloodPoolA7
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-6
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA7
+  ksGrowsInto: KsBloodPoolA8
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-7
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA8
+  ksGrowsInto: KsBloodPoolA9
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-8
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolA9
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-a-9
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB0
+  ksGrowsInto: KsBloodPoolB1
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-0
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB1
+  ksGrowsInto: KsBloodPoolB2
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-1
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB2
+  ksGrowsInto: KsBloodPoolB3
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-2
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB3
+  ksGrowsInto: KsBloodPoolB4
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-3
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB4
+  ksGrowsInto: KsBloodPoolB5
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-4
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB5
+  ksGrowsInto: KsBloodPoolB6
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-5
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB6
+  ksGrowsInto: KsBloodPoolB7
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-6
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB7
+  ksGrowsInto: KsBloodPoolB8
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-7
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB8
+  ksGrowsInto: KsBloodPoolB9
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-8
+
+- type: decal
+  parent: KsBaseBloodPool
+  id: KsBloodPoolB9
+  sprite:
+    sprite: _KS14/Decals/blood_pools.rsi
+    state: pool-b-9
