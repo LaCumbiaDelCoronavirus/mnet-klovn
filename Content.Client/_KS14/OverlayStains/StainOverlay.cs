@@ -165,6 +165,7 @@ public sealed partial class StainOverlay : Overlay
     private void DrawStains(DrawingHandleWorld worldHandle, IClydeViewport viewport, MapId mapId, Box2 viewBounds)
     {
         var realTime = _gameTiming.RealTime;
+        var curTime = _gameTiming.CurTime;
 
         // stains sit on the same surfaces directional wallmounts do, so they fade with the eye the same way.
         // with FOV or lighting off you can see everything anyway, so there is nothing to hide and we skip it entirely
@@ -181,7 +182,7 @@ public sealed partial class StainOverlay : Overlay
 
             var frame = BeginEntityStains(worldHandle, transformComponent, fadeStains);
             foreach (var stain in stainedComponent.Stains)
-                DrawStain(worldHandle, frame, stain, eyeState, realTime);
+                DrawStain(worldHandle, frame, stain, eyeState, realTime, curTime);
         }
 
         // And those this client has predicted, until the server's own are among the above.
@@ -193,7 +194,7 @@ public sealed partial class StainOverlay : Overlay
 
             var frame = BeginEntityStains(worldHandle, transformComponent, fadeStains);
             foreach (var keptStain in keptComponent.Stains)
-                DrawStain(worldHandle, frame, keptStain.Stain, eyeState, realTime);
+                DrawStain(worldHandle, frame, keptStain.Stain, eyeState, realTime, curTime);
         }
     }
 
@@ -214,16 +215,18 @@ public sealed partial class StainOverlay : Overlay
         return new StainFrame(worldPosition, stainRotation, fadeStains && _arcVisibilitySystem.IsOnOccludedTile(transformComponent));
     }
 
-    private void DrawStain(DrawingHandleWorld worldHandle, in StainFrame frame, StainData stain, in ArcVisibilityEyeState eyeState, TimeSpan realTime)
+    private void DrawStain(DrawingHandleWorld worldHandle, in StainFrame frame, StainData stain, in ArcVisibilityEyeState eyeState, TimeSpan realTime, TimeSpan curTime)
     {
-        var color = stain.Color;
+        var color = stain.Drying?.GetColor(stain.Color, curTime) ?? stain.Color;
+        if (color.A <= 0f)
+            return;
 
         if (frame.Fade)
         {
-            if (!_arcVisibilitySystem.TryGetArcAlpha(eyeState, frame.WorldPosition, frame.Rotation, stain.Direction, StainArc, stain.Color.A, out var alpha))
+            if (!_arcVisibilitySystem.TryGetArcAlpha(eyeState, frame.WorldPosition, frame.Rotation, stain.Direction, StainArc, color.A, out var alpha))
                 return;
 
-            color = stain.Color.WithAlpha(alpha);
+            color = color.WithAlpha(alpha);
         }
 
         var texture = _spriteSystem.GetFrame(stain.Texture, realTime);

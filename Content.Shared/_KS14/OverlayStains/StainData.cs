@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._KS14.BloodSpray;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
@@ -42,4 +43,23 @@ public sealed partial class StainData
 
     [DataField]
     public Color Color = Color.White;
+
+    /// <summary>
+    ///     When this was spilled, if it is blood, which darkens as it dries. Null for a stain that stays as it is.
+    /// </summary>
+    public KsBloodDrying? Drying;
+
+    /// <summary>
+    ///     A copy of this stain that dries as <paramref name="drying"/> says: a stain is not changed in place, as states
+    ///         hold the same object.
+    /// </summary>
+    public StainData WithDrying(KsBloodDrying drying) => new()
+    {
+        Texture = Texture,
+        Offset = Offset,
+        Rotation = Rotation,
+        Direction = Direction,
+        Color = Color,
+        Drying = drying,
+    };
 }

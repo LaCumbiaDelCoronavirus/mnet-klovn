@@ -1,0 +1,141 @@
+# The marks hits leave on the floor. Which one a drop gets is picked in BloodSpraySystem.Marks.cs.
+- type: decal
+  id: KsBaseBloodMark
+  defaultCleanable: true
+  defaultCustomColor: true
+  defaultSnap: false
+  ksDries: true
+  abstract: true
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodFine0
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: fine-0
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodFine1
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: fine-1
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodFine2
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: fine-2
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodFine3
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: fine-3
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodFine4
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: fine-4
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodFine5
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: fine-5
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodDrop0
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: drop-0
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodDrop1
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: drop-1
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodDrop2
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: drop-2
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodDrop3
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: drop-3
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodStreak0
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: streak-0
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodStreak1
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: streak-1
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodStreak2
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: streak-2
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodStreak3
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: streak-3
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodStreak4
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: streak-4
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodBlot0
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: blot-0
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodBlot1
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: blot-1
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodBlot2
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: blot-2
+
+- type: decal
+  parent: KsBaseBloodMark
+  id: KsBloodBlot3
+  sprite:
+    sprite: _KS14/Decals/blood_drops.rsi
+    state: blot-3

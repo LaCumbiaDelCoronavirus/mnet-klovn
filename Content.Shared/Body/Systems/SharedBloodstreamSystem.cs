@@ -198,7 +198,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
         var damage = DamageSpecifier.GetPositive(args.Damage);
         var bloodloss = DamageSpecifier.ApplyModifierSet(damage, modifiers);
         if (!bloodloss.Empty)
-            _bloodSpraySystem.HandleBleedEffects(ent!, (float)bloodloss.GetTotal() * 2f, originUid, damage: (float)damage.GetTotal());
+            _bloodSpraySystem.HandleHit(ent.AsNullable(), damage, (float)bloodloss.GetTotal() * 2f, originUid);
     }
     // KS14 end
 
@@ -216,9 +216,10 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
                 args.DamageIncreased &&
                 ProtoMan.Resolve(ent.Comp.DamageBleedModifiers, out var stateModifiers))
             {
-                var stateBloodloss = DamageSpecifier.ApplyModifierSet(DamageSpecifier.GetPositive(stateDamageDelta), stateModifiers);
+                var stateDamage = DamageSpecifier.GetPositive(stateDamageDelta);
+                var stateBloodloss = DamageSpecifier.ApplyModifierSet(stateDamage, stateModifiers);
                 if (!stateBloodloss.Empty)
-                    _bloodSpraySystem.HandleBleedEffects(ent!, (float)stateBloodloss.GetTotal() * 2f, stateOriginUid, damage: (float)DamageSpecifier.GetPositive(stateDamageDelta).GetTotal());
+                    _bloodSpraySystem.HandleHit(ent.AsNullable(), stateDamage, (float)stateBloodloss.GetTotal() * 2f, stateOriginUid);
             }
             // KS14 end
 
@@ -250,7 +251,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
 
         // KS14 Addition: effects
         if (args.Origin is { } originUid)
-            _bloodSpraySystem.HandleBleedEffects(ent!, totalFloat * 2f, originUid, damage: (float)damage.GetTotal()/* KS14: added, sizes the spray */);
+            _bloodSpraySystem.HandleHit(ent.AsNullable(), damage, totalFloat * 2f, originUid);
 
         // Critical hit. Causes target to lose blood, using the bleed rate modifier of the weapon, currently divided by 5
         // The crit chance is currently the bleed rate modifier divided by 25.

@@ -180,6 +180,17 @@ public abstract partial class KsSharedPredictedSpawnSystem : EntitySystem
     }
 
     /// <summary>
+    ///     Which of the shots its user fired on one tick this is, from 0 (<see cref="KsPredictedSpawnComponent.ShotOrdinal"/>).
+    ///         Null, and the same on both sides, as <see cref="GetShotSeed"/> is.
+    /// </summary>
+    public virtual int? GetShotOrdinal(EntityUid uid)
+    {
+        return TryComp<KsPredictedSpawnComponent>(uid, out var predictedSpawnComponent) && predictedSpawnComponent is { PredictingUser: not null }
+            ? predictedSpawnComponent.ShotOrdinal
+            : null;
+    }
+
+    /// <summary>
     ///     <see cref="GetShotSeed"/> for whether, and which way, the shot is reflected. Null once it is released, as a
     ///         reflection releases it: nothing has to agree with the rolls after that, and the same seed would turn it
     ///         away from the same reflector the same way every time it came back.

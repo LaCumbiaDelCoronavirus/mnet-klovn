@@ -1,0 +1,68 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Drawn for Klovnstation 14",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "fine-0"
+        },
+        {
+            "name": "fine-1"
+        },
+        {
+            "name": "fine-2"
+        },
+        {
+            "name": "fine-3"
+        },
+        {
+            "name": "fine-4"
+        },
+        {
+            "name": "fine-5"
+        },
+        {
+            "name": "drop-0"
+        },
+        {
+            "name": "drop-1"
+        },
+        {
+            "name": "drop-2"
+        },
+        {
+            "name": "drop-3"
+        },
+        {
+            "name": "streak-0"
+        },
+        {
+            "name": "streak-1"
+        },
+        {
+            "name": "streak-2"
+        },
+        {
+            "name": "streak-3"
+        },
+        {
+            "name": "streak-4"
+        },
+        {
+            "name": "blot-0"
+        },
+        {
+            "name": "blot-1"
+        },
+        {
+            "name": "blot-2"
+        },
+        {
+            "name": "blot-3"
+        }
+    ]
+}

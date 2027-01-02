@@ -1,10 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Numerics;
+using Content.Shared._KS14.BloodSpray;
 using Content.Shared._KS14.Deferral;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Reaction;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._KS14.OverlayStains;
@@ -14,6 +17,7 @@ namespace Content.Shared._KS14.OverlayStains;
 /// </summary>
 public sealed partial class StainSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
 
     [Dependency] private EntityQuery<StainedComponent> _stainedQuery;
@@ -34,7 +38,7 @@ public sealed partial class StainSystem : EntitySystem
     /// <summary>
     ///     Maximum number of stains on one entity. When trying to create
     ///         a stain on an entity that is at the maximum number of stains,
-    ///         the oldest stain will be truncated first.
+    ///         the oldest one goes first. Those fading away are not counted.
     /// </summary>
     public const int MaxStains = 25;
 
@@ -84,15 +88,13 @@ public sealed partial class StainSystem : EntitySystem
     /// <param name="direction">
     ///     Side of the entity the stain is on, rounded to a cardinal. Defaults to the side <paramref name="offset"/> points at.
     /// </param>
-    public void AddOffsetStain(in Entity<StainedComponent> entity, in Vector2 offset, in Color color, float rotationScale = 0f, SpriteSpecifier? texture = null, Angle? direction = null)
+    public void AddOffsetStain(in Entity<StainedComponent> entity, in Vector2 offset, in Color color, float rotationScale = 0f, SpriteSpecifier? texture = null, Angle? direction = null, KsBloodDrying? drying = null)
     {
         if (!_stainableQuery.HasComponent(entity))
             return;
 
-        if (entity.Comp.Stains.Count >= MaxStains)
-            entity.Comp.Stains.RemoveAt(0); // remove oldest
-
-        entity.Comp.Stains.Add(BuildStain(offset, color, rotationScale, texture, direction));
+        MakeRoom(entity.Comp.Stains);
+        entity.Comp.Stains.Add(BuildStain(offset, color, rotationScale, texture, direction, drying));
 
         // only set to true if we made a reactivecomponent on the entity, otherwise don't
         entity.Comp.OwnsBoundReactiveComponent |= !EnsureComp<ReactiveComponent>(entity, out var reactiveComponent);
@@ -112,20 +114,20 @@ public sealed partial class StainSystem : EntitySystem
     ///     Applies a stain to an entity, with a specified position offset from the center of
     ///         the entity.
     /// </summary>
-    public void ApplyOffsetStain(Entity<StainedComponent?> entity, in Vector2 offset, in Color color, float rotationScale = 0f, SpriteSpecifier? texture = null, Angle? direction = null)
+    public void ApplyOffsetStain(Entity<StainedComponent?> entity, in Vector2 offset, in Color color, float rotationScale = 0f, SpriteSpecifier? texture = null, Angle? direction = null, KsBloodDrying? drying = null)
     {
         if (!_stainableQuery.HasComponent(entity))
             return;
 
         EnsureStainedComponent(entity.Owner, ref entity.Comp);
-        AddOffsetStain(entity!, offset, color, rotationScale, texture, direction);
+        AddOffsetStain(entity!, offset, color, rotationScale, texture, direction, drying);
     }
 
     /// <summary>
     ///     Applies a stain to an entity, coming from some <see cref="EntityCoordinates"/>.
     /// </summary>
     /// <param name="offset">Offset to apply to source position.</param>
-    public void ApplyStain(Entity<TransformComponent?, StainedComponent?> entity, in EntityCoordinates sourceCoordinates, in Color color, float rotationScale = 0f, float coefficient = 1f, SpriteSpecifier? texture = null, Angle? direction = null)
+    public void ApplyStain(Entity<TransformComponent?, StainedComponent?> entity, in EntityCoordinates sourceCoordinates, in Color color, float rotationScale = 0f, float coefficient = 1f, SpriteSpecifier? texture = null, Angle? direction = null, KsBloodDrying? drying = null)
     {
         if (!_stainableQuery.HasComponent(entity))
             return;
@@ -134,7 +136,7 @@ public sealed partial class StainSystem : EntitySystem
         EnsureStainedComponent(entity.Owner, ref entity.Comp2);
 
         var offset = GetStainOffset(entity.Comp1!, sourceCoordinates, coefficient);
-        AddOffsetStain((entity, entity.Comp2), offset, color, rotationScale, texture, direction);
+        AddOffsetStain((entity, entity.Comp2), offset, color, rotationScale, texture, direction, drying);
     }
 
     /// <summary>
@@ -143,17 +145,40 @@ public sealed partial class StainSystem : EntitySystem
     ///         <see cref="StainedComponent"/> the next state would undo. Does nothing on the server.
     /// </summary>
     /// <param name="rotationScale">Rolled for this hit and entity, as the server's is told by it.</param>
-    public void PredictKeptStain(EntityUid uid, in EntityCoordinates sourceCoordinates, in Color color, float rotationScale, float coefficient, SpriteSpecifier texture)
+    public void PredictKeptStain(EntityUid uid, in EntityCoordinates sourceCoordinates, in Color color, float rotationScale, float coefficient, SpriteSpecifier texture, KsBloodDrying? drying = null)
     {
         if (!_stainableQuery.HasComponent(uid))
             return;
 
         var offset = GetStainOffset(Transform(uid), sourceCoordinates, coefficient);
-        var ev = new KsKeptStainPredictedEvent(BuildStain(offset, color, rotationScale, texture, direction: null));
+        var ev = new KsKeptStainPredictedEvent(BuildStain(offset, color, rotationScale, texture, direction: null, drying));
         RaiseLocalEvent(uid, ref ev);
     }
 
-    private static StainData BuildStain(in Vector2 offset, in Color color, float rotationScale, SpriteSpecifier? texture, Angle? direction)
+    /// <summary>
+    ///     Makes room for one more stain: the oldest goes, fading away if it is one that can (<see cref="StainData.Drying"/>).
+    ///         One that has faded away is only dropped here, as until then it costs nothing and isn't drawn.
+    /// </summary>
+    private void MakeRoom(List<StainData> stains)
+    {
+        var now = _gameTiming.CurTime;
+        stains.RemoveAll(stain => stain.Drying is { } drying && drying.IsGone(now));
+
+        if (stains.Count(stain => stain.Drying is not { IsFading: true }) >= MaxStains)
+        {
+            var oldestIndex = stains.FindIndex(stain => stain.Drying is not { IsFading: true });
+            if (stains[oldestIndex].Drying is { } drying)
+                stains[oldestIndex] = stains[oldestIndex].WithDrying(drying.Fade(now));
+            else
+                stains.RemoveAt(oldestIndex);
+        }
+
+        // However fast they come.
+        if (stains.Count >= MaxStains * 2)
+            stains.RemoveAt(0);
+    }
+
+    private static StainData BuildStain(in Vector2 offset, in Color color, float rotationScale, SpriteSpecifier? texture, Angle? direction, KsBloodDrying? drying)
     {
         return new StainData
         {
@@ -162,6 +187,7 @@ public sealed partial class StainSystem : EntitySystem
             Rotation = rotationScale,
             Direction = (direction ?? GetOffsetDirection(offset)).RoundToCardinalAngle(),
             Color = color,
+            Drying = drying,
         };
     }
 

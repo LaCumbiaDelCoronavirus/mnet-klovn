@@ -51,9 +51,10 @@ public sealed partial class PredictedProjectileSystem
         // The blood this sprays is rolled from the shot, so that the server's is rolled as its user's kept copy rolled it,
         //      not from this tick.
         var shotSeed = _ksPredictedSpawnSystem.GetShotSeed(projectile);
+        var shotOrdinal = _ksPredictedSpawnSystem.GetShotOrdinal(projectile);
         if (!keptCopy)
         {
-            using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: false))
+            using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: false, shotOrdinal))
                 return _damageable.TryChangeDamage(target, damageToDeal, out damage, projectile.Comp.IgnoreResistances, origin: shooterUid);
         }
 
@@ -67,7 +68,7 @@ public sealed partial class PredictedProjectileSystem
 
         // What the hit shows at once (its blood) plays off this, as it played off the damage when that was dealt here.
         var previewedEv = new KsPreviewedDamageEvent(damage, shooterUid);
-        using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: true))
+        using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: true, shotOrdinal))
             RaiseLocalEvent(target, ref previewedEv);
 
         return true;

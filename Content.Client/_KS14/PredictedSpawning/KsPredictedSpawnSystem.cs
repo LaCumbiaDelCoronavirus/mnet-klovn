@@ -245,6 +245,8 @@ public sealed partial class KsPredictedSpawnSystem : KsSharedPredictedSpawnSyste
 
     public override int? GetShotSeed(EntityUid uid) => _keptQuery.TryComp(uid, out var keptComponent) ? MakeShotSeed(keptComponent.SpawnTick, keptComponent.ShotOrdinal) : base.GetShotSeed(uid);
 
+    public override int? GetShotOrdinal(EntityUid uid) => _keptQuery.TryComp(uid, out var keptComponent) ? keptComponent.ShotOrdinal : base.GetShotOrdinal(uid);
+
     /// <summary>
     ///     The last id given to a shot this client keeps a copy of (<see cref="KsKeptPredictedSpawnComponent.ShotId"/>).
     /// </summary>

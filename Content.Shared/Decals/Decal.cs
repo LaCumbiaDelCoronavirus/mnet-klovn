@@ -27,11 +27,11 @@ namespace Content.Shared.Decals
             Cleanable = cleanable;
         }
 
-        public Decal WithCoordinates(Vector2 coordinates) => new(coordinates, Id, Color, Angle, ZIndex, Cleanable);
-        public Decal WithId(string id) => new(Coordinates, id, Color, Angle, ZIndex, Cleanable);
-        public Decal WithColor(Color? color) => new(Coordinates, Id, color, Angle, ZIndex, Cleanable);
-        public Decal WithRotation(Angle angle) => new(Coordinates, Id, Color, angle, ZIndex, Cleanable);
-        public Decal WithZIndex(int zIndex) => new(Coordinates, Id, Color, Angle, zIndex, Cleanable);
-        public Decal WithCleanable(bool cleanable) => new(Coordinates, Id, Color, Angle, ZIndex, cleanable);
+        public Decal WithCoordinates(Vector2 coordinates) => new(coordinates, Id, Color, Angle, ZIndex, Cleanable) /* KS14: added */ { KsDrying = KsDrying };
+        public Decal WithId(string id) => new(Coordinates, id, Color, Angle, ZIndex, Cleanable) /* KS14: added */ { KsDrying = KsDrying };
+        public Decal WithColor(Color? color) => new(Coordinates, Id, color, Angle, ZIndex, Cleanable) /* KS14: added */ { KsDrying = KsDrying };
+        public Decal WithRotation(Angle angle) => new(Coordinates, Id, Color, angle, ZIndex, Cleanable) /* KS14: added */ { KsDrying = KsDrying };
+        public Decal WithZIndex(int zIndex) => new(Coordinates, Id, Color, Angle, zIndex, Cleanable) /* KS14: added */ { KsDrying = KsDrying };
+        public Decal WithCleanable(bool cleanable) => new(Coordinates, Id, Color, Angle, ZIndex, cleanable) /* KS14: added */ { KsDrying = KsDrying };
     }
 }

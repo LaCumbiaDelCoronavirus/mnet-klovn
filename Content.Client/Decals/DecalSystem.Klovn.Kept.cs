@@ -26,9 +26,9 @@ public sealed partial class DecalSystem
     /// </summary>
     private const float KsKeptDecalSupersedeDistance = 1f;
 
-    public override void KsAddKeptPredictedDecal(string id, EntityCoordinates coordinates, Color? color = null, Angle? rotation = null, bool cleanable = false)
+    public override void KsAddKeptPredictedDecal(Decal decal, EntityCoordinates coordinates)
     {
-        if (!ProtoMan.HasIndex<DecalPrototype>(id))
+        if (!ProtoMan.HasIndex<DecalPrototype>(decal.Id))
             return;
 
         var gridUid = _transform.GetGrid(coordinates);
@@ -38,12 +38,6 @@ public sealed partial class DecalSystem
         if (_turf.IsSpace(_mapSystem.GetTileRef(gridUid.Value, grid, coordinates)))
             return;
 
-        // In the grid's frame, as the grid's own decals are.
-        var gridPosition = coordinates.EntityId == gridUid.Value
-            ? coordinates.Position
-            : Vector2.Transform(_transform.ToMapCoordinates(coordinates).Position, _transform.GetInvWorldMatrix(gridUid.Value));
-
-        var decal = new Decal(gridPosition, id, color, rotation ?? Angle.Zero, 0, cleanable);
         EnsureComp<KsKeptPredictedDecalsComponent>(gridUid.Value).Decals.Add(new KsKeptPredictedDecal(decal, _ksGameTiming.CurTime + KsKeptDecalLifetime));
     }
 

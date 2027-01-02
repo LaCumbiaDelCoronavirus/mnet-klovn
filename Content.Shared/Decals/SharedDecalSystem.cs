@@ -143,7 +143,7 @@ namespace Content.Shared.Decals
         ///         chunk a state would wipe it from. Nothing on the server, which places its own with
         ///         <see cref="TryAddDecal(Decal, EntityCoordinates, out DecalIndex)"/>.
         /// </summary>
-        public virtual void KsAddKeptPredictedDecal(string id, EntityCoordinates coordinates, Color? color = null, Angle? rotation = null, bool cleanable = false)
+        public virtual void KsAddKeptPredictedDecal(Decal decal, EntityCoordinates coordinates)
         {
         }
         // KS14 end

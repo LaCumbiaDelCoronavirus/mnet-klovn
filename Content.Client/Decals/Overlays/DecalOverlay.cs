@@ -17,7 +17,7 @@ namespace Content.Client.Decals.Overlays
         private readonly ChunkEntitySystem _chunkEntities;
         private readonly EntityQuery<DecalChunkComponent> _decalQuery;
 
-        private readonly Dictionary<string, (Texture Texture, bool SnapCardinals)> _cachedTextures = new(64);
+        private readonly Dictionary<string, (Texture Texture, bool SnapCardinals, bool KsDries /* KS14: added */)> _cachedTextures = new(64);
 
         private readonly List<(DecalIndex Index, Decal Decal)> _decals = new();
 
@@ -71,7 +71,8 @@ namespace Content.Client.Decals.Overlays
             }
 
             // KS14 start: and the decals this client predicted once and keeps until the server's arrive
-            foreach (var kept in _entManager.System<DecalSystem>().KsGetKeptDecals(owner))
+            var ksDecalSystem = _entManager.System<DecalSystem>();
+            foreach (var kept in ksDecalSystem.KsGetKeptDecals(owner))
             {
                 if (gridAABB.Contains(kept.Decal.Coordinates))
                     _decals.Add((new DecalIndex(default, ushort.MaxValue), kept.Decal));
@@ -104,10 +105,11 @@ namespace Content.Client.Decals.Overlays
                         continue;
                     }
 
-                    cache = (_sprites.Frame0(decalProto.Sprite), decalProto.SnapCardinals);
+                    cache = (_sprites.Frame0(decalProto.Sprite), decalProto.SnapCardinals, decalProto.KsDries /* KS14: added */);
                     _cachedTextures[decal.Id] = cache;
                 }
 
+                var ksColor = ksDecalSystem.KsGetDrawnColor(decal, cache.KsDries); // KS14: blood darkens as it dries
                 var cardinal = Angle.Zero;
 
                 if (cache.SnapCardinals)
@@ -119,9 +121,9 @@ namespace Content.Client.Decals.Overlays
                 var angle = decal.Angle - cardinal;
 
                 if (angle.Equals(Angle.Zero))
-                    handle.DrawTexture(cache.Texture, decal.Coordinates, decal.Color);
+                    handle.DrawTexture(cache.Texture, decal.Coordinates, ksColor /* KS14: decal.Color -> ksColor */);
                 else
-                    handle.DrawTexture(cache.Texture, decal.Coordinates, angle, decal.Color);
+                    handle.DrawTexture(cache.Texture, decal.Coordinates, angle, ksColor /* KS14: decal.Color -> ksColor */);
             }
 
             handle.SetTransform(Matrix3x2.Identity);
