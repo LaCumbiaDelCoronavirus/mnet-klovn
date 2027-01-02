@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -41,6 +42,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private EntityLookupSystem _entityLookupSystem = default!;
     [Dependency] private SharedStorageSystem _storageSystem = default!;
     [Dependency] private RayCastSystem _rayCastSystem = default!;
     [Dependency] private KsSharedParticlesSystem _particlesSystem = default!;
@@ -120,11 +122,12 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     /// <param name="worldDirection">Which way the projectile was flying. The smoke and debris fly back against it.</param>
     /// <param name="rawDamage">The projectile's damage before anything resisted it.</param>
     /// <param name="dealtDamage">The damage the hit dealt, if any.</param>
+    /// <param name="outcome">What became of the round, if it was one.</param>
     /// <returns>
     ///     Whether the hit rang off armour (<see cref="HitsArmor"/>), whose sound takes the place of the hit sound
     ///         <c>SharedGunSystem.PlayImpactSound</c> would play: the caller plays that only when this is false.
     /// </returns>
-    public bool PlayImpact(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection, DamageSpecifier? rawDamage, DamageSpecifier? dealtDamage)
+    public bool PlayImpact(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection, DamageSpecifier? rawDamage, DamageSpecifier? dealtDamage, KsRoundOutcome outcome = KsRoundOutcome.None)
     {
         if (_netManager.IsServer || TerminatingOrDeleted(target))
             return false;
@@ -141,7 +144,8 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
             return hitsArmor;
 
         coordinates = GetEntryPoint(target, coordinates, worldDirection);
-        var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage, dealtDamage);
+        EntityCoordinates? exitCoordinates = outcome == KsRoundOutcome.Exited ? GetExitPoint(target, coordinates, worldDirection) : null;
+        var playedEvent = new KsImpactPlayedEvent(target, materialId, coordinates, worldDirection, rawDamage, dealtDamage, outcome, exitCoordinates);
         RaiseLocalEvent(ref playedEvent);
 
         SpawnImpactEffects(material, coordinates, worldDirection, rawDamage, ballistic);
@@ -331,17 +335,37 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
     /// </remarks>
     public EntityCoordinates GetEntryPoint(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection)
     {
+        return CastBack(target, coordinates, worldDirection, EntryCastBack);
+    }
+
+    /// <summary>
+    ///     Where a shot that came into <paramref name="target"/> at <paramref name="entry"/> comes out of its far side,
+    ///         stepped off it as <see cref="GetEntryPoint"/> is off the near one.
+    /// </summary>
+    public EntityCoordinates GetExitPoint(EntityUid target, EntityCoordinates entry, Vector2 worldDirection)
+    {
+        // From as far past the entry as the target can reach, looking back at it.
+        var bounds = _entityLookupSystem.GetWorldAABB(target);
+        return CastBack(target, entry, -worldDirection, bounds.Size.Length() + EntryCastBack);
+    }
+
+    /// <summary>
+    ///     Looks along <paramref name="worldDirection"/> for the target's nearest face, from <paramref name="castBack"/>
+    ///         metres behind <paramref name="coordinates"/> up to them.
+    /// </summary>
+    private EntityCoordinates CastBack(EntityUid target, EntityCoordinates coordinates, Vector2 worldDirection, float castBack)
+    {
         if (worldDirection.LengthSquared() <= float.Epsilon)
             return coordinates;
 
         var mapCoordinates = _transformSystem.ToMapCoordinates(coordinates);
         var direction = Vector2.Normalize(worldDirection);
-        var start = mapCoordinates.Position - direction * EntryCastBack;
+        var start = mapCoordinates.Position - direction * castBack;
 
         _entryTargetUid = target;
         var result = _rayCastSystem.CastRayClosest(mapCoordinates.MapId,
             start,
-            direction * EntryCastBack,
+            direction * castBack,
             new QueryFilter
             {
                 LayerBits = (long)CollisionGroup.AllMask,
@@ -354,7 +378,7 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
         if (!result.Hit)
             return coordinates;
 
-        var distance = result.Results[0].Fraction * EntryCastBack;
+        var distance = result.Results[0].Fraction * castBack;
         var entry = start + direction * Math.Max(0f, distance - EntrySurfaceOffset);
         return _transformSystem.ToCoordinates(coordinates.EntityId, new MapCoordinates(entry, mapCoordinates.MapId));
     }
@@ -369,7 +393,12 @@ public sealed partial class KsImpactSurfaceSystem : EntitySystem
         _audioSystem.PlayStatic(sound, Filter.Local(), coordinates, recordReplay: false, audioParams ?? sound.Params);
     }
 
-    private void SpawnImpactParticles(ProtoId<KsParticlesPrototype>? prototype, EntityCoordinates coordinates, Vector2 worldDirection, float amount, float speed)
+    /// <summary>
+    ///     Spawns one of a hit's emitters on this client, throwing along <paramref name="worldDirection"/>.
+    /// </summary>
+    /// <param name="amount">How many of its particles, as a share of the prototype's.</param>
+    /// <param name="speed">How fast they fly, against the prototype's velocity.</param>
+    public void SpawnImpactParticles(ProtoId<KsParticlesPrototype>? prototype, EntityCoordinates coordinates, Vector2 worldDirection, float amount, float speed)
     {
         if (prototype is not { } prototypeId ||
             _particlesSystem.SpawnLocal(prototypeId, coordinates, once: true) is not { } emitterUid)

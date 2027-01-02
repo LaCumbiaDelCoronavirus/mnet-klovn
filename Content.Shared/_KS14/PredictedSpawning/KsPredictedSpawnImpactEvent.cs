@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Damage;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -76,4 +77,9 @@ public sealed class KsPredictedSpawnImpactEvent : EntityEventArgs
     ///     Which way the projectile flew, in world space; its impact particles fly back against it.
     /// </summary>
     public Vector2 Direction;
+
+    /// <summary>
+    ///     What became of the projectile.
+    /// </summary>
+    public KsRoundOutcome Outcome;
 }

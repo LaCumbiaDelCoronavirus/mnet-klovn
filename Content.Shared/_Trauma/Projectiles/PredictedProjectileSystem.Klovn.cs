@@ -1,6 +1,7 @@
 using Content.Shared._KS14.BloodSpray;
 using Content.Shared._KS14.CCVar;
 using Content.Shared._KS14.Damage.Pending;
+using Content.Shared._KS14.Destructible;
 using Content.Shared._KS14.Impacts;
 using Content.Shared._KS14.PredictedSpawning;
 using Content.Shared._KS14.Projectiles;
@@ -27,6 +28,9 @@ public sealed partial class PredictedProjectileSystem
     [Dependency] private KsImpactSurfaceSystem _ksImpactSurfaceSystem = default!;
     [Dependency] private KsPendingDamageSystem _ksPendingDamageSystem = default!;
     [Dependency] private BloodSpraySystem _ksBloodSpraySystem = default!;
+    [Dependency] private KsDestroyedAtSystem _ksDestroyedAtSystem = default!;
+
+    [Dependency] private EntityQuery<EmbeddableProjectileComponent> _ksEmbeddableQuery = default!;
 
     /// <seealso cref="KsCCVars.GunImpulseMultiplier"/>
     private float _gunImpulse = 0f;

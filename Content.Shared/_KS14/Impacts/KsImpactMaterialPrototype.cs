@@ -34,6 +34,12 @@ public sealed partial class KsImpactMaterialPrototype : IPrototype
     public List<ProtoId<KsParticlesPrototype>> ExtraDebris = new();
 
     /// <summary>
+    ///     Thrown alongside <see cref="Debris"/> out of the far side, on along the shot, by a round that went through.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<KsParticlesPrototype>> ExitDebris = new();
+
+    /// <summary>
     ///     Puffed out of the surface by every hit.
     /// </summary>
     [DataField]
@@ -73,6 +79,24 @@ public sealed partial class KsImpactMaterialPrototype : IPrototype
     /// </summary>
     [DataField]
     public ProtoId<KsSurfaceMarkPrototype>? HoleMark;
+
+    /// <summary>
+    ///     Left where a round went in and stayed: a hole with the round in it. Without one, <see cref="HoleMark"/>.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsSurfaceMarkPrototype>? EmbedMark;
+
+    /// <summary>
+    ///     Left where a round that went through came in. Without one, <see cref="HoleMark"/>.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsSurfaceMarkPrototype>? EntryMark;
+
+    /// <summary>
+    ///     Left on the far face, where a round that went through came out.
+    /// </summary>
+    [DataField]
+    public ProtoId<KsSurfaceMarkPrototype>? ExitMark;
 
     /// <summary>
     ///     Left by a shot that only burns.

@@ -9,8 +9,13 @@
 - type: ksImpactMaterial
   id: Metal
   debris: KsImpactDebrisSparks
+  exitDebris:
+  - KsImpactDebrisArmor # chips of plate
   energyDebris: KsImpactEnergySparks
   holeMark: KsBulletHole
+  embedMark: KsRoundEmbedded
+  entryMark: KsRoundEntry
+  exitMark: KsRoundExit
   scorchMark: KsScorch
   slashMark: KsSlash
 
@@ -21,6 +26,9 @@
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleWood
+  embedMark: KsRoundEmbeddedWood
+  entryMark: KsRoundEntryWood
+  exitMark: KsRoundExitWood
   scorchMark: KsScorch
   slashMark: KsSlashWood
 
@@ -31,6 +39,9 @@
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleRock
+  embedMark: KsRoundEmbeddedRock
+  entryMark: KsRoundEntryRock
+  exitMark: KsRoundExitRock
   scorchMark: KsScorch
   slashMark: KsSlash
 
@@ -41,6 +52,9 @@
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleGlass
+  embedMark: KsRoundEmbeddedGlass
+  entryMark: KsRoundEntryGlass
+  exitMark: KsRoundExitGlass
   scorchMark: KsScorch
   slashMark: KsSlashGlass
 
@@ -56,6 +70,9 @@
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleRock
+  embedMark: KsRoundEmbeddedRock
+  entryMark: KsRoundEntryRock
+  exitMark: KsRoundExitRock
   slashMark: KsSlash
 
 - type: ksImpactMaterial
@@ -64,6 +81,9 @@
   sound:
     collection: KsBulletRicochet
   holeMark: KsBulletHoleWood
+  embedMark: KsRoundEmbeddedWood
+  entryMark: KsRoundEntryWood
+  exitMark: KsRoundExitWood
   scorchMark: KsScorch
   slashMark: KsSlashWood
 
