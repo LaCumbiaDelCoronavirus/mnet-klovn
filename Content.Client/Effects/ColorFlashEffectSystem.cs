@@ -18,7 +18,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
     /// <summary>
     /// It's a little on the long side but given we use multiple colours denoting what happened it makes it easier to register.
     /// </summary>
-    private const float AnimationLength = 0.20f; // KS14: 0.30f -> 0.20f, under steady fire it never cleared
+    private const float AnimationLength = 0.30f;
     private const string AnimationKey = "color-flash-effect";
     private ValueList<EntityUid> _toRemove = new();
 
@@ -30,12 +30,12 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
         SubscribeLocalEvent<ColorFlashEffectComponent, AnimationCompletedEvent>(OnEffectAnimationCompleted);
     }
 
-    public override void RaiseEffect(Color color, List<EntityUid> entities, Filter filter)
+    public override void RaiseEffect(Color color, List<EntityUid> entities, Filter filter, bool ksFull = false /* KS14: added param */)
     {
         if (!_timing.IsFirstTimePredicted)
             return;
 
-        OnColorFlashEffect(new ColorFlashEffectEvent(color, GetNetEntityList(entities)));
+        OnColorFlashEffect(new ColorFlashEffectEvent(color, GetNetEntityList(entities)) { KsFull = ksFull } /* KS14: added */);
     }
 
     private void OnEffectAnimationCompleted(EntityUid uid, ColorFlashEffectComponent component, AnimationCompletedEvent args)
@@ -71,7 +71,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
         }
     }
 
-    private Animation? GetDamageAnimation(EntityUid uid, Color color, SpriteComponent? sprite = null)
+    private Animation? GetDamageAnimation(EntityUid uid, Color color, SpriteComponent? sprite = null, bool ksFull = false /* KS14: added param */)
     {
         if (!Resolve(uid, ref sprite, false))
             return null;
@@ -79,7 +79,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
         // 90% of them are going to be this so why allocate a new class.
         return new Animation
         {
-            Length = TimeSpan.FromSeconds(AnimationLength),
+            Length = TimeSpan.FromSeconds(KsGetLength(ksFull) /* KS14: was AnimationLength */),
             AnimationTracks =
             {
                 new AnimationTrackComponentProperty
@@ -89,8 +89,8 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
                     InterpolationMode = AnimationInterpolationMode.Linear,
                     KeyFrames =
                     {
-                        new AnimationTrackProperty.KeyFrame(KsGetTint(sprite.Color, color) /* KS14: color -> part of the way to it */, 0f),
-                        new AnimationTrackProperty.KeyFrame(sprite.Color, AnimationLength)
+                        new AnimationTrackProperty.KeyFrame(KsGetTint(sprite.Color, color, ksFull) /* KS14: color -> part of the way to it */, 0f),
+                        new AnimationTrackProperty.KeyFrame(sprite.Color, KsGetLength(ksFull) /* KS14: was AnimationLength */)
                     }
                 }
             }
@@ -105,7 +105,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
         {
             var ent = GetEntity(nent);
 
-            if (Deleted(ent) || !TryComp(ent, out SpriteComponent? sprite) || !KsShowsTint(ent) /* KS14: added */)
+            if (Deleted(ent) || !TryComp(ent, out SpriteComponent? sprite) || !ev.KsFull && !KsShowsTint(ent) /* KS14: added */)
             {
                 continue;
             }
@@ -118,7 +118,7 @@ public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSyste
             }
 
             _animation.Stop(ent, AnimationKey);
-            var animation = GetDamageAnimation(ent, color, sprite);
+            var animation = GetDamageAnimation(ent, color, sprite, ev.KsFull /* KS14: added */);
 
             if (animation == null)
             {

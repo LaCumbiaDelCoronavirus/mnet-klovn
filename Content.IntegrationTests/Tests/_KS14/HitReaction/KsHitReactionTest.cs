@@ -8,6 +8,7 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared._KS14.CCVar;
 using Content.Shared._KS14.HitReaction;
 using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.Weapons.Melee;
 using Content.Shared.Camera;
 using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
@@ -24,8 +25,8 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._KS14.HitReaction;
 
 /// <summary>
-///     Whoever is hit jolts and flashes on clients, and a melee hit is also felt by both sides' cameras and seen where
-///         it lands, each once: the attacker from their own prediction, everyone else from the server.
+///     Whoever is hit jolts and flashes on clients, and a melee hit of a weapon with
+///         <see cref="KsMeleeHitEffectsComponent"/> is also felt by both sides' cameras and seen where it lands, each once: the attacker from their own prediction, everyone else from the server.
 /// </summary>
 [TestOf(typeof(KsHitReactionSystem))]
 public sealed class KsHitReactionTest : InteractionTest
@@ -34,6 +35,7 @@ public sealed class KsHitReactionTest : InteractionTest
 
     private const string Mob = "MobHuman";
     private const string BluntWeapon = "KsTestHitBluntWeapon";
+    private const string OrdinaryWeapon = "KsTestHitOrdinaryWeapon";
     private const string SlashWeapon = "KsTestHitSlashWeapon";
     private const string Wall = "KsTestHitWall";
 
@@ -58,6 +60,16 @@ public sealed class KsHitReactionTest : InteractionTest
     damage:
       types:
         Blunt: 5
+  - type: KsMeleeHitEffects
+
+- type: entity
+  id: {OrdinaryWeapon}
+  components:
+  - type: Item
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 5
 
 - type: entity
   id: {SlashWeapon}
@@ -67,6 +79,7 @@ public sealed class KsHitReactionTest : InteractionTest
     damage:
       types:
         Slash: 5
+  - type: KsMeleeHitEffects
 
 - type: entity
   id: {Wall}
@@ -192,7 +205,7 @@ public sealed class KsHitReactionTest : InteractionTest
         {
             CEntMan.EnsureComponent<StealthComponent>(CTarget!.Value);
 
-            var hit = new KsMeleeHit(CPlayer, [CTarget!.Value], 10f, true, KsMeleeImpact.Blunt);
+            var hit = new KsMeleeHit(CPlayer, [CTarget!.Value], 10f, true, KsMeleeImpact.Blunt, Effects: true);
             CEntMan.System<KsHitReactionSystem>().PlayMeleeHit(hit);
             CEntMan.System<KsMeleeContactSystem>().SpawnImpacts(hit);
 
@@ -276,6 +289,48 @@ public sealed class KsHitReactionTest : InteractionTest
         });
     }
 
+    /// <summary>
+    ///     A weapon that doesn't ask for them has none of the effects above: its target is only tinted, as red as can be.
+    /// </summary>
+    [Test]
+    public async Task OrdinaryWeaponOnlyTints()
+    {
+        await SpawnTarget(Mob);
+        var weaponNetEntity = await PlaceInHands(OrdinaryWeapon);
+        await SetCombatMode(true);
+        await RunSeconds(2f);
+
+        var impacts = new HashSet<EntityUid>();
+        var arcs = new HashSet<EntityUid>();
+        var faded = false;
+        var jolted = false;
+        var flashed = false;
+        var greenest = 1f;
+        var kick = Vector2.Zero;
+
+        await Attack(Target, weaponNetEntity);
+        await RunClientTicks(30, () =>
+        {
+            Collect(BurstEffect, impacts);
+            Collect(SwingArc, arcs);
+            faded |= IsAnimating(arcs, FadeKey);
+            jolted |= CEntMan.HasComponent<KsHitJoltComponent>(CTarget!.Value);
+            flashed |= CEntMan.HasComponent<KsHitFlashComponent>(CTarget!.Value);
+            greenest = MathF.Min(greenest, CEntMan.GetComponent<SpriteComponent>(CTarget!.Value).Color.G);
+            kick = Longer(kick, CEntMan.GetComponent<CameraRecoilComponent>(CPlayer).CurrentKick);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(greenest, Is.LessThan(0.2f), "the hit should tint its target solid red");
+            Assert.That(impacts, Is.Empty, "no impact");
+            Assert.That(jolted, Is.False, "no jolt");
+            Assert.That(flashed, Is.False, "no flash");
+            Assert.That(kick, Is.EqualTo(Vector2.Zero), "no camera kick");
+            Assert.That(faded, Is.True, "the swing should go through, and fade as a miss does");
+        });
+    }
+
     [Test]
     public async Task MissHasNoImpact()
     {
@@ -320,6 +375,7 @@ public sealed class KsHitReactionTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var attackerUid = STarget!.Value;
+            SEntMan.EnsureComponent<KsMeleeHitEffectsComponent>(attackerUid);
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(attackerUid, true);
             var weaponComponent = SEntMan.GetComponent<MeleeWeaponComponent>(attackerUid);
             Assert.That(SEntMan.System<SharedMeleeWeaponSystem>().AttemptLightAttack(attackerUid, attackerUid, weaponComponent, SPlayer), Is.True);
@@ -359,7 +415,7 @@ public sealed class KsHitReactionTest : InteractionTest
         var sparks = 0;
         await Client.WaitPost(() =>
         {
-            var hit = new KsMeleeHit(CPlayer, [CTarget!.Value], 10f, heavy, KsMeleeImpact.Blunt);
+            var hit = new KsMeleeHit(CPlayer, [CTarget!.Value], 10f, heavy, KsMeleeImpact.Blunt, Effects: true);
             CEntMan.System<KsHitReactionSystem>().PlayMeleeHit(hit);
             CEntMan.System<KsMeleeContactSystem>().SpawnImpacts(hit);
 

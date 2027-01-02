@@ -5,8 +5,8 @@ namespace Content.Server.Effects;
 
 public sealed partial class ColorFlashEffectSystem : SharedColorFlashEffectSystem
 {
-    public override void RaiseEffect(Color color, List<EntityUid> entities, Filter filter)
+    public override void RaiseEffect(Color color, List<EntityUid> entities, Filter filter, bool ksFull = false /* KS14: added param */)
     {
-        RaiseNetworkEvent(new ColorFlashEffectEvent(color, GetNetEntityList(entities)), Content.Shared._KS14.Player.KsViewFilter.AddRemoteViewersOf(filter, entities, EntityManager) /* KS14: filter -> plus whoever sees them from another map */);
+        RaiseNetworkEvent(new ColorFlashEffectEvent(color, GetNetEntityList(entities)) { KsFull = ksFull } /* KS14: added */, Content.Shared._KS14.Player.KsViewFilter.AddRemoteViewersOf(filter, entities, EntityManager) /* KS14: filter -> plus whoever sees them from another map */);
     }
 }

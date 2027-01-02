@@ -15,6 +15,8 @@ public sealed class ColorFlashEffectEvent : EntityEventArgs
 
     public List<NetEntity> Entities;
 
+    public bool KsFull; // KS14: added, see SharedColorFlashEffectSystem.RaiseEffect
+
     public ColorFlashEffectEvent(Color color, List<NetEntity> entities)
     {
         Color = color;

@@ -234,7 +234,8 @@ public sealed class KsBloodMarksTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(halfDry.G, Is.InRange(dry.G, fresh.G).And.Not.EqualTo(fresh.G));
-                Assert.That(dry.G, Is.LessThan(fresh.G / 2));
+                Assert.That(fresh.G, Is.LessThan(bloodColor.G), "blood starts as dark as a puddle of it looks");
+                Assert.That(dry.G, Is.LessThan(fresh.G * 0.7f));
                 Assert.That(dry.G, Is.GreaterThan(dry.R).And.GreaterThan(dry.B), "green blood dries green");
                 Assert.That(new[] { fresh.A, halfDry.A, dry.A }, Is.All.EqualTo(bloodColor.A));
                 Assert.That(decalSystem.KsGetDrawnColor(mark, dries: true)!.Value.G, Is.LessThan(fresh.G), "what is drawn has begun to dry");

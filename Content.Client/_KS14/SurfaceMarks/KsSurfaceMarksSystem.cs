@@ -36,11 +36,6 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
     /// </summary>
     private static readonly TimeSpan FadeInterval = TimeSpan.FromSeconds(0.5);
 
-    /// <summary>
-    ///     How far off square to the blow a <see cref="KsSurfaceMarkOrientation.AcrossBlow"/> mark may be, either way.
-    /// </summary>
-    private static readonly Angle MaxTilt = Angle.FromDegrees(35);
-
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -145,7 +140,7 @@ public sealed partial class KsSurfaceMarksSystem : EntitySystem
         return orientation switch
         {
             KsSurfaceMarkOrientation.Random => Angle.FromDegrees(90 * _random.Next(4)),
-            KsSurfaceMarkOrientation.AcrossBlow => direction.ToAngle() + Angle.FromDegrees(90) + MaxTilt * _random.NextFloat(-1f, 1f),
+            KsSurfaceMarkOrientation.AcrossBlow => MathF.Abs(direction.X) > MathF.Abs(direction.Y) ? Angle.FromDegrees(90) : Angle.Zero,
             _ => Angle.Zero,
         };
     }

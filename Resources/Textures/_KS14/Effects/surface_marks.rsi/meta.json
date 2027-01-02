@@ -17,10 +17,37 @@
       "name": "hole_3"
     },
     {
+      "name": "hole_4"
+    },
+    {
+      "name": "hole_5"
+    },
+    {
+      "name": "hole_6"
+    },
+    {
+      "name": "rock_1"
+    },
+    {
+      "name": "rock_2"
+    },
+    {
+      "name": "rock_3"
+    },
+    {
+      "name": "rock_4"
+    },
+    {
       "name": "wood_1"
     },
     {
       "name": "wood_2"
+    },
+    {
+      "name": "wood_3"
+    },
+    {
+      "name": "wood_4"
     },
     {
       "name": "glass_1"
@@ -50,10 +77,49 @@
       "name": "slash_3"
     },
     {
+      "name": "slash_4"
+    },
+    {
+      "name": "slash_5"
+    },
+    {
+      "name": "slash_6"
+    },
+    {
+      "name": "slash_7"
+    },
+    {
+      "name": "slash_8"
+    },
+    {
+      "name": "slash_wood_1"
+    },
+    {
+      "name": "slash_wood_2"
+    },
+    {
+      "name": "slash_wood_3"
+    },
+    {
+      "name": "slash_wood_4"
+    },
+    {
+      "name": "slash_wood_5"
+    },
+    {
+      "name": "slash_wood_6"
+    },
+    {
       "name": "scratch_1"
     },
     {
       "name": "scratch_2"
+    },
+    {
+      "name": "scratch_3"
+    },
+    {
+      "name": "scratch_4"
     }
   ]
 }

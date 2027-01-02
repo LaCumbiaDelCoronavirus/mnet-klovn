@@ -20,15 +20,16 @@ public record struct KsBloodDrying(TimeSpan SpilledAt)
     public static readonly TimeSpan FadeTime = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    ///     How much brighter than its own colour blood is when it is spilled, as far as that leaves its hue alone.
+    ///     How much of its own brightness blood has when it is spilled: as much as makes a mark the shade of a puddle,
+    ///         whose sprites are drawn that much darker than those of marks.
     /// </summary>
-    private const float FreshBrightness = 1.6f;
+    private const float FreshBrightness = 0.77f;
 
     /// <summary>
     ///     How much of its own brightness dried blood keeps, and how far it has turned to <see cref="DriedBrown"/>: only
     ///         so far, for the blood of each species to stay told apart.
     /// </summary>
-    private const float DriedBrightness = 0.6f;
+    private const float DriedBrightness = 0.45f;
 
     private const float DriedBrownShare = 0.35f;
 
@@ -69,11 +70,7 @@ public record struct KsBloodDrying(TimeSpan SpilledAt)
     {
         var wetness = 1f - Math.Clamp(dryness, 0f, 1f);
 
-        // No brighter than its brightest channel can be, or the hue would shift.
-        var brightestChannel = MathF.Max(bloodColor.R, MathF.Max(bloodColor.G, bloodColor.B));
-        var freshBrightness = brightestChannel > 0f ? MathF.Max(1f, MathF.Min(FreshBrightness, 1f / brightestChannel)) : 1f;
-
-        var fresh = Scale(bloodColor, freshBrightness);
+        var fresh = Scale(bloodColor, FreshBrightness);
         var dried = Color.InterpolateBetween(Scale(bloodColor, DriedBrightness), DriedBrown, DriedBrownShare);
         return Color.InterpolateBetween(dried, fresh, wetness * wetness).WithAlpha(bloodColor.A);
     }

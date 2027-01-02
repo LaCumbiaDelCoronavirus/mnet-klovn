@@ -19,7 +19,8 @@ public enum KsMeleeImpact : byte
 /// </summary>
 /// <param name="Damage">The damage dealt to each target, on average.</param>
 /// <param name="Heavy">Whether it was a wide swing.</param>
-public readonly record struct KsMeleeHit(EntityUid Attacker, List<EntityUid> Targets, float Damage, bool Heavy, KsMeleeImpact Impact);
+/// <param name="Effects">Whether the weapon has <see cref="Weapons.Melee.KsMeleeHitEffectsComponent"/>. Without it, a hit only marks surfaces.</param>
+public readonly record struct KsMeleeHit(EntityUid Attacker, List<EntityUid> Targets, float Damage, bool Heavy, KsMeleeImpact Impact, bool Effects);
 
 /// <summary>
 ///     Tells a client to show a <see cref="KsMeleeHit"/> it did not predict.
@@ -32,6 +33,7 @@ public sealed class KsMeleeHitReactionEvent : EntityEventArgs
     public float Damage;
     public bool Heavy;
     public KsMeleeImpact Impact;
+    public bool Effects;
 }
 
 /// <summary>

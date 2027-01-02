@@ -21,6 +21,7 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
             Damage = hit.Damage,
             Heavy = hit.Heavy,
             Impact = hit.Impact,
+            Effects = hit.Effects,
         }, KsViewFilter.AddRemoteViewersOf(filter, hit.Targets, EntityManager));
     }
 

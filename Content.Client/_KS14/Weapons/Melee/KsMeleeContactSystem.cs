@@ -35,8 +35,8 @@ public sealed partial class KsMeleeContactSystem : EntitySystem
     /// </summary>
     private const float ImpactDistance = 0.2f;
 
-    private const float LightImpactScale = 0.8f;
-    private const float HeavyImpactScale = 1.9f;
+    private const float LightImpactScale = 0.7f;
+    private const float HeavyImpactScale = 1.2f;
 
     /// <summary>
     ///     Which way the streak is drawn in its texture.
