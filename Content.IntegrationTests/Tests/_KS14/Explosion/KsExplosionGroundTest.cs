@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 using Content.Client._KS14.Explosion.Effects;
 using Content.Client._KS14.Particles;
@@ -14,6 +15,7 @@ using Content.Shared._KS14.Explosion.Visuals;
 using Content.Shared._KS14.Particles;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Explosion;
+using Content.Shared.Gravity;
 using Content.Shared.Maps;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
@@ -44,6 +46,7 @@ public sealed class KsExplosionGroundTest : GameTest
     // Tiles are registered once at startup, so a test can't bring its own.
     private static readonly ProtoId<ContentTileDefinition> Dirt = "FloorPlanetDirt";
     private static readonly ProtoId<ContentTileDefinition> Plating = "Plating";
+    private static readonly ProtoId<ContentTileDefinition> Lattice = "Lattice";
     private static readonly ProtoId<KsExplosionSurfacePrototype> DirtSurface = "KsExplosionSurfaceDirt";
     private static readonly ProtoId<KsExplosionSurfacePrototype> PuddleSurface = "KsExplosionSurfacePuddle";
 
@@ -153,6 +156,58 @@ public sealed class KsExplosionGroundTest : GameTest
 
         Assert.That(seen, Is.Not.Empty);
         Assert.That(seen.Keys, Has.None.EqualTo(_dust).And.None.EqualTo(_smoke));
+    }
+
+    /// <summary>
+    ///     Lattice and open space are weightless by the map's gravity, whatever the grid's. A floor is a floor either way.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task WithoutAFloorOnlyTheMapsGravityCounts(bool mapGravity)
+    {
+        var coordinates = await PrepareAsync();
+        var mapUid = SEntMan.GetComponent<TransformComponent>(coordinates.EntityId).MapUid!.Value;
+        await Server.WaitPost(() =>
+        {
+            SetGravity(mapUid, mapGravity);
+            SetGravity(coordinates.EntityId, !mapGravity);
+        });
+
+        // A second tile, so that the grid keeps its floor.
+        var lattice = coordinates.Offset(new Vector2(1f, 0f));
+        await SetTileAsync(lattice, Lattice);
+        await Pair.RunTicksSync(5);
+
+        await Client.WaitAssertion(() =>
+        {
+            var groundSystem = CEntMan.System<KsExplosionGroundSystem>();
+            var transformSystem = CEntMan.System<SharedTransformSystem>();
+            KsExplosionGround Read(EntityCoordinates at) =>
+                groundSystem.Read(transformSystem.ToMapCoordinates(CEntMan.GetCoordinates(SEntMan.GetNetCoordinates(at))));
+
+            var expected = mapGravity ? KsExplosionGroundSystem.FloorSurface : KsExplosionGroundSystem.SpaceSurface;
+            var openSpace = new EntityCoordinates(mapUid, 100.5f, 100.5f);
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (at, name) in new[] { (lattice, "lattice"), (openSpace, "open space") })
+                {
+                    var ground = Read(at);
+                    Assert.That(ground.Exists, Is.False, $"There is a floor on {name}.");
+                    Assert.That(ground.Layers.Select(layer => (ProtoId<KsExplosionSurfacePrototype>)layer.Surface.ID),
+                        Is.EqualTo(new[] { expected }), $"Wrong surface on {name}.");
+                }
+
+                Assert.That(Read(coordinates).Exists, Is.True, "A floor is no longer one.");
+            }
+        });
+    }
+
+    private void SetGravity(EntityUid uid, bool enabled)
+    {
+        var gravityComponent = SEntMan.EnsureComponent<GravityComponent>(uid);
+        gravityComponent.Enabled = enabled;
+        gravityComponent.Inherent = true;
+        SEntMan.Dirty(uid, gravityComponent);
     }
 
     /// <summary>

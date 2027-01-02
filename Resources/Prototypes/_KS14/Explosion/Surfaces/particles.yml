@@ -295,7 +295,7 @@
   rotation: { kind: num, a: 0, b: 360 }
 
 # Dust with no air to stop it: grains streaking away in straight lines, past the edge of the screen. Not per metre, as how
-#   far they get has nothing to do with the blast's size. Unshaded, as the light is out before they are far off.
+#   far they get has nothing to do with the blast's size. Solid, so lit like anything else, as are the chips below.
 - type: ksParticles
   id: KsExplosionVacuumDust
   size: 30, 30
@@ -304,7 +304,6 @@
   spawning: 0
   oneShot: true
   tickRate: 40
-  unshaded: true
   lifespan: { kind: num, a: 0.7, b: 1.8 }
   fade: 0.7
   stretch: 0.05

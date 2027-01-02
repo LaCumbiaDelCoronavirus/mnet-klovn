@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client._KS14.GroundEffect;
 using Content.Shared._KS14.Explosion.Visuals;
+using Content.Shared.Gravity;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -18,9 +19,10 @@ public sealed partial class KsExplosionGroundSystem : EntitySystem
     [Dependency] private TurfSystem _turfSystem = default!;
     [Dependency] private KsGroundEffectLookupSystem _groundEffectLookupSystem = default!;
     [Dependency] private EntityQuery<KsExplosionSurfaceSourceComponent> _sourceQuery = default!;
+    [Dependency] private EntityQuery<GravityComponent> _gravityQuery = default!;
 
     /// <summary>
-    ///     Any tile that names no surface, and where there is no tile.
+    ///     Any tile that names no surface, and where there is no floor but there is gravity.
     /// </summary>
     public static readonly ProtoId<KsExplosionSurfacePrototype> FloorSurface = "KsExplosionSurfaceFloor";
 
@@ -67,13 +69,13 @@ public sealed partial class KsExplosionGroundSystem : EntitySystem
     public KsExplosionGround Read(MapCoordinates coordinates)
     {
         if (!_mapSystem.TryFindGridAt(coordinates, out var gridUid, out var gridComponent))
-            return InSpace();
+            return WithoutFloor(coordinates.MapId);
 
         var indices = _mapSystem.TileIndicesFor(gridUid, gridComponent, coordinates);
         if (!_changedTiles.TryGetValue((gridUid, indices), out var tile) &&
             !_mapSystem.TryGetTile(gridComponent, indices, out tile) ||
             _turfSystem.IsSpace(tile))
-            return InSpace();
+            return WithoutFloor(coordinates.MapId);
 
         var layers = GetLayersOnTile((gridUid, gridComponent), indices).ToList();
         if (layers.All(layer => !layer.Surface.Covers))
@@ -82,9 +84,18 @@ public sealed partial class KsExplosionGroundSystem : EntitySystem
         return new KsExplosionGround(true, layers);
     }
 
-    private KsExplosionGround InSpace()
+    /// <summary>
+    ///     Open space and lattice: weightless only if the map has no gravity. A grid's own has no say, as nothing under
+    ///         it holds anything down out here.
+    /// </summary>
+    private KsExplosionGround WithoutFloor(MapId mapId)
     {
-        return new KsExplosionGround(false, [new KsExplosionGroundLayer(ProtoMan.Index(SpaceSurface), Color.White)]);
+        var hasGravity = _mapSystem.TryGetMap(mapId, out var mapUid) &&
+            _gravityQuery.TryComp(mapUid, out var gravityComponent) &&
+            gravityComponent.Enabled;
+
+        var surface = hasGravity ? FloorSurface : SpaceSurface;
+        return new KsExplosionGround(false, [new KsExplosionGroundLayer(ProtoMan.Index(surface), Color.White)]);
     }
 
     private ProtoId<KsExplosionSurfacePrototype> GetTileSurface(Tile tile)
