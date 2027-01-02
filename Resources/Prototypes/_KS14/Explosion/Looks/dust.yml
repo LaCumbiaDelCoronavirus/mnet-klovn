@@ -1,4 +1,4 @@
-# High explosive: one white flash, hardly any fire, and a pale cloud of dust and smoke that rolls out and hangs.
+# High explosive: one white flash, hardly any fire, and a pale grey cloud of dust and smoke that rolls out and hangs.
 
 - type: ksExplosionVisuals
   parent: KsExplosionFire
@@ -7,10 +7,13 @@
   fireSprite:
     sprite: /Textures/_KS14/Effects/Explosion/fireball.rsi
     state: fireball_grey
-  fireColor: "#FFF3D6"
+  fireColor: "#FFFAF0"
   fireDuration: 0.2
   fireReach: 0.7
   flashColor: "#FFFFFF"
+  # The cloud is lit by it, and firelight would turn grey dust to sand.
+  lightColor: "#FFF4E4"
+  emberColor: "#A8A09A"
   lightDuration: 0.4
   tiers:
     Tiny:
@@ -63,7 +66,7 @@
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
       state: smoke5
   gradient:
-    colors: [ "#FFF6E0F0", "#D9CDB8D0", "#BDB4A6B0", "#A9A49C90" ]
+    colors: [ "#F6F7F8F0", "#CBCDD0D0", "#B2B4B7B0", "#A2A4A690" ]
   color: { kind: num, a: 0, b: 0.5 }
   colorChange: 0.8
   velocity: { kind: circle, a: 0.5, b: 8.5 }
@@ -90,7 +93,7 @@
   fade: 1.4
   layer: BelowMobs
   gradient:
-    colors: [ "#E8DDC8C0", "#C2B8A690" ]
+    colors: [ "#DCDEE0C0", "#B6B8BB90" ]
   color: 0
   colorChange: 1
   velocity: { kind: circle, a: 10, b: 13.5 }
@@ -113,7 +116,7 @@
       sprite: /Textures/_KS14/Effects/Explosion/smoke_large.rsi
       state: smoke6
   gradient:
-    colors: [ "#D9CDB8A0", "#B8B0A290", "#A09C9670" ]
+    colors: [ "#CBCDD0A0", "#AEB0B390", "#9A9C9E70" ]
   color: 0
   colorChange: 0.3
   velocity: { kind: circle, a: 0.7, b: 11 }

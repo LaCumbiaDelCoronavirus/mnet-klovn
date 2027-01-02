@@ -36,6 +36,7 @@ public sealed partial class KsExplosionLightSystem : EntitySystem
         if (fireColor.A <= 0f)
             return;
 
+        fireColor = effect.Comp.Visuals.LightColor ?? fireColor;
         var lightUid = SpawnAttachedTo(LightPrototype, new EntityCoordinates(effect.Owner, Vector2.Zero));
         var lightComponent = AddComp<KsExplosionLightComponent>(lightUid);
         lightComponent.Curve = new KsExplosionLightCurve(

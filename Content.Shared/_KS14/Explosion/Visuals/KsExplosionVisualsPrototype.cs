@@ -62,6 +62,13 @@ public sealed partial class KsExplosionVisualsPrototype : IPrototype, IInheritin
     public Color? FlashColor;
 
     /// <summary>
+    ///     The colour of the light between its flash and its ember. Null uses the explosion's own
+    ///         <see cref="ExplosionPrototype.LightColor"/>. One that gives no light still gives none.
+    /// </summary>
+    [DataField]
+    public Color? LightColor;
+
+    /// <summary>
     ///     The colour the light dies down to. Null uses the explosion's own <see cref="ExplosionPrototype.LightColor"/>.
     /// </summary>
     [DataField]
