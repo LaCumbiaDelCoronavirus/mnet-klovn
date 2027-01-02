@@ -8,7 +8,7 @@ namespace Content.Shared._KS14.HitReaction;
 
 /// <summary>
 ///     Shows hits: whoever is hit jolts away from the blow and flashes, and a melee hit is also felt by both sides'
-///         cameras and seen where it lands. All of it is cosmetic and on clients only; the server just passes on the hits
+///         cameras and seen where it lands, if its weapon has <see cref="Weapons.Melee.KsMeleeHitEffectsComponent"/>. All of it is cosmetic and on clients only; the server just passes on the hits
 ///         a client can't have shown itself.
 /// </summary>
 public abstract partial class KsSharedHitReactionSystem : EntitySystem

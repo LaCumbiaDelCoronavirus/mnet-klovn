@@ -22,9 +22,9 @@
     layers:
     - state: burst
       shader: unshaded
-      color: '#ffe3ae'
+      color: '#e0c894c0'
   - type: TimedDespawn
-    lifetime: 0.199
+    lifetime: 0.139
 
 - type: entity
   parent: KsBaseMeleeImpact
@@ -36,6 +36,6 @@
     layers:
     - state: streak
       shader: unshaded
-      color: '#fff4ea'
+      color: '#e0dcd6c0'
   - type: TimedDespawn
-    lifetime: 0.279
+    lifetime: 0.174

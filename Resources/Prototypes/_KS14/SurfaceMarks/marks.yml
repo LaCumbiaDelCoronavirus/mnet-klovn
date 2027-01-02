@@ -1,5 +1,5 @@
 # What hits leave on walls and other hard surfaces. Resources/Prototypes/_KS14/Impacts/materials.yml says which surface
-# gets which.
+# gets which. Most of the sprites are only see-through black and white, for the surface's own colour to show through.
 
 - type: ksSurfaceMark
   id: KsBulletHole
@@ -10,6 +10,25 @@
     state: hole_2
   - sprite: _KS14/Effects/surface_marks.rsi
     state: hole_3
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: hole_4
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: hole_5
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: hole_6
+
+- type: ksSurfaceMark
+  id: KsBulletHoleRock
+  margin: 0.15
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: rock_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: rock_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: rock_3
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: rock_4
 
 - type: ksSurfaceMark
   id: KsBulletHoleWood
@@ -18,6 +37,10 @@
     state: wood_1
   - sprite: _KS14/Effects/surface_marks.rsi
     state: wood_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: wood_3
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: wood_4
 
 - type: ksSurfaceMark
   id: KsBulletHoleGlass
@@ -48,7 +71,7 @@
   id: KsSlash
   orientation: AcrossBlow
   scatter: 0.25
-  margin: 0.25
+  margin: 0.3
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: slash_1
@@ -56,14 +79,47 @@
     state: slash_2
   - sprite: _KS14/Effects/surface_marks.rsi
     state: slash_3
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_4
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_5
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_6
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_7
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_8
+
+- type: ksSurfaceMark
+  id: KsSlashWood
+  orientation: AcrossBlow
+  scatter: 0.25
+  margin: 0.3
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_wood_1
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_wood_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_wood_3
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_wood_4
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_wood_5
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: slash_wood_6
 
 - type: ksSurfaceMark
   id: KsSlashGlass
   orientation: AcrossBlow
   scatter: 0.25
-  margin: 0.25
+  margin: 0.3
   sprites:
   - sprite: _KS14/Effects/surface_marks.rsi
     state: scratch_1
   - sprite: _KS14/Effects/surface_marks.rsi
     state: scratch_2
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scratch_3
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: scratch_4

@@ -54,7 +54,8 @@ public enum KsSurfaceMarkOrientation : byte
     Random,
 
     /// <summary>
-    ///     The sprite's x axis runs across the blow, give or take a tilt.
+    ///     The sprite's x axis runs across the blow, to the nearest quarter turn, so that its pixels stay square to the
+    ///         surface's. Any lean is drawn in.
     /// </summary>
     AcrossBlow,
 }

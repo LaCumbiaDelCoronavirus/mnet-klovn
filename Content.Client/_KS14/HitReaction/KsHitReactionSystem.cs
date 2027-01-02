@@ -67,7 +67,7 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
                 targets.Add(targetUid.Value);
         }
 
-        ShowMeleeHit(new KsMeleeHit(attackerUid.Value, targets, ev.Damage, ev.Heavy, ev.Impact));
+        ShowMeleeHit(new KsMeleeHit(attackerUid.Value, targets, ev.Damage, ev.Heavy, ev.Impact, ev.Effects));
     }
 
     [SubscribeNetworkEvent]
@@ -79,6 +79,10 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
 
     private void ShowMeleeHit(KsMeleeHit hit)
     {
+        _surfaceMarkHitsSystem.MarkMeleeHit(hit);
+        if (!hit.Effects)
+            return;
+
         var attackerPosition = _transformSystem.GetWorldPosition(hit.Attacker);
         foreach (var targetUid in hit.Targets)
         {
@@ -87,6 +91,5 @@ public sealed partial class KsHitReactionSystem : KsSharedHitReactionSystem
 
         _meleeCameraKickSystem.Kick(hit);
         _meleeContactSystem.Record(hit);
-        _surfaceMarkHitsSystem.MarkMeleeHit(hit);
     }
 }

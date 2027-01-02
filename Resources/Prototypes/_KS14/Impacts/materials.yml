@@ -22,7 +22,7 @@
     collection: KsBulletRicochet
   holeMark: KsBulletHoleWood
   scorchMark: KsScorch
-  slashMark: KsSlash
+  slashMark: KsSlashWood
 
 - type: ksImpactMaterial
   id: Rock
@@ -30,7 +30,7 @@
   energyDebris: KsImpactEnergySparks
   sound:
     collection: KsBulletRicochet
-  holeMark: KsBulletHole
+  holeMark: KsBulletHoleRock
   scorchMark: KsScorch
   slashMark: KsSlash
 
@@ -55,7 +55,7 @@
   debris: KsImpactDebrisSnow
   sound:
     collection: KsBulletRicochet
-  holeMark: KsBulletHole
+  holeMark: KsBulletHoleRock
   slashMark: KsSlash
 
 - type: ksImpactMaterial
@@ -65,7 +65,7 @@
     collection: KsBulletRicochet
   holeMark: KsBulletHoleWood
   scorchMark: KsScorch
-  slashMark: KsSlash
+  slashMark: KsSlashWood
 
 # A silicon mob (a borg, a robot): sparks thrown back at the shooter, no smoke, no bounce sound (its own hit sound plays).
 - type: ksImpactMaterial

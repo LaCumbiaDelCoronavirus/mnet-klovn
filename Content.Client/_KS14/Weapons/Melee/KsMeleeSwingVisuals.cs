@@ -11,8 +11,7 @@ namespace Content.Client._KS14.Weapons.Melee;
 public readonly record struct KsMeleeSwingPose(Angle Rotation, Vector2 Offset);
 
 /// <summary>
-///     The swing of a weapon that hit something (in fast, a moment's stop in what it hit, then through and gone), and the
-///         fade of one that didn't.
+///     The swing of a weapon that hit something (in fast, a moment's stop in what it hit, then through and gone).
 /// </summary>
 /// <remarks>
 ///     The weapon arc is deleted when any of its animations ends. Each key frame's time counts from the one before it.
@@ -33,13 +32,6 @@ public static class KsMeleeSwingVisuals
     private const float MaxHoldShare = 0.35f;
 
     private const float FollowThroughSeconds = 0.13f;
-
-    private const float MissFadeSeconds = 0.12f;
-
-    /// <summary>
-    ///     When a slow weapon that missed starts to fade: it used to hang there for most of a second.
-    /// </summary>
-    private const float MaxMissShownSeconds = 0.2f;
 
     /// <param name="direction">Which way the attack goes: the sprite's rotation before any animation.</param>
     /// <param name="arc">Signed width of the swing, from <c>direction + arc / 2</c> to <c>direction - arc / 2</c>.</param>
@@ -65,19 +57,6 @@ public static class KsMeleeSwingVisuals
         }
 
         return GetContact(GetPose(0.2f), GetPose(0.95f), GetPose(0.5f), length, heavy, color);
-    }
-
-    /// <summary>
-    ///     Fades a swing that hit nothing, once the weapon is all the way round, a quarter of <paramref name="length"/> in.
-    /// </summary>
-    public static Animation GetMissFade(float length, Color color)
-    {
-        var start = MathF.Min(length * 0.5f, MathF.Max(length * 0.25f, MaxMissShownSeconds));
-        return new Animation
-        {
-            Length = TimeSpan.FromSeconds(start + MissFadeSeconds),
-            AnimationTracks = { GetTrack(nameof(SpriteComponent.Color), (color, 0f), (color, start), (color.WithAlpha(0f), MissFadeSeconds)) },
-        };
     }
 
     private static Animation GetContact(KsMeleeSwingPose start, KsMeleeSwingPose contact, KsMeleeSwingPose end, float length, bool heavy, Color color)
