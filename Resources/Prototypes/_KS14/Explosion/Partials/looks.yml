@@ -1,4 +1,4 @@
-# What explodes in a look of its own, whatever the player chose (_KS14/Explosion/Looks).
+# What explodes in a look of its own, not the default one (_KS14/Explosion/Looks).
 
 # Projectiles/projectiles.yml: rockets, a warhead's flash.
 - type: !PartialOnly entity

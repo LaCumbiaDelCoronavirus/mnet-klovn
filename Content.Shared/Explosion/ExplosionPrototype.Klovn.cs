@@ -50,8 +50,8 @@ public sealed partial class ExplosionPrototype
     public ProtoId<KsExplosionVisualsPrototype>? KsVisuals = "KsExplosionFire";
 
     /// <summary>
-    ///     The look this explosion is drawn in, whatever the player chose. A <c>KsExplosionLook</c> component on what
-    ///         exploded goes over this. Null leaves it to the player.
+    ///     The look this explosion is drawn in, in place of the default one. A <c>KsExplosionLook</c> component on what
+    ///         exploded goes over this. Null leaves it at the default.
     /// </summary>
     [DataField]
     public ProtoId<KsExplosionLookPrototype>? KsLook;

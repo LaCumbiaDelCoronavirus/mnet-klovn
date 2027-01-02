@@ -12,13 +12,6 @@ public sealed partial class KsCCVars
         CVarDef.Create("klovn.explosion.flash", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    ///     The style explosions are drawn in: the id of a <c>ksExplosionLook</c> prototype. Changes the next explosion, unless its type or what
-    ///         exploded names one.
-    /// </summary>
-    public static readonly CVarDef<string> ExplosionLook =
-        CVarDef.Create("klovn.explosion.look", "Dust", CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    /// <summary>
     ///     Whether explosions leave scorch marks on the floor.
     /// </summary>
     public static readonly CVarDef<bool> ExplosionScorch =

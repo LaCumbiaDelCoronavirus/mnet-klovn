@@ -1,7 +1,7 @@
-# The styles of explosion. A player chooses one with the client cvar klovn.explosion.look (Dust unless changed). Content
-#   can name one over that choice: a KsExplosionLook component (`look:`) on what explodes, or else `ksLook:` on the
-#   explosion prototype. Large blasts look the same in every look the player chooses, but not in a named one. Those of
-#   burning fuel, cold, radiation and electricity look the same in all of them.
+# The styles of explosion. The one with `default: true` is what an explosion gets unless content names another: a
+#   KsExplosionLook component (`look:`) on what explodes, or else `ksLook:` on the explosion prototype. Exactly one is
+#   the default. Large blasts are unchanged by the default look (its maxTier), but not by a named one. Those of burning
+#   fuel, cold, radiation and electricity look the same in all of them.
 
 # A fireball that burns out into smoke.
 - type: ksExplosionLook
@@ -9,6 +9,7 @@
 
 - type: ksExplosionLook
   id: Dust
+  default: true
   maxTier: Normal
   visuals:
     KsExplosionFire: KsExplosionDust

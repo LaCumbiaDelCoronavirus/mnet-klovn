@@ -302,6 +302,9 @@ a partial on `MobDamageable`, only at a run: `minSpeed: 3.5`). Flying mobs (`bod
 
 ## Explosions and the ground
 
+An explosion's style is a `ksExplosionLook` (`Resources/Prototypes/_KS14/Explosion/Looks/looks.yml`): the one content
+names, or else the one marked `default: true`. It is data, not a player's setting.
+
 `KsExplosionGroundSystem` finds the `ksExplosionSurface` under an explosion's centre, in every look. A surface tints, thins
 or drops the stages by their `material` (`Debris`, `Dust`, `Smoke`), and `throws` stages of its own. To add one, write the
 prototype (`Resources/Prototypes/_KS14/Explosion/Surfaces/surfaces.yml`, where its use is explained) and name it from a

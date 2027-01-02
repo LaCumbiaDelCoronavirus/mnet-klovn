@@ -18,8 +18,8 @@ using Robust.UnitTesting.Pool;
 namespace Content.IntegrationTests.Tests._KS14.Explosion;
 
 /// <summary>
-///     Which style an explosion is drawn in: the one the exploding entity names, then its type's, then the player's
-///         choice (<see cref="KsCCVars.ExplosionLook"/>).
+///     Which style an explosion is drawn in: the one the exploding entity names, then its type's, then the default
+///         (<see cref="KsExplosionLookPrototype.Default"/>).
 /// </summary>
 [TestFixture]
 [TestOf(typeof(KsExplosionLookSystem))]
@@ -41,6 +41,8 @@ public sealed class KsExplosionLookTest : GameTest
 
     private static readonly ProtoId<ExplosionPrototype> DemolitionCharge = "DemolitionCharge";
     private static readonly EntProtoId ProjectileFireball = "ProjectileFireball";
+    private static readonly ProtoId<KsExplosionLookPrototype> FireballLook = "Fireball";
+    private static readonly ProtoId<KsExplosionVisualsPrototype> FireVisuals = "KsExplosionFire";
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -104,73 +106,84 @@ public sealed class KsExplosionLookTest : GameTest
 ";
 
     [Test]
-    public async Task ChosenLookChangesTheNextExplosion()
+    public async Task ContentNamesLook()
     {
         await OverrideCVar(Side.Client, KsCCVars.ExplosionParticleCull, false);
         var testMap = await Pair.CreateTestMap();
         await Pair.RunTicksSync(5);
 
         var (usualVisuals, usualRing) = await ExplodeAsync(testMap.MapUid, 100.5f);
-        await OverrideCVar(Side.Client, KsCCVars.ExplosionLook, Look);
-        var (otherVisuals, otherRing) = await ExplodeAsync(testMap.MapUid, 200.5f);
+        var (typeVisuals, _) = await ExplodeAsync(testMap.MapUid, 200.5f, _explosionWithLook);
+        var (entityVisuals, _) = await ExplodeAsync(testMap.MapUid, 300.5f, _explosionWithLook, _bomb);
+        var (entityOnlyVisuals, entityOnlyRing) = await ExplodeAsync(testMap.MapUid, 400.5f, _explosion, _bomb);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(usualVisuals, Is.EqualTo(_usual), "An explosion should look as usual until another look is chosen.");
-            Assert.That(otherVisuals, Is.EqualTo(_other), "The chosen look was not used.");
-            Assert.That(usualRing, Is.GreaterThan(0), "Fire should reach past the centre.");
-            Assert.That(otherRing, Is.Zero, "Fire went further than the visuals' reach.");
-        }
-    }
-
-    [Test]
-    public async Task ContentNamesLookOverThePlayer()
-    {
-        await OverrideCVar(Side.Client, KsCCVars.ExplosionParticleCull, false);
-        var testMap = await Pair.CreateTestMap();
-        await Pair.RunTicksSync(5);
-
-        var (typeVisuals, _) = await ExplodeAsync(testMap.MapUid, 100.5f, _explosionWithLook);
-        var (entityVisuals, _) = await ExplodeAsync(testMap.MapUid, 200.5f, _explosionWithLook, _bomb);
-        var (entityOnlyVisuals, _) = await ExplodeAsync(testMap.MapUid, 300.5f, _explosion, _bomb);
-        await OverrideCVar(Side.Client, KsCCVars.ExplosionLook, Look);
-        var (typeOverPlayerVisuals, _) = await ExplodeAsync(testMap.MapUid, 400.5f, _explosionWithLook);
-
-        using (Assert.EnterMultipleScope())
-        {
+            Assert.That(usualVisuals, Is.EqualTo(_usual), "The default look does not name these visuals.");
             Assert.That(typeVisuals, Is.EqualTo(_third), "The explosion type's look was not used.");
             Assert.That(entityVisuals, Is.EqualTo(_other), "The exploding entity's look should go over its type's.");
             Assert.That(entityOnlyVisuals, Is.EqualTo(_other), "The exploding entity's look was not used.");
-            Assert.That(typeOverPlayerVisuals, Is.EqualTo(_third), "The type's look should go over the player's.");
+            Assert.That(usualRing, Is.GreaterThan(0), "Fire should reach past the centre.");
+            Assert.That(entityOnlyRing, Is.Zero, "Fire went further than the visuals' reach.");
         }
     }
 
     [Test]
-    public async Task LookLeavesTheRestAlone()
+    public async Task NamedLookIsForAnySizeAndLeavesTheRestAlone()
     {
-        await OverrideCVar(Side.Client, KsCCVars.ExplosionLook, Look);
         await Client.WaitAssertion(() =>
         {
             var lookSystem = CEntMan.System<KsExplosionLookSystem>();
             var usual = CProtoMan.Index(_usual);
             var unnamed = CProtoMan.Index(_unnamed);
+            var fire = CProtoMan.Index(FireVisuals);
             var largeRings = usual.TierRings[KsExplosionTier.Large];
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(lookSystem.Apply(usual, largeRings - 1).ID, Is.EqualTo(_other.Id));
-                Assert.That(lookSystem.Apply(usual, largeRings), Is.SameAs(usual), "It is bigger than the look is for.");
                 Assert.That(lookSystem.Apply(usual, largeRings, _lookId).ID, Is.EqualTo(_other.Id),
                     "A look that content names is for any size.");
-                Assert.That(lookSystem.Apply(unnamed, 1), Is.SameAs(unnamed), "The look does not name these visuals.");
+                Assert.That(lookSystem.Apply(unnamed, 1, _lookId), Is.SameAs(unnamed),
+                    "The look does not name these visuals.");
+                Assert.That(lookSystem.Apply(fire, 1, FireballLook), Is.SameAs(fire),
+                    "Naming the fireball should keep the default look off.");
             }
         });
     }
 
     [Test]
-    public void DefaultLookExists()
+    public async Task UnnamedExplosionGetsTheDefaultLook()
     {
-        Assert.That(CProtoMan.HasIndex<KsExplosionLookPrototype>(KsCCVars.ExplosionLook.DefaultValue));
+        await Client.WaitAssertion(() =>
+        {
+            var lookSystem = CEntMan.System<KsExplosionLookSystem>();
+            var defaultLook = CProtoMan.EnumeratePrototypes<KsExplosionLookPrototype>().Single(look => look.Default);
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (from, to) in defaultLook.Visuals)
+                {
+                    var visuals = CProtoMan.Index(from);
+                    Assert.That(lookSystem.Apply(visuals, 1).ID, Is.EqualTo(to.Id), $"{from} did not get the default look.");
+
+                    if (defaultLook.MaxTier >= KsExplosionTier.Large)
+                        continue;
+
+                    Assert.That(lookSystem.Apply(visuals, visuals.TierRings[KsExplosionTier.Large]), Is.SameAs(visuals),
+                        $"{from} is bigger than the default look is for.");
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void ExactlyOneLookIsDefault()
+    {
+        var defaults = CProtoMan.EnumeratePrototypes<KsExplosionLookPrototype>()
+            .Where(look => look.Default)
+            .Select(look => look.ID);
+
+        Assert.That(defaults.ToList(), Has.Count.EqualTo(1));
     }
 
     /// <summary>

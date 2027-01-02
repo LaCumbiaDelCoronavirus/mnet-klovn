@@ -4,7 +4,7 @@ namespace Content.Shared._KS14.Explosion.Visuals;
 
 /// <summary>
 ///     The look of the explosions this entity sets off, over that of the explosion's type
-///         (<c>ExplosionPrototype.KsLook</c>) and over the one the player chose.
+///         (<c>ExplosionPrototype.KsLook</c>) and over the default one.
 /// </summary>
 [RegisterComponent]
 public sealed partial class KsExplosionLookComponent : Component
