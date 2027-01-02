@@ -73,7 +73,7 @@ public sealed partial class KsPredictedSpawnSystem
         if (targetUid != null && !TerminatingOrDeleted(targetUid.Value))
         {
             // Armour that soaked the hit plays its own sound instead of the hit's.
-            if (!_impactSurfaceSystem.PlayImpact(targetUid.Value, GetCoordinates(args.Coordinates), args.Direction, args.RawDamage, args.Damage))
+            if (!_impactSurfaceSystem.PlayImpact(targetUid.Value, GetCoordinates(args.Coordinates), args.Direction, args.RawDamage, args.Damage, args.Outcome))
                 _gunSystem.PlayImpactSound(targetUid.Value, args.Damage, args.SoundHit, args.ForceSound);
         }
     }

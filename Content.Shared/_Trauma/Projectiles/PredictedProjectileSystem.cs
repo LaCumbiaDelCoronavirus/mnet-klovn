@@ -130,7 +130,7 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev);
 
         var otherName = ToPrettyString(target);
-        var damageRequired = _destructible.DestroyedAt(target);
+        var damageRequired = _ksDestroyedAtSystem.GetDestroyedAt/* KS14: _destructible.DestroyedAt -> this, which a client can answer too */(target);
 
         // KS14 start: nothing to damage is still something hit: the round is spent on it below, as on anything it fails to damage. This
         //      returned here, and a round went on through any hard thing with no DamageableComponent. A downed mob is pushed
@@ -142,7 +142,10 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
 
         var deleted = Deleted(target);
 
-        var damaged = KsDealOrPreview((uid, comp), (target, damageable), damageToDeal, shooter, keptCopy, out var damage); // KS14
+        // KS14 start
+        var foreseenOutcome = KsForeseeOutcome((uid, comp), (target, damageable), damageToDeal, damageRequired, ev.Damage);
+        var damaged = KsDealOrPreview((uid, comp), (target, damageable), damageToDeal, shooter, keptCopy, foreseenOutcome, out var damage);
+        // KS14 end
 
         if (damaged /* KS14: _damageable.TryChangeDamage(...) -> KsDealOrPreview */ && Exists(shooter)) //KS14
         {
@@ -171,13 +174,14 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
         // KS14 start: the server's copy's hit is sent to its user; a kept client copy's plays at once, unless that hit already did
         var playImpact = _ksPredictedSpawnSystem.ClaimImpact(uid, target);
         var worldDirection = _physicsSystem.GetMapLinearVelocity(uid, ourBody);
-        _ksPredictedSpawnSystem.OnProjectileHit((uid, comp), target, damage, ev.Damage, worldDirection);
+        var outcome = KsGetOutcome(uid, ev.Damage, exited: !comp.ProjectileSpent);
+        _ksPredictedSpawnSystem.OnProjectileHit((uid, comp), target, damage, ev.Damage, worldDirection, outcome);
         // KS14 end
 
         if (!deleted)
         {
             if (playImpact) // KS14: added
-                KsPlayHit/* KS14: _gun.PlayImpactSound -> KsPlayHit, which calls it unless the surface has its own effects */((uid, comp), target, damage, ev.Damage, worldDirection);
+                KsPlayHit/* KS14: _gun.PlayImpactSound -> KsPlayHit, which calls it unless the surface has its own effects */((uid, comp), target, damage, ev.Damage, worldDirection, outcome);
 
             if (!ourBody.LinearVelocity.IsLengthZero() && _ksPredictedSpawnSystem.IsFirstTimePredicted(uid) /* KS14: _timing.IsFirstTimePredicted -> once for a kept client copy, whose hit can land on a re-predicted tick */)
                 _recoil.KickCamera(target, ourBody.LinearVelocity.Normalized());
@@ -192,7 +196,7 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
         }
     }
 
-    private bool TryPenetrate(Entity<ProjectileComponent> projectile, DamageSpecifier damage, FixedPoint2 damageRequired, FixedPoint2 baseDamage /* KS14: added param */)
+    private bool TryPenetrate(Entity<ProjectileComponent> projectile, DamageSpecifier damage, FixedPoint2 damageRequired, FixedPoint2 baseDamage /* KS14: added param */, bool foresee = false /* KS14: added, only asks */)
     {
         // If penetration is to be considered, we need to do some checks to see if the projectile should stop.
         if (projectile.Comp.PenetrationThreshold == 0)
@@ -221,6 +225,11 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
         {
             return false;
         }
+
+        // KS14 start: as below, spending nothing
+        if (foresee)
+            return projectile.Comp.PenetrationAmount + damageRequired < projectile.Comp.PenetrationThreshold;
+        // KS14 end
 
         if (!projectile.Comp.ProjectileSpent)
         {

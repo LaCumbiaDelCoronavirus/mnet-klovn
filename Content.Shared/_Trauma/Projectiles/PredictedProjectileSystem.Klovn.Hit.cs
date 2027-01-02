@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._KS14.Damage.Events;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Projectiles;
@@ -44,9 +45,10 @@ public sealed partial class PredictedProjectileSystem
     ///         it. Nothing about a kept copy is re-predicted, so damage it dealt was put back by the next state and dealt
     ///         again by the server's hit: the target's health flickered.
     /// </summary>
+    /// <param name="outcome">What is to become of the round, for the blood this sprays (<see cref="KsForeseeOutcome"/>).</param>
     /// <param name="damage">What got through, or would: going through the target and the impact use it either way.</param>
     /// <returns>Whether anything did.</returns>
-    private bool KsDealOrPreview(Entity<ProjectileComponent> projectile, Entity<DamageableComponent?> target, DamageSpecifier damageToDeal, EntityUid? shooterUid, bool keptCopy, out DamageSpecifier damage)
+    private bool KsDealOrPreview(Entity<ProjectileComponent> projectile, Entity<DamageableComponent?> target, DamageSpecifier damageToDeal, EntityUid? shooterUid, bool keptCopy, KsRoundOutcome outcome, out DamageSpecifier damage)
     {
         // The blood this sprays is rolled from the shot, so that the server's is rolled as its user's kept copy rolled it,
         //      not from this tick.
@@ -54,7 +56,7 @@ public sealed partial class PredictedProjectileSystem
         var shotOrdinal = _ksPredictedSpawnSystem.GetShotOrdinal(projectile);
         if (!keptCopy)
         {
-            using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: false, shotOrdinal))
+            using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: false, shotOrdinal, outcome))
                 return _damageable.TryChangeDamage(target, damageToDeal, out damage, projectile.Comp.IgnoreResistances, origin: shooterUid);
         }
 
@@ -68,7 +70,7 @@ public sealed partial class PredictedProjectileSystem
 
         // What the hit shows at once (its blood) plays off this, as it played off the damage when that was dealt here.
         var previewedEv = new KsPreviewedDamageEvent(damage, shooterUid);
-        using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: true, shotOrdinal))
+        using (_ksBloodSpraySystem.BeginHit(shotSeed, kept: true, shotOrdinal, outcome))
             RaiseLocalEvent(target, ref previewedEv);
 
         return true;
@@ -78,13 +80,13 @@ public sealed partial class PredictedProjectileSystem
     ///     Plays TGMC's per-surface impact particles and ricochets, client only, and the hit's sound, unless armour that
     ///         soaked it plays its own. Once for a kept client copy, whose hit can land on a re-predicted tick.
     /// </summary>
-    private void KsPlayHit(Entity<ProjectileComponent> projectile, EntityUid target, DamageSpecifier damage, DamageSpecifier hitDamage, Vector2 worldDirection)
+    private void KsPlayHit(Entity<ProjectileComponent> projectile, EntityUid target, DamageSpecifier damage, DamageSpecifier hitDamage, Vector2 worldDirection, KsRoundOutcome outcome)
     {
         if (!_ksPredictedSpawnSystem.IsFirstTimePredicted(projectile))
             return;
 
         var hitsArmor = TryComp(projectile, out TransformComponent? transformComponent) &&
-                        _ksImpactSurfaceSystem.PlayImpact(target, transformComponent.Coordinates, worldDirection, hitDamage, damage);
+                        _ksImpactSurfaceSystem.PlayImpact(target, transformComponent.Coordinates, worldDirection, hitDamage, damage, outcome);
         if (!hitsArmor)
             _gun.PlayImpactSound(target, damage, projectile.Comp.SoundHit, projectile.Comp.ForceSound, once: true);
     }

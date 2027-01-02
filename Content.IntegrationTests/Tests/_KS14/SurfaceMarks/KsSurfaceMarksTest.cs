@@ -8,6 +8,8 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared._KS14.CCVar;
 using Content.Shared._KS14.HitReaction;
 using Content.Shared._KS14.Impacts;
+using Content.Shared._KS14.Particles;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Doors.Components;
@@ -39,6 +41,14 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     private const string SlashState = "slash_1";
     private const string SmallHoleState = "hole_small_1";
     private const string LargeHoleState = "hole_large_1";
+
+    private const string EmbedState = "hole_embed_mid_1";
+    private const string EntryState = "hole_entry_mid_1";
+    private const string ExitState = "hole_exit_mid_1";
+
+    private const string RoundWall = "KsTestMarksRoundWall";
+    private const string RoundPane = "KsTestMarksRoundPane";
+    private const string ExitDebris = "KsTestMarksExitDebris";
 
     private const string SizedWall = "KsTestMarksSizedWall";
     private const string EndlessWall = "KsTestMarksEndlessWall";
@@ -141,6 +151,62 @@ public sealed class KsSurfaceMarksTest : InteractionTest
   - type: KsImpactSurface
     material: KsTestSizedMarksMaterial
 
+- type: ksSurfaceMark
+  id: KsTestEmbedMark
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: {EmbedState}
+
+- type: ksSurfaceMark
+  id: KsTestEntryMark
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: {EntryState}
+
+- type: ksSurfaceMark
+  id: KsTestExitMark
+  sprites:
+  - sprite: _KS14/Effects/surface_marks.rsi
+    state: {ExitState}
+
+- type: ksParticles
+  id: {ExitDebris}
+  burst: 1
+  count: 1
+  spawning: 0
+  oneShot: true
+  lifespan: 5
+
+- type: ksImpactMaterial
+  id: KsTestRoundMarksMaterial
+  smoke: null
+  exitDebris:
+  - {ExitDebris}
+  holeMark: KsTestHoleMark
+  embedMark: KsTestEmbedMark
+  entryMark: KsTestEntryMark
+  exitMark: KsTestExitMark
+
+- type: entity
+  parent: {Wall}
+  id: {RoundWall}
+  components:
+  - type: KsImpactSurface
+    material: KsTestRoundMarksMaterial
+
+- type: entity
+  parent: {RoundWall}
+  id: {RoundPane}
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: ""-0.5,-0.5,0.5,-0.3""
+        layer:
+        - WallLayer
+
 # The higher threshold comes first, as on real walls and windows.
 - type: entity
   parent: {EndlessWall}
@@ -151,9 +217,15 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     - trigger:
         !type:DamageTrigger
         damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ ""Destruction"" ]
     - trigger:
         !type:DamageTrigger
         damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ ""Destruction"" ]
 
 - type: entity
   id: {SlashWeapon}
@@ -223,23 +295,48 @@ public sealed class KsSurfaceMarksTest : InteractionTest
             await Shoot(PiercingDamage, Vector2.UnitX);
         }
 
-        var positions = new List<Vector2>();
-        await Client.WaitPost(() =>
-        {
-            var spriteComponent = CEntMan.GetComponent<SpriteComponent>(CTarget!.Value);
-            var transformSystem = CEntMan.System<SharedTransformSystem>();
-            foreach (var layer in MarkLayers())
-            {
-                var local = Vector2.Transform(Vector2.Transform(Vector2.Zero, layer.LocalMatrix), spriteComponent.LocalMatrix);
-                positions.Add(Vector2.Transform(local, transformSystem.GetWorldMatrix(CTarget!.Value)) - transformSystem.GetWorldPosition(CTarget.Value));
-            }
-        });
-
+        var positions = await MarkPositions();
         Assert.Multiple(() =>
         {
             Assert.That(positions.Select(position => position.X), Is.Not.Empty.And.All.InRange(-0.5f, -0.1f), "a shot flying east should mark the west side");
             Assert.That(positions.Select(position => position.Y), Is.All.InRange(-0.1f, 0.1f), "the mark should be level with the shot");
         });
+    }
+
+    /// <summary>
+    ///     A round that stays is seen in its hole. One that goes through leaves a hole in either face, and throws debris out
+    ///         of the far one. What is no round leaves the plain hole.
+    /// </summary>
+    [Test]
+    public async Task RoundMarksTheFacesItWentThrough()
+    {
+        await SpawnTarget(RoundWall);
+        await Shoot(PiercingDamage);
+        await Shoot(PiercingDamage, outcome: KsRoundOutcome.Embedded);
+        Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, EmbedState }));
+        Assert.That(ExitDebrisOffsets(), Is.Empty, "nothing came out of the far side");
+
+        await Shoot(PiercingDamage, Vector2.UnitX, outcome: KsRoundOutcome.Exited);
+        Assert.That(MarkStates(), Is.EqualTo(new[] { HoleState, EmbedState, EntryState, ExitState }));
+
+        var positions = await MarkPositions();
+        Assert.Multiple(() =>
+        {
+            Assert.That(positions[2].X, Is.InRange(-0.5f, -0.1f), "a round flying east comes in by the west face");
+            Assert.That(positions[3].X, Is.InRange(0.1f, 0.5f), "and goes out by the east one");
+            Assert.That(ExitDebrisOffsets().Single().X, Is.InRange(0.5f, 0.6f), "its debris comes off the east face");
+        });
+    }
+
+    /// <summary>
+    ///     The faces of a thin pane are too near each other to hold a hole each.
+    /// </summary>
+    [Test]
+    public async Task ThinPaneHasOneHoleThrough()
+    {
+        await SpawnTarget(RoundPane);
+        await Shoot(PiercingDamage, outcome: KsRoundOutcome.Exited);
+        Assert.That(MarkStates(), Is.EqualTo(new[] { ExitState }));
     }
 
     [Test]
@@ -338,7 +435,7 @@ public sealed class KsSurfaceMarksTest : InteractionTest
     ///     Plays a shot into the middle of the target's face on this client, as a bullet's or a hitscan's hit does.
     /// </summary>
     /// <param name="dealt">How much of it got through, if not all.</param>
-    private async Task Shoot(ProtoId<DamageTypePrototype> damageType, Vector2? direction = null, int? dealt = null)
+    private async Task Shoot(ProtoId<DamageTypePrototype> damageType, Vector2? direction = null, int? dealt = null, KsRoundOutcome outcome = KsRoundOutcome.None)
     {
         var damage = new DamageSpecifier();
         damage.DamageDict[damageType] = 10;
@@ -348,8 +445,45 @@ public sealed class KsSurfaceMarksTest : InteractionTest
         {
             var targetUid = CTarget!.Value;
             CEntMan.System<KsImpactSurfaceSystem>()
-                .PlayImpact(targetUid, CEntMan.GetComponent<TransformComponent>(targetUid).Coordinates, direction ?? Vector2.UnitY, damage, dealtDamage);
+                .PlayImpact(targetUid, CEntMan.GetComponent<TransformComponent>(targetUid).Coordinates, direction ?? Vector2.UnitY, damage, dealtDamage, outcome);
         });
+    }
+
+    /// <summary>
+    ///     Where the target's marks are from its middle, in the world, oldest first.
+    /// </summary>
+    private async Task<List<Vector2>> MarkPositions()
+    {
+        var positions = new List<Vector2>();
+        await Client.WaitPost(() =>
+        {
+            var spriteComponent = CEntMan.GetComponent<SpriteComponent>(CTarget!.Value);
+            var transformSystem = CEntMan.System<SharedTransformSystem>();
+            foreach (var layer in MarkLayers())
+            {
+                var local = Vector2.Transform(Vector2.Transform(Vector2.Zero, layer.LocalMatrix), spriteComponent.LocalMatrix);
+                positions.Add(Vector2.Transform(local, transformSystem.GetWorldMatrix(CTarget!.Value)) - transformSystem.GetWorldPosition(CTarget.Value));
+            }
+        });
+
+        return positions;
+    }
+
+    /// <summary>
+    ///     Where debris was thrown off the target's far side, from its middle.
+    /// </summary>
+    private List<Vector2> ExitDebrisOffsets()
+    {
+        var offsets = new List<Vector2>();
+        var transformSystem = CEntMan.System<SharedTransformSystem>();
+        var query = CEntMan.AllEntityQueryEnumerator<KsParticlesComponent>();
+        while (query.MoveNext(out var uid, out var particlesComponent))
+        {
+            if (particlesComponent.Prototype?.Id == ExitDebris)
+                offsets.Add(transformSystem.GetWorldPosition(uid) - transformSystem.GetWorldPosition(CTarget!.Value));
+        }
+
+        return offsets;
     }
 
     private async Task SetDoorState(DoorState state)

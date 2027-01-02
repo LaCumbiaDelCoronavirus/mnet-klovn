@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
@@ -47,7 +48,8 @@ public sealed partial class BloodSpraySystem : EntitySystem
     ///     Whether it is the hit of a client's kept copy of its own shot, which is never run again and must leave
     ///         networked state alone.
     /// </param>
-    internal readonly record struct Hit(int? Seed, int? ShotOrdinal, bool Kept);
+    /// <param name="Outcome">Whether it is of a round that stays in the target or goes on through it.</param>
+    internal readonly record struct Hit(int? Seed, int? ShotOrdinal, bool Kept, KsRoundOutcome Outcome);
 
     private Hit _hit;
 
@@ -55,6 +57,12 @@ public sealed partial class BloodSpraySystem : EntitySystem
     ///     What seeds the rolls of the blood sprayed now: the open <see cref="BeginHit"/>'s seed, or else the tick.
     /// </summary>
     private int HitSeed => _hit.Seed ?? (int)_gameTiming.CurTick.Value;
+
+    /// <summary>
+    ///     What is to become of the round whose hit's blood is sprayed now: whether it stays in the target or goes on through
+    ///         it. None outside a round's <see cref="BeginHit"/>.
+    /// </summary>
+    public KsRoundOutcome HitOutcome => _hit.Outcome;
 
     /// <summary>
     ///     Opens a scope in which the blood a hit sprays is rolled from <paramref name="seed"/>, a number the client that
@@ -67,10 +75,11 @@ public sealed partial class BloodSpraySystem : EntitySystem
     ///     Which of the shots fired at once this is, from 0: all of a blast's make one pattern on the floor. Known to both
     ///         sides, as the seed is. Null counts the hits on the target instead.
     /// </param>
-    public HitScope BeginHit(int? seed, bool kept, int? shotOrdinal = null)
+    /// <param name="outcome">What is to become of the round that hit, if one did.</param>
+    public HitScope BeginHit(int? seed, bool kept, int? shotOrdinal = null, KsRoundOutcome outcome = KsRoundOutcome.None)
     {
         var scope = new HitScope(this, _hit);
-        _hit = new Hit(seed, shotOrdinal, kept);
+        _hit = new Hit(seed, shotOrdinal, kept, outcome);
         return scope;
     }
 

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._KS14.PredictedSpawning;
+using Content.Shared._KS14.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Projectiles;
 using Robust.Shared.Physics.Systems;
@@ -92,7 +93,7 @@ public sealed partial class KsPredictedSpawnSystem : KsSharedPredictedSpawnSyste
             SetReleased((uid, predictedSpawnComponent));
     }
 
-    public override void OnProjectileHit(Entity<ProjectileComponent> projectile, EntityUid target, DamageSpecifier? damage, DamageSpecifier? rawDamage, Vector2 direction)
+    public override void OnProjectileHit(Entity<ProjectileComponent> projectile, EntityUid target, DamageSpecifier? damage, DamageSpecifier? rawDamage, Vector2 direction, KsRoundOutcome outcome)
     {
         _predictedSpawnQuery.TryComp(projectile.Owner, out var predictedSpawnComponent);
         var released = predictedSpawnComponent is { Released: true };
@@ -109,6 +110,7 @@ public sealed partial class KsPredictedSpawnSystem : KsSharedPredictedSpawnSyste
             Damage = damage,
             RawDamage = rawDamage,
             Direction = direction,
+            Outcome = outcome,
             ToPredictingUser = toPredictingUser,
             Released = released,
         };
