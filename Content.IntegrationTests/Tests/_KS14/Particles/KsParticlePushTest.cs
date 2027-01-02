@@ -157,6 +157,6 @@ public sealed class KsParticlePushTest : GameTest
 
         await Client.WaitRunTicks(15);
         await Client.WaitAssertion(() =>
-            Assert.That(cloud.Comp2.Particles[0].Position.X, Is.GreaterThan(2.5f), "The cloud stayed where it was."));
+            Assert.That(cloud.Comp2!.Particles[0].Position.X, Is.GreaterThan(2.5f), "The cloud stayed where it was."));
     }
 }
